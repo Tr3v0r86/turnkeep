@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1408 928" width="1408" height="928" font-family="Helvetica, Arial, sans-serif">
+  <title>Turnkeep v2 case concept, round 3: Strip-Box Compact (lift-off lid, five magnet pairs)</title>
+  <desc>Orthographic sheet at 4 px per mm. All coordinates inside the main group are millimetres. Detail D is 2:1 (8 px per mm). Paper design, nominal dimensions, nothing built or measured. Geometry matches CONCEPT.md in this folder.</desc>
+  <style>
+    .o { fill: none; stroke: #111; stroke-width: 0.3; }
+    .body { fill: #f6f6f2; stroke: #111; stroke-width: 0.3; }
+    .cellr { fill: #ffffff; stroke: #444; stroke-width: 0.18; }
+    .cut { fill: #c6c6c6; stroke: #111; stroke-width: 0.15; }
+    .cutlid { fill: #a6a6a6; stroke: #111; stroke-width: 0.15; }
+    .felt { fill: #cfdccf; stroke: #4c6a4c; stroke-width: 0.12; }
+    .blk { fill: #dedede; stroke: #111; stroke-width: 0.18; }
+    .magN { fill: #2b2b2b; stroke: #111; stroke-width: 0.15; }
+    .magS { fill: #ffffff; stroke: #111; stroke-width: 0.25; }
+    .tn { font-size: 2.3px; fill: #ffffff; font-weight: bold; text-anchor: middle; }
+    .ts { font-size: 2.3px; fill: #111111; font-weight: bold; text-anchor: middle; }
+    .tab { fill: #6e6e6e; stroke: #111; stroke-width: 0.1; }
+    .bez { fill: #e2e2e2; stroke: #111; stroke-width: 0.2; }
+    .lcd { fill: #3a3a3a; stroke: #111; stroke-width: 0.12; }
+    .pcb { fill: #b5c9b0; stroke: #111; stroke-width: 0.12; }
+    .cell { fill: #e4dcb8; stroke: #111; stroke-width: 0.12; }
+    .part { fill: #e8e8e8; stroke: #111; stroke-width: 0.1; }
+    .brass { fill: #c9a84a; stroke: #111; stroke-width: 0.08; }
+    .epoxy { fill: #f0d98a; stroke: #111; stroke-width: 0.03; }
+    .die { fill: #f1ecdc; stroke: #111; stroke-width: 0.18; }
+    .mini { fill: #e2d3c8; stroke: #111; stroke-width: 0.18; }
+    .notch { fill: #111111; stroke: none; }
+    .h { fill: none; stroke: #333; stroke-width: 0.15; stroke-dasharray: 1.2 0.8; }
+    .hw { fill: none; stroke: #ffffff; stroke-width: 0.18; stroke-dasharray: 1.2 0.8; }
+    .c { fill: none; stroke: #777; stroke-width: 0.12; stroke-dasharray: 4 1 0.8 1; }
+    .d { fill: none; stroke: #333; stroke-width: 0.12; }
+    .t { font-size: 2.6px; fill: #111; }
+    .s { font-size: 2.1px; fill: #111; }
+    .sb { font-size: 2.1px; fill: #111; font-weight: bold; }
+    .vt { font-size: 3.6px; font-weight: bold; fill: #111; }
+    .w { font-size: 2.1px; fill: #fff; }
+  </style>
+  <rect x="0" y="0" width="1408" height="928" fill="#ffffff"/>
+  <g transform="scale(4)">
+    <text x="12" y="11" font-size="5" font-weight="bold" fill="#111">Turnkeep v2 case, round 3: Strip-Box Compact, lift-off lid with five magnet pairs</text>
+    <text x="12" y="17" class="t">Scale 4 px = 1 mm (detail D is 2:1). Dimensions in mm, nominal. Closed 107.1 x 66.7 x 28.8 = 205.7 cm3. Ten 6 x 3 N42 discs in five pairs. Paper design, nothing built or measured.</text>
+    <text x="12" y="22" class="s">X from left end face (0) to right end face (107.1). Y from front face with USB-C (0) to back (66.7). Z from table (0) to top (28.8). Die outlines are the real projected polygons of each solid lying on a face; every cell is re-cut from measured dice before CAD.</text>
+    <text x="12" y="25.4" class="s">Magnet legend: dark disc with N = north pole on the exposed mating face (base); white disc with S = south pole on the exposed face (lid). Grey ring = 7.6 post or boss.</text>
+    <rect x="4" y="3" width="344" height="226" class="d"/>
+    <!-- VIEW A: plan of base, lid off -->
+    <text x="20" y="38" class="vt">A. Plan of base, lid off (front and USB at the bottom)</text>
+    <rect x="46" y="58" width="107.1" height="66.7" class="body" rx="2"/>
+    <rect x="47.2" y="102.1" width="18.4" height="21" class="cellr"/>
+    <rect x="47.2" y="83.2" width="18.4" height="18" class="cellr"/>
+    <rect x="47.2" y="59.6" width="18.4" height="22.7" class="cellr"/>
+    <rect x="66.5" y="83.5" width="33.6" height="39.6" class="cellr"/>
+    <rect x="66.5" y="59.6" width="26.4" height="23" class="cellr"/>
+    <rect x="93.8" y="59.6" width="6.3" height="23" class="cellr"/>
+    <rect x="101" y="59.6" width="26.6" height="63.5" class="cellr"/>
+    <rect x="128.5" y="103.8" width="23.4" height="19.3" class="cellr"/>
+    <rect x="128.5" y="78.4" width="23.4" height="24.5" class="cellr"/>
+    <rect x="128.5" y="59.6" width="23.4" height="17.9" class="cellr"/>
+    <circle cx="50" cy="120.7" r="3.8" class="blk"/>
+    <circle cx="66.05" cy="62" r="3.8" class="blk"/>
+    <circle cx="149.1" cy="120.7" r="3.8" class="blk"/>
+    <circle cx="149.1" cy="62" r="3.8" class="blk"/>
+    <circle cx="50" cy="105.1" r="3.8" class="blk"/>
+    <rect x="65.6" y="119.8" width="0.9" height="3" class="tab"/>
+    <rect x="100.1" y="119.8" width="0.9" height="3" class="tab"/>
+    <rect x="100.1" y="59.9" width="0.9" height="3" class="tab"/>
+    <rect x="127.6" y="119.8" width="0.9" height="3" class="tab"/>
+    <rect x="127.6" y="59.9" width="0.9" height="3" class="tab"/>
+    <rect x="47.5" y="82.3" width="3" height="0.9" class="tab"/>
+    <rect x="148.6" y="102.9" width="3" height="0.9" class="tab"/>
+    <rect x="148.6" y="77.5" width="3" height="0.9" class="tab"/>
+    <polygon points="65.02,102.6 47.7,112.6 65.02,122.6" class="die"/>
+    <text x="59.25" y="112.3" class="t" text-anchor="middle">d4</text>
+    <text x="59.25" y="115.2" class="s" text-anchor="middle">20 edge</text>
+    <polygon points="47.9,100.7 64.9,100.7 64.9,83.7 47.9,83.7" class="die"/>
+    <text x="56.4" y="91.9" class="t" text-anchor="middle">d6</text>
+    <text x="56.4" y="94.8" class="s" text-anchor="middle">17 cube</text>
+    <polygon points="92.37,71.09 86.03,60.12 73.36,60.13 67.03,71.11 73.37,82.08 86.04,82.07" class="die"/>
+    <text x="79.7" y="70.8" class="t" text-anchor="middle">d20</text>
+    <text x="79.7" y="73.7" class="s" text-anchor="middle">20.5 AF</text>
+    <polygon points="143.7,121.27 148.6,112.79 143.7,104.3 133.9,104.3 129,112.79 133.9,121.27" class="die"/>
+    <text x="138.8" y="112.49" class="t" text-anchor="middle">d8</text>
+    <text x="138.8" y="115.39" class="s" text-anchor="middle">24 tips</text>
+    <polygon points="129.03,94.28 133.3,100.15 140.2,102.39 147.1,100.15 151.37,94.28 151.37,87.02 147.1,81.15 140.2,78.91 133.3,81.15 129.03,87.02" class="die"/>
+    <text x="140.2" y="90.35" class="t" text-anchor="middle">d12</text>
+    <text x="140.2" y="93.25" class="s" text-anchor="middle">19 AF</text>
+    <polygon points="63.2,78.6 63.21,67.02 52.58,62.43 47.71,65.63 47.7,77.21 58.33,81.8" class="die"/>
+    <text x="55.46" y="71.81" class="t" text-anchor="middle">d10</text>
+    <text x="55.46" y="74.71" class="s" text-anchor="middle">14.5 AF</text>
+    <polygon points="148.37,72.12 143.78,61.49 132.2,61.5 129,66.37 133.59,77 145.17,76.99" class="die"/>
+    <text x="144.4" y="70.1" class="t" text-anchor="middle">d%</text>
+    <rect x="66.8" y="83.8" width="33" height="39" class="h"/>
+    <text x="83.3" y="97.7" class="t" text-anchor="middle">MINI</text>
+    <text x="83.3" y="100.9" class="s" text-anchor="middle">lying on its side</text>
+    <text x="83.3" y="103.9" class="s" text-anchor="middle">envelope 33 x 39 (dashed)</text>
+    <text x="83.3" y="106.9" class="s" text-anchor="middle">bay 33.6 x 39.6</text>
+    <text x="83.3" y="109.9" class="s" text-anchor="middle">base disc toward the front</text>
+    <text x="96.95" y="68.7" class="s" text-anchor="middle">nook</text>
+    <text x="96.95" y="71.5" class="s" text-anchor="middle">6.3 x</text>
+    <text x="96.95" y="74.3" class="s" text-anchor="middle">23.0</text>
+    <rect x="101.55" y="61.1" width="25.5" height="60.8" class="pcb"/>
+    <rect x="101.3" y="62.6" width="26" height="49.9" class="lcd"/>
+    <rect x="107.2" y="72.7" width="20" height="50" class="hw"/>
+    <circle cx="105.25" cy="117.4" r="1.4" class="part"/>
+    <circle cx="123.35" cy="117.4" r="1.4" class="part"/>
+    <text x="114.3" y="65.1" class="w" text-anchor="middle">Mara Vale</text>
+    <text x="114.3" y="68.1" class="w" text-anchor="middle">screen, portrait</text>
+    <text x="114.3" y="71.1" class="w" text-anchor="middle">glass 26.0 x 49.9</text>
+    <text x="117.2" y="94.7" class="w" text-anchor="middle">602050 cell</text>
+    <text x="117.2" y="97.7" class="w" text-anchor="middle">under the board</text>
+    <text x="117.2" y="100.7" class="w" text-anchor="middle">Y 2.0 to 52.0</text>
+    <text x="117.2" y="103.7" class="w" text-anchor="middle">(white dashes)</text>
+    <path d="M 86.55 61.1 A 15 15 0 0 1 101.55 46.1 L 127.05 46.1 A 15 15 0 0 1 142.05 61.1" class="c"/>
+    <path d="M 142.05 61.1 A 15 15 0 0 1 127.05 76.1 L 101.55 76.1 A 15 15 0 0 1 86.55 61.1" class="c"/>
+    <text x="114.3" y="45.1" class="s" text-anchor="middle">no magnet or metal within 15 of the antenna end of the PCB (chain line) [U]</text>
+    <circle cx="50" cy="120.7" r="3" class="magN"/>
+    <text x="50" y="121.5" class="tn">N</text>
+    <circle cx="66.05" cy="62" r="3" class="magN"/>
+    <text x="66.05" y="62.8" class="tn">N</text>
+    <circle cx="149.1" cy="120.7" r="3" class="magN"/>
+    <text x="149.1" y="121.5" class="tn">N</text>
+    <circle cx="149.1" cy="62" r="3" class="magN"/>
+    <text x="149.1" y="62.8" class="tn">N</text>
+    <circle cx="50" cy="105.1" r="3" class="magN"/>
+    <text x="50" y="105.9" class="tn">N</text>
+    <text x="50" y="127.9" class="sb" text-anchor="middle">S1</text>
+    <text x="66.05" y="56.6" class="sb" text-anchor="middle">S2</text>
+    <text x="149.1" y="127.9" class="sb" text-anchor="middle">S3</text>
+    <text x="149.1" y="56.6" class="sb" text-anchor="middle">S4</text>
+    <text x="44.8" y="105.85" class="sb" text-anchor="end">S5</text>
+    <text x="46" y="56.6" class="sb">BACK</text>
+    <rect x="107.8" y="123.1" width="13" height="1.6" class="notch"/>
+    <text x="114.3" y="127.9" class="s" text-anchor="middle">USB-C notch 13 wide</text>
+    <rect x="101.6" y="123.8" width="5" height="0.9" class="notch"/>
+    <line x1="104.1" y1="125" x2="104.1" y2="129.9" class="d"/>
+    <text x="107.1" y="131.3" class="s" text-anchor="end">switch slot, low in the front wall</text>
+    <line x1="130" y1="125.3" x2="144" y2="125.3" stroke="#111" stroke-width="0.5"/>
+    <text x="137" y="127.9" class="s" text-anchor="middle">thumb scoop</text>
+    <text x="114.3" y="42.1" class="s" text-anchor="middle">small dark bars = locating tabs (divider ends, Z 16.2 to 18.0, set 0.3 back from the lid wall)</text>
+    <line x1="42" y1="85.7" x2="157.1" y2="85.7" class="c"/>
+    <text x="41.4" y="86.45" class="sb" text-anchor="end">B</text>
+    <text x="157.7" y="86.45" class="sb">B</text>
+    <line x1="46" y1="136.7" x2="153.1" y2="136.7" class="d"/>
+    <line x1="46" y1="135.7" x2="46" y2="137.7" class="d"/>
+    <line x1="47.2" y1="135.7" x2="47.2" y2="137.7" class="d"/>
+    <line x1="65.6" y1="135.7" x2="65.6" y2="137.7" class="d"/>
+    <line x1="66.5" y1="135.7" x2="66.5" y2="137.7" class="d"/>
+    <line x1="100.1" y1="135.7" x2="100.1" y2="137.7" class="d"/>
+    <line x1="101" y1="135.7" x2="101" y2="137.7" class="d"/>
+    <line x1="127.6" y1="135.7" x2="127.6" y2="137.7" class="d"/>
+    <line x1="128.5" y1="135.7" x2="128.5" y2="137.7" class="d"/>
+    <line x1="151.9" y1="135.7" x2="151.9" y2="137.7" class="d"/>
+    <line x1="153.1" y1="135.7" x2="153.1" y2="137.7" class="d"/>
+    <text x="56.4" y="135.9" class="s" text-anchor="middle">18.4</text>
+    <text x="83.3" y="135.9" class="s" text-anchor="middle">33.6</text>
+    <text x="114.3" y="135.9" class="s" text-anchor="middle">26.6</text>
+    <text x="140.2" y="135.9" class="s" text-anchor="middle">23.4</text>
+    <text x="56.4" y="139.5" class="s" text-anchor="middle">strip A</text>
+    <text x="83.3" y="139.5" class="s" text-anchor="middle">strip L</text>
+    <text x="114.3" y="139.5" class="s" text-anchor="middle">board bay</text>
+    <text x="140.2" y="139.5" class="s" text-anchor="middle">strip B</text>
+    <line x1="46" y1="144.2" x2="153.1" y2="144.2" class="d"/>
+    <line x1="46" y1="143.2" x2="46" y2="145.2" class="d"/>
+    <line x1="153.1" y1="143.2" x2="153.1" y2="145.2" class="d"/>
+    <text x="99.55" y="143.4" class="s" text-anchor="middle">X: 1.2 + 18.4 + 0.9 + 33.6 + 0.9 + 26.6 + 0.9 + 23.4 + 1.2 = 107.1  (end walls 1.2, dividers 0.9)</text>
+    <line x1="38" y1="123.1" x2="38" y2="102.1" class="d"/>
+    <line x1="37" y1="123.1" x2="39" y2="123.1" class="d"/>
+    <line x1="37" y1="102.1" x2="39" y2="102.1" class="d"/>
+    <text x="36.8" y="113.35" class="s" text-anchor="end">21.0</text>
+    <line x1="38" y1="101.2" x2="38" y2="83.2" class="d"/>
+    <line x1="37" y1="101.2" x2="39" y2="101.2" class="d"/>
+    <line x1="37" y1="83.2" x2="39" y2="83.2" class="d"/>
+    <text x="36.8" y="92.95" class="s" text-anchor="end">18.0</text>
+    <line x1="38" y1="82.3" x2="38" y2="59.6" class="d"/>
+    <line x1="37" y1="82.3" x2="39" y2="82.3" class="d"/>
+    <line x1="37" y1="59.6" x2="39" y2="59.6" class="d"/>
+    <text x="36.8" y="71.7" class="s" text-anchor="end">22.7</text>
+    <line x1="29" y1="124.7" x2="29" y2="58" class="d"/>
+    <line x1="28" y1="124.7" x2="30" y2="124.7" class="d"/>
+    <line x1="28" y1="58" x2="30" y2="58" class="d"/>
+    <text x="27.8" y="92.1" class="s" text-anchor="end">66.7</text>
+    <text x="20" y="60" class="s">Y: 1.6 +</text>
+    <text x="20" y="62.8" class="s">63.5 +</text>
+    <text x="20" y="65.6" class="s">1.6</text>
+    <line x1="161.1" y1="123.1" x2="161.1" y2="103.8" class="d"/>
+    <line x1="160.1" y1="123.1" x2="162.1" y2="123.1" class="d"/>
+    <line x1="160.1" y1="103.8" x2="162.1" y2="103.8" class="d"/>
+    <text x="162.3" y="114.2" class="s">19.3</text>
+    <line x1="161.1" y1="102.9" x2="161.1" y2="78.4" class="d"/>
+    <line x1="160.1" y1="102.9" x2="162.1" y2="102.9" class="d"/>
+    <line x1="160.1" y1="78.4" x2="162.1" y2="78.4" class="d"/>
+    <text x="162.3" y="91.4" class="s">24.5</text>
+    <line x1="161.1" y1="77.5" x2="161.1" y2="59.6" class="d"/>
+    <line x1="160.1" y1="77.5" x2="162.1" y2="77.5" class="d"/>
+    <line x1="160.1" y1="59.6" x2="162.1" y2="59.6" class="d"/>
+    <text x="162.3" y="69.3" class="s">17.9</text>
+    <!-- VIEW C: lid turned over, felt side up -->
+    <text x="220" y="38" class="vt">C. Lid turned over as the dice tray (flipped about its front edge)</text>
+    <rect x="226" y="58" width="107.1" height="66.7" class="body" rx="2"/>
+    <rect x="227.2" y="59.6" width="104.7" height="63.5" class="felt"/>
+    <circle cx="230" cy="62" r="3.8" class="blk"/>
+    <circle cx="230" cy="62" r="3" class="magS"/>
+    <text x="230" y="62.8" class="ts">S</text>
+    <circle cx="246.05" cy="120.7" r="3.8" class="blk"/>
+    <circle cx="246.05" cy="120.7" r="3" class="magS"/>
+    <text x="246.05" y="121.5" class="ts">S</text>
+    <circle cx="329.1" cy="62" r="3.8" class="blk"/>
+    <circle cx="329.1" cy="62" r="3" class="magS"/>
+    <text x="329.1" y="62.8" class="ts">S</text>
+    <circle cx="329.1" cy="120.7" r="3.8" class="blk"/>
+    <circle cx="329.1" cy="120.7" r="3" class="magS"/>
+    <text x="329.1" y="121.5" class="ts">S</text>
+    <circle cx="230" cy="77.6" r="3.8" class="blk"/>
+    <circle cx="230" cy="77.6" r="3" class="magS"/>
+    <text x="230" y="78.4" class="ts">S</text>
+    <rect x="287.8" y="58" width="13" height="1.6" class="notch"/>
+    <text x="294.3" y="56.6" class="s" text-anchor="middle">upper half of the USB notch (front wall)</text>
+    <text x="279.55" y="82" class="t" text-anchor="middle">felt floor 0.6 thick</text>
+    <text x="279.55" y="85.6" class="s" text-anchor="middle">104.7 x 63.5 = 66.5 cm2, less five bosses at the walls</text>
+    <text x="279.55" y="88.6" class="s" text-anchor="middle">tray wall 10.4 above the felt (5.8 if the mini base is detached)</text>
+    <text x="279.55" y="91.6" class="s" text-anchor="middle">fine for one to three dice, cramped for seven</text>
+    <text x="279.55" y="97" class="s" text-anchor="middle">rim stands on nothing: five magnet faces sit 0.2 proud of the rim</text>
+    <text x="279.55" y="100" class="s" text-anchor="middle">no boss in the open floor</text>
+    <text x="230" y="56.6" class="sb" text-anchor="middle">S1</text>
+    <text x="329.1" y="56.6" class="sb" text-anchor="middle">S3</text>
+    <text x="246.05" y="127.9" class="sb" text-anchor="middle">S2</text>
+    <text x="329.1" y="127.9" class="sb" text-anchor="middle">S4</text>
+    <text x="224.8" y="78.35" class="sb" text-anchor="end">S5</text>
+    <line x1="226" y1="132.7" x2="333.1" y2="132.7" class="d"/>
+    <line x1="226" y1="131.7" x2="226" y2="133.7" class="d"/>
+    <line x1="333.1" y1="131.7" x2="333.1" y2="133.7" class="d"/>
+    <text x="279.55" y="135.3" class="s" text-anchor="middle">107.1</text>
+    <line x1="339.1" y1="58" x2="339.1" y2="124.7" class="d"/>
+    <line x1="338.1" y1="58" x2="340.1" y2="58" class="d"/>
+    <line x1="338.1" y1="124.7" x2="340.1" y2="124.7" class="d"/>
+    <text x="340.3" y="92.1" class="s">66.7</text>
+    <text x="279.55" y="127.9" class="sb" text-anchor="middle">BACK</text>
+    <!-- VIEW B: long section at Y 39 -->
+    <text x="20" y="151" class="vt">B. Section B-B at Y 39, closed: die d6, mini, board over cell, die d12</text>
+    <rect x="46" y="187.8" width="107.1" height="1" class="cut"/>
+    <rect x="46" y="173" width="1.2" height="14.8" class="cut"/>
+    <rect x="151.9" y="173" width="1.2" height="14.8" class="cut"/>
+    <rect x="65.6" y="170.8" width="0.9" height="17" class="cut"/>
+    <rect x="100.1" y="170.8" width="0.9" height="17" class="cut"/>
+    <rect x="127.6" y="170.8" width="0.9" height="17" class="cut"/>
+    <rect x="46" y="160" width="107.1" height="1.6" class="cutlid"/>
+    <rect x="46" y="161.6" width="1.2" height="11" class="cutlid"/>
+    <rect x="151.9" y="161.6" width="1.2" height="11" class="cutlid"/>
+    <rect x="47.2" y="161.6" width="104.7" height="0.6" class="felt"/>
+    <rect x="47.9" y="170.8" width="17" height="17" class="die"/>
+    <text x="56.4" y="178.3" class="t" text-anchor="middle">d6</text>
+    <text x="56.4" y="181.3" class="s" text-anchor="middle">17.0 high</text>
+    <circle cx="83.3" cy="175.3" r="12.5" class="mini"/>
+    <rect x="66.8" y="162.8" width="33" height="25" class="h"/>
+    <text x="83.3" y="176.8" class="t" text-anchor="middle">mini</text>
+    <text x="83.3" y="179.8" class="s" text-anchor="middle">25 base disc</text>
+    <text x="83.3" y="182.6" class="s" text-anchor="middle">on edge</text>
+    <rect x="101.2" y="187.5" width="26.2" height="0.3" class="felt"/>
+    <rect x="107.2" y="181.5" width="20" height="6" class="cell"/>
+    <rect x="101" y="181" width="0.8" height="6.8" class="cut"/>
+    <rect x="127.2" y="181" width="0.4" height="6.8" class="cut"/>
+    <rect x="101.1" y="180.2" width="26.4" height="0.8" class="brass"/>
+    <rect x="104.55" y="176.7" width="19.5" height="3.5" class="part"/>
+    <rect x="101.55" y="175.5" width="25.5" height="1.2" class="pcb"/>
+    <rect x="101.3" y="170.3" width="26" height="5.2" class="lcd"/>
+    <rect x="100.1" y="169.1" width="3.6" height="1" class="bez"/>
+    <rect x="100.1" y="170.1" width="0.9" height="0.7" class="bez"/>
+    <rect x="124.9" y="169.1" width="3.6" height="1" class="bez"/>
+    <rect x="127.6" y="170.1" width="0.9" height="0.7" class="bez"/>
+    <text x="117.2" y="185.2" class="s" text-anchor="middle">602050 cell</text>
+    <text x="114.3" y="172" class="w" text-anchor="middle">display 5.2</text>
+    <polygon points="133.3,187.8 147.1,187.8 151.37,180.8 151.37,175.8 147.1,168.8 133.3,168.8 129.03,175.8 129.03,180.8" class="die"/>
+    <text x="140.2" y="177.3" class="t" text-anchor="middle">d12</text>
+    <text x="140.2" y="180.3" class="s" text-anchor="middle">19.0 high</text>
+    <line x1="43" y1="172.8" x2="156.1" y2="172.8" class="c"/>
+    <line x1="38" y1="188.8" x2="40" y2="188.8" class="d"/>
+    <line x1="38" y1="173" x2="40" y2="173" class="d"/>
+    <line x1="38" y1="160" x2="40" y2="160" class="d"/>
+    <line x1="39" y1="188.8" x2="39" y2="160" class="d"/>
+    <text x="37.5" y="189.1" class="s" text-anchor="end">Z 0</text>
+    <text x="37.5" y="161.5" class="s" text-anchor="end">Z 28.8</text>
+    <text x="37.5" y="171.6" class="s" text-anchor="end">contact Z 16.0</text>
+    <text x="37.5" y="174.6" class="s" text-anchor="end">base rim 15.8</text>
+    <text x="37.5" y="177.4" class="s" text-anchor="end">lid rim 16.2</text>
+    <text x="37.5" y="180.2" class="s" text-anchor="end">reveal 0.4</text>
+    <line x1="150.1" y1="160.8" x2="158.1" y2="160.8" class="d"/>
+    <text x="158.9" y="161.55" class="s">roof 1.6</text>
+    <line x1="150.1" y1="161.9" x2="158.1" y2="164.2" class="d"/>
+    <text x="158.9" y="164.95" class="s">felt 0.6</text>
+    <line x1="152.5" y1="167.8" x2="158.1" y2="167.6" class="d"/>
+    <text x="158.9" y="168.35" class="s">lid wall 1.2, 11.0 tall</text>
+    <line x1="128.1" y1="170.8" x2="158.1" y2="171" class="d"/>
+    <text x="158.9" y="171.75" class="s">divider tops Z 18.0</text>
+    <line x1="152.5" y1="179.8" x2="158.1" y2="179.8" class="d"/>
+    <text x="158.9" y="180.55" class="s">base end wall 1.2</text>
+    <line x1="150.1" y1="188.3" x2="158.1" y2="188.3" class="d"/>
+    <text x="158.9" y="189.05" class="s">floor 1.0</text>
+    <text x="110" y="157.8" class="s" text-anchor="middle">bezel 1.0 on the divider tops, clip-in</text>
+    <line x1="102.1" y1="169.1" x2="102" y2="158.4" class="d"/>
+    <text x="101.3" y="191.8" class="s" text-anchor="middle">lead and switch channel 6.2 (left of cell); FR4 shelf 0.8 at Z 7.8 on ledges</text>
+    <line x1="104" y1="184.8" x2="104" y2="189.7" class="d"/>
+    <text x="20" y="196.4" class="s">Mini: 1.0 floor + 25.0 mini + 0.6 air + 0.6 felt + 1.6 roof = 28.8</text>
+    <text x="20" y="199.4" class="s">Dice: 1.0 floor + 20.5 d20 + 5.1 air + 0.6 felt + 1.6 roof = 28.8</text>
+    <text x="20" y="202.4" class="s">Module: 1.0 floor + 0.3 pad + 6.0 cell + 0.5 swell gap + 0.8 shelf + 3.5 rear parts + 1.2 PCB + 5.2 display + 0.2 gap + 1.0 bezel = 19.7</text>
+    <text x="20" y="205.4" class="s">Electronics: 19.7 module + 6.9 air + 0.6 felt + 1.6 roof = 28.8</text>
+    <text x="20" y="208.4" class="s">Base detached: 1.0 + 20.5 + 0.5 + 0.6 + 1.6 = 24.2 (same plan, lid wall 6.4 tall)</text>
+    <text x="108" y="196.4" class="s">Gap over dividers 8.6, under the thinnest lying die (d8, 13.9).</text>
+    <text x="108" y="199.4" class="s">Rims never touch: the lid stands on five magnet faces only.</text>
+    <!-- DETAIL D: magnet station section, 2:1 -->
+    <text x="220" y="141" class="vt">D. Magnet station S3, section across the right end wall (2:1)</text>
+    <rect x="232" y="205.6" width="28" height="2" class="cut"/>
+    <rect x="244.4" y="181.6" width="15.6" height="24" class="cut"/>
+    <rect x="258" y="176" width="2" height="5.6" class="cut"/>
+    <rect x="244.4" y="176" width="1.6" height="5.6" class="cut"/>
+    <rect x="246" y="175.6" width="12" height="6" class="magN"/>
+    <rect x="246" y="169.6" width="12" height="6" class="magS"/>
+    <rect x="246" y="168.8" width="12" height="0.8" class="epoxy"/>
+    <rect x="258" y="168.8" width="2" height="6.4" class="cutlid"/>
+    <rect x="244.4" y="168.8" width="1.6" height="6.4" class="cutlid"/>
+    <rect x="244.4" y="153.2" width="15.6" height="15.6" class="cutlid"/>
+    <rect x="232" y="150" width="28" height="3.2" class="cutlid"/>
+    <rect x="232" y="153.2" width="12.4" height="1.2" class="felt"/>
+    <text x="252" y="179.4" class="tn">N</text>
+    <text x="252" y="173.4" class="ts">S</text>
+    <line x1="264" y1="175.6" x2="228" y2="175.6" class="c"/>
+    <line x1="259.2" y1="151.6" x2="264.2" y2="151.6" class="d"/>
+    <text x="265" y="152.35" class="s">roof 1.6</text>
+    <line x1="259.2" y1="161" x2="264.2" y2="161" class="d"/>
+    <text x="265" y="161.75" class="s">lid boss 7.8 tall, 7.6 round, merged with the wall</text>
+    <line x1="259.2" y1="169.2" x2="264.2" y2="167.6" class="d"/>
+    <text x="265" y="168.35" class="s">epoxy 0.4, cured with the lid sitting on the base magnets</text>
+    <line x1="259.2" y1="172.6" x2="264.2" y2="172.4" class="d"/>
+    <text x="265" y="173.15" class="s">lid magnet 6 x 3, S face exposed</text>
+    <line x1="259.2" y1="175.6" x2="264.2" y2="177.2" class="d"/>
+    <text x="265" y="177.95" class="s">contact plane Z 16.0; rims at 15.8 and 16.2, reveal 0.4</text>
+    <line x1="259.2" y1="178.6" x2="264.2" y2="182" class="d"/>
+    <text x="265" y="182.75" class="s">base magnet 6 x 3, N up, 0.2 proud of the rim</text>
+    <line x1="259.2" y1="193.6" x2="264.2" y2="193.6" class="d"/>
+    <text x="265" y="194.35" class="s">base post 13.0 tall; 1.0 of shell outside the magnet</text>
+    <line x1="259.2" y1="206.6" x2="264.2" y2="206.6" class="d"/>
+    <text x="265" y="207.35" class="s">floor</text>
+    <text x="230" y="211.6" class="s">Z: 13.0 post + 3.0 + 3.0 magnets + 0.4 epoxy + 7.8 boss + 1.6 roof = 28.8</text>
+    <text x="230" y="216.6" class="s">Stations (centre X, Y): S1 4.0, 4.0 | S2 20.05, 62.7 | S3 103.1, 4.0 | S4 103.1, 62.7 | S5 4.0, 19.6.</text>
+    <text x="230" y="219.6" class="s">Hold [E]: 30 N at 6 N per pair, 50 N at 10. Shake: 250 g at 5 g needs 12.3 N.</text>
+    <text x="230" y="222.6" class="s">Thumb scoop, rigid lid [E]: 12.3 N (6 N pairs), 20.5 N (10 N pairs); corner peel 6 to 10 N.</text>
+    <text x="230" y="225.6" class="s">Every post is 0.5 or more from a die outline; nearest magnet to the antenna end is S4 at 19.1.</text>
+  </g>
+</svg>
