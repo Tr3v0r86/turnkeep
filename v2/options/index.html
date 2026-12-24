@@ -66,7 +66,7 @@ summary:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 <main>
 <header>
   <span class="eyebrow">Turnkeep v2 · design round 1 · 24 Dec 2026</span>
-  <h1>Twelve rival designs, three teams, one shortlist</h1>
+  <h1>Sixteen rival designs, three teams, two rounds</h1>
   <p class="lede">Nothing here is built or printed. Every number is a paper estimate from nominal dimensions, re-added by an independent reviewer. Designs marked Astra came from Codex Astra; the rest from Claude teams.</p>
 </header>
 
@@ -82,8 +82,55 @@ summary:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
   </div>
 </section>
 
+<section id="case-r2">
+  <span class="eyebrow">Round 2 · the case, magnet-first (your steer)</span>
+  <h2>Four magnet closures. The hinged book is the only one that pulls a bowed lid flat.</h2>
+  <p>You asked for magnets as the click, more of them, no sliding fits, and no wiring void. Every design below uses bare magnet-to-magnet contact at zero gap, with a lip doing the locating so the magnets only hold. The reviewer recomputed every force.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Rank</th><th>Concept</th><th>Closed size (mm)</th><th>Printed + magnets</th><th>Magnets</th><th>Hold / to open</th><th>Bowed lid 0.5 mm</th><th>Tray</th></tr>
+    <tr class="win"><td><span class="rank">1</span></td><td><b>Folio-Mag</b><br><span class="by">Claude</span></td><td class="n">100 × 127 × 30</td><td class="n">~106 g + 20 to 24 g</td><td class="n">32<br>(16 pairs)</td><td class="n">~79 N<br>10 to 15 N at corner</td><td><span class="pill good">pulled flat</span></td><td class="n">89 × 123<br>attached</td></tr>
+    <tr><td><span class="rank">2</span></td><td><b>Slab-Mag</b><br><span class="by">Claude</span></td><td class="n">128 × 93 × 30</td><td class="n">~105 g + 20 g</td><td class="n">32<br>(16 pairs)</td><td class="n">~114 N<br>~31 N at corner</td><td><span class="pill bad">0.2 to 0.4 mm gap stays</span></td><td class="n">125 × 89<br>detaches, docks</td></tr>
+    <tr><td><span class="rank">3</span></td><td><b>Spine-Mag</b><br><span class="by">Claude</span></td><td class="n">106 × 128 × 30</td><td class="n">~121 g + 14 g</td><td class="n">30</td><td class="n">~75 N<br>~16 N at corner</td><td><span class="pill bad">0.35 mm gap stays</span></td><td class="n">99 × 124<br>rolls open or lifts off</td></tr>
+    <tr><td><span class="rank">4</span></td><td><b>Switchback</b><br><span class="by">Astra</span></td><td class="n">116 × 140 × 30</td><td class="n">~134 g + 33 g</td><td class="n">51</td><td class="n">~150 N+</td><td><span class="pill good">pulled flat</span></td><td class="n">~113 cm², 16 mm walls<br>freestanding</td></tr>
+  </table></div>
+  <p class="note">Forces are estimates from published magnet tables, not measurements. The first printed coupon is a single magnet station to measure real pull.</p>
+
+  <div class="card win">
+    <div class="head"><h3>1. Folio-Mag</h3><span class="pill good">reviewer's pick to take to CAD</span></div>
+    <p>The book, with the latches deleted. Twelve magnet pairs sit on all four rim edges and click it shut; four more on the spine click the cover open flat at 180° so the tray cannot flap. The hinge means the lid can never come off in a bag.</p>
+    <ul>
+      <li>The cover is four small walled panels joined by thin creases, so the magnets can pull a bowed cover down flush. A rigid lid would need about 69 N to flatten; this one needs 1 to 3 N and has 10 to 14 N.</li>
+      <li>Polarity cannot be got wrong: cover magnets are set by letting them jump onto the cured base magnets through a film.</li>
+      <li>Battery sits directly under the board in one 27 mm wide column. No battery bay, no wiring void. Two screws in the whole product.</li>
+      <li>Reviewer's changes before CAD: printed lands at each magnet so the seam bears on plastic too; 6 mm disc magnets in place of blocks (force is better documented, and each station can be upgraded or left empty after testing); a rigid shelf between cell and board plus a charge-heat test; wider dice cells once your dice are measured.</li>
+      <li>Trade-offs: the tray stays attached to the box and is the smallest (89 × 123 mm); 32 magnets and two epoxy sessions; the creased cover is new and must pass its coupon, with a rigid cover as the fallback.</li>
+    </ul>
+    <details open><summary>Scale drawing with magnet map</summary><div class="draw"><img src="case/r2-folio-mag/drawing.svg" alt="Folio-Mag drawing with magnet polarity map"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>2. Slab-Mag</h3><span class="pill warn">pick this if the tray must come away</span></div>
+    <p>Two equal 15 mm pans. The lid lifts off thirteen rim magnet pairs, turns over the front edge like a page and clicks onto three more as a four-walled tray beside the screen. Cleanest geometry and the thinnest electronics (12.8 mm, cell beside the board).</p>
+    <ul>
+      <li>Fails your warp concern as drawn: a deep rigid lid cannot be pulled flat by any magnet set a hand can open, and with all thirteen pairs it takes about 31 N to peel a corner. Fewer magnets fix the opening and worsen the hold-flat.</li>
+    </ul>
+    <details><summary>Scale drawing with magnet map</summary><div class="draw"><img src="case/r2-slab-mag/drawing.svg" alt="Slab-Mag drawing with magnet polarity map"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>3. Spine-Mag</h3></div>
+    <p>A book with no hinge. The cover rolls over a row of spine magnets, lies flat as the largest Claude tray, or lifts off and clicks to the other side. The magnetic hinge has never been measured in mid-swing and the lid can be knocked off.</p>
+    <details><summary>Scale drawing with magnet map</summary><div class="draw"><img src="case/r2-spine-mag/drawing.svg" alt="Spine-Mag drawing with magnet polarity map"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>4. Switchback</h3><span class="by">Astra, text only</span></div>
+    <p>A flat flexible roof on seventeen magnetic towers, plus a lift-out collar. Flip the roof, drop the collar on it, and the same magnets make a freestanding four-sided tray. The best single idea of the round (a thin roof that magnets truly pull flat), in the largest and most laborious package: 51 magnets and three loose pieces.</p>
+  </div>
+</section>
+
 <section id="case">
-  <span class="eyebrow">Team 1 · the case</span>
+  <span class="eyebrow">Round 1 · the case (before your magnet steer)</span>
   <h2>Five boxes. The sliding slab wins on closure; the book wins on packing.</h2>
   <div class="tablewrap"><table>
     <tr><th>Rank</th><th>Concept</th><th>Closed size (mm)</th><th>Printed mass</th><th>Tray</th><th>Closure</th><th>Reviewer verdict</th></tr>
@@ -213,8 +260,9 @@ summary:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 <section class="decide" id="decisions">
   <h2>Decisions that unlock round two</h2>
   <ol>
-    <li><b>Case direction.</b> Slab-Slide with the grafts, Folio, or a hybrid of the two?</li>
-    <li><b>The mini's base.</b> Will you cut the base off and refit it with a small magnet? It is the only route below 29 mm for any design.</li>
+    <li><b>Case direction.</b> Folio-Mag (tray attached, lid pulled flat) or Slab-Mag (tray detaches, lid not pulled flat)?</li>
+    <li><b>Measurements.</b> The seven dice, the mini, the board, and a photo of the back of the board. Every pocket and magnet keep-out waits on these.</li>
+    <li><b>Dice and mini material.</b> Steel dice cling to bare rim magnets; plastic, resin and zinc do not.</li>
     <li><b>Your printer.</b> Enclosed or open, hardened nozzle or not, exact bed size. This picks the lid material.</li>
     <li><b>How you roll.</b> One to three dice dropped in, or a handful thrown? This sets tray size and wall height.</li>
     <li><b>Rest gesture.</b> Hold both then choose with a confirm (Ledger), or a single-button long press with no confirm (Glance)?</li>

@@ -36,6 +36,14 @@ v1 works as a prototype and fails as an object. Trevor's verdict after living wi
 | Web app | Sign in, enter D&D stats, connect over Bluetooth, push the character to the box. |
 | Rival designs | Four case designs that rethink the box. Rival designs for the interface and the web app too. Designs come from both Claude and Codex Astra. |
 
+## Round 2 steer (Trevor, 2026-12-24, after seeing round 1)
+
+- **Magnets are the closure.** He wants the parts to click together, with more magnets than v1. Sliding rails are out: their tolerance may change as parts warp. This replaces the round 1 lean toward a magnet-free slide.
+- Magnets must work by design this time: bare magnet-to-magnet or magnet-to-steel contact at zero gap, never through felt, glue or a covering; the lid located by a lip or pins so the magnets only hold, never align; enough pairs along every free edge that a slightly bowed lid is pulled flat.
+- He likes the Folio (book) and the Slab. Round 2 develops magnet-first versions of both, and hybrids.
+- **Compact electronics.** The battery plugs straight into the board. No wiring bay or void behind the board is needed. The cell may sit directly against the board or beside it, whichever makes the smaller module.
+- Working defaults until he says otherwise: keep the mini's base (30 mm class) with a bay that also suits a detached base; rest gesture as in the Ledger interface; a box-hosted Wi-Fi page stays in scope for iPhone.
+
 ## Fixed hardware facts (nominal, to be measured)
 
 - T-Display-S3 PCB 60.8 x 25.5 x 1.2 mm. Glass 49.9 x 26.0 mm. Glass face to rear components 9.9 mm. No headers fitted.

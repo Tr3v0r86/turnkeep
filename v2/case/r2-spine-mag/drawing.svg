@@ -1,0 +1,556 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2000 2020" width="2000" height="2020" font-family="Helvetica, Arial, sans-serif">
+  <title>Turnkeep v2 case, round 2: Spine-Mag (book with a magnetic rolling spine, detachable cover)</title>
+  <desc>Orthographic sheet at 4 px per mm. All coordinates inside the main group are millimetres. Case axes: x across from the spine face, y from the front (USB, player) end, z up from the table. Paper design, nominal dimensions, nothing measured.</desc>
+  <style>
+    .o { fill: none; stroke: #111; stroke-width: 0.3; }
+    .body { fill: #f4f4f0; stroke: #111; stroke-width: 0.3; }
+    .cut { fill: #c4c4c4; stroke: #111; stroke-width: 0.15; }
+    .cutlid { fill: #a2a2a2; stroke: #111; stroke-width: 0.15; }
+    .boss { fill: #d2d2d2; stroke: #111; stroke-width: 0.12; }
+    .lip { fill: #b9b9b9; stroke: none; }
+    .wall { fill: #8a8a8a; stroke: none; }
+    .felt { fill: #b7c9b7; stroke: #4c6a4c; stroke-width: 0.1; }
+    .pcb { fill: #b5c9b0; stroke: #111; stroke-width: 0.12; }
+    .lcd { fill: #2a2a2a; stroke: #111; stroke-width: 0.12; }
+    .part { fill: #e3e3e3; stroke: #111; stroke-width: 0.12; }
+    .cell { fill: #dcd4b4; stroke: #111; stroke-width: 0.12; }
+    .bez { fill: #dcdcdc; fill-opacity: 0.75; stroke: #111; stroke-width: 0.2; }
+    .die { fill: #ece6d4; stroke: #111; stroke-width: 0.18; }
+    .mini { fill: #d9c9bd; stroke: #111; stroke-width: 0.18; }
+    .magN { fill: #ffffff; stroke: #111; stroke-width: 0.3; }
+    .magS { fill: #333333; stroke: #111; stroke-width: 0.3; }
+    .magU { fill: none; stroke: #111; stroke-width: 0.2; stroke-dasharray: 0.8 0.6; }
+    .tooth { fill: #111; stroke: none; }
+    .white { fill: #ffffff; stroke: #111; stroke-width: 0.15; }
+    .h { fill: none; stroke: #333; stroke-width: 0.15; stroke-dasharray: 1.2 0.8; }
+    .c { fill: none; stroke: #777; stroke-width: 0.12; stroke-dasharray: 4 1 0.8 1; }
+    .d { fill: none; stroke: #333; stroke-width: 0.12; }
+    .t { font-size: 2.6px; fill: #111; }
+    .s { font-size: 2.1px; fill: #111; }
+    .vt { font-size: 3.6px; font-weight: bold; fill: #111; }
+    .pn { font-size: 2.6px; font-weight: bold; fill: #111; text-anchor: middle; }
+    .ps { font-size: 2.6px; font-weight: bold; fill: #fff; text-anchor: middle; }
+    .e { text-anchor: end; }
+    .m { text-anchor: middle; }
+    .do { fill: none; stroke: #111; stroke-width: 0.06; }
+    .dcut { fill: #c4c4c4; stroke: #111; stroke-width: 0.06; }
+    .dlid { fill: #a2a2a2; stroke: #111; stroke-width: 0.06; }
+    .dboss { fill: #dedede; stroke: #111; stroke-width: 0.05; }
+    .dN { fill: #ffffff; stroke: #111; stroke-width: 0.08; }
+    .dS { fill: #333333; stroke: #111; stroke-width: 0.08; }
+    .dc { fill: none; stroke: #777; stroke-width: 0.05; stroke-dasharray: 0.8 0.3 0.2 0.3; }
+  </style>
+  <defs>
+    <clipPath id="detclip"><rect x="-11" y="7" width="22" height="16"/></clipPath>
+
+    <!-- base plan, case coordinates (parent flips y) -->
+    <g id="baseplan">
+      <rect x="0" y="0" width="104" height="128" rx="2" class="body"/>
+      <rect x="3" y="2" width="99" height="124" class="o"/>
+      <!-- locating lip segments: spine 3.3-4.5, fore 100.5-101.7, front 2.3-3.5, back 124.5-125.7 -->
+      <rect x="3.3" y="3.5" width="1.2" height="8.7" class="lip"/>
+      <rect x="3.3" y="19.8" width="1.2" height="18.4" class="lip"/>
+      <rect x="3.3" y="45.8" width="1.2" height="32.4" class="lip"/>
+      <rect x="3.3" y="85.8" width="1.2" height="14.4" class="lip"/>
+      <rect x="3.3" y="107.8" width="1.2" height="16.7" class="lip"/>
+      <rect x="100.5" y="3.5" width="1.2" height="16.7" class="lip"/>
+      <rect x="100.5" y="27.8" width="1.2" height="14.4" class="lip"/>
+      <rect x="100.5" y="49.8" width="1.2" height="32.4" class="lip"/>
+      <rect x="100.5" y="89.8" width="1.2" height="18.4" class="lip"/>
+      <rect x="100.5" y="115.8" width="1.2" height="8.7" class="lip"/>
+      <rect x="4.5" y="2.3" width="27" height="1.2" class="lip"/>
+      <rect x="39.1" y="2.3" width="5.3" height="1.2" class="lip"/>
+      <rect x="4.5" y="124.5" width="60.4" height="1.2" class="lip"/>
+      <rect x="72.5" y="124.5" width="28" height="1.2" class="lip"/>
+      <!-- dividers -->
+      <rect x="44.4" y="3.5" width="1.2" height="64.5" class="wall"/>
+      <rect x="67.6" y="3.5" width="1.2" height="64.5" class="wall"/>
+      <rect x="95.4" y="3.5" width="1" height="64.5" class="wall"/>
+      <rect x="3" y="68" width="99" height="1" class="wall"/>
+      <rect x="3" y="96" width="99" height="1" class="wall"/>
+      <rect x="35.83" y="69" width="1" height="27" class="wall"/>
+      <rect x="68.17" y="69" width="1" height="27" class="wall"/>
+      <rect x="35.83" y="97" width="1" height="27.5" class="wall"/>
+      <rect x="68.17" y="97" width="1" height="27.5" class="wall"/>
+      <rect x="3" y="48" width="41.4" height="1" class="wall"/>
+      <!-- cell under the bezel, power switch, bezel, window, paddles, screws -->
+      <rect x="46.6" y="10" width="20" height="50" class="cell"/>
+      <rect x="44.4" y="3.5" width="56.1" height="64.5" class="bez"/>
+      <rect x="70.8" y="19.5" width="22.6" height="42.6" class="lcd"/>
+      <rect x="69.1" y="15.9" width="26" height="49.9" class="h"/>
+      <rect x="69.05" y="4.3" width="8" height="11" rx="1" class="part"/>
+      <rect x="87.15" y="4.3" width="8" height="11" rx="1" class="part"/>
+      <rect x="53" y="61.5" width="8.6" height="4.4" class="part"/>
+      <rect x="55.8" y="62.4" width="3" height="2.6" class="tooth"/>
+      <circle cx="56.6" cy="6.5" r="1.9" class="white"/>
+      <circle cx="99.2" cy="64.5" r="1.9" class="white"/>
+      <!-- USB opening, reset pinhole line, thumb scallop -->
+      <rect x="75.6" y="0" width="13" height="2" class="white"/>
+      <line x1="104" y1="15.3" x2="94.9" y2="15.3" class="c"/>
+      <circle cx="103" cy="15.3" r="1.1" class="white"/>
+      <rect x="102.8" y="5" width="1.2" height="8" class="white"/>
+      <!-- rim bosses with lands -->
+      <rect x="3" y="12.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="3" y="38.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="3" y="78.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="3" y="100.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="96.4" y="20.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="96.4" y="42.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="96.4" y="82.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="96.4" y="108.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="31.5" y="2" width="7.6" height="5.6" class="boss"/>
+      <rect x="64.9" y="120.4" width="7.6" height="5.6" class="boss"/>
+      <!-- rim magnets: spine N out, fore S out, E1 N, E2 S -->
+      <circle cx="6.4" cy="16" r="3" class="magN"/>
+      <circle cx="6.4" cy="42" r="3" class="magN"/>
+      <circle cx="6.4" cy="82" r="3" class="magN"/>
+      <circle cx="6.4" cy="104" r="3" class="magN"/>
+      <circle cx="100.2" cy="24" r="3" class="magS"/>
+      <circle cx="100.2" cy="46" r="3" class="magS"/>
+      <circle cx="100.2" cy="86" r="3" class="magS"/>
+      <circle cx="100.2" cy="112" r="3" class="magS"/>
+      <circle cx="35.3" cy="3.8" r="3" class="magN"/>
+      <circle cx="68.7" cy="124.2" r="3" class="magS"/>
+      <!-- wall magnets (edge on): spine W1-W4 N out; fore R1, R2 unpopulated, R3, R4 N out -->
+      <rect x="0" y="13" width="2" height="6" class="magN"/>
+      <rect x="0" y="39" width="2" height="6" class="magN"/>
+      <rect x="0" y="79" width="2" height="6" class="magN"/>
+      <rect x="0" y="101" width="2" height="6" class="magN"/>
+      <rect x="102" y="21" width="2" height="6" class="magU"/>
+      <rect x="102" y="43" width="2" height="6" class="magU"/>
+      <rect x="102" y="83" width="2" height="6" class="magN"/>
+      <rect x="102" y="109" width="2" height="6" class="magN"/>
+      <!-- roll teeth (0.49 proud) and dock pips (0.8 proud) -->
+      <rect x="-0.49" y="24" width="0.49" height="10" class="tooth"/>
+      <rect x="-0.49" y="57" width="0.49" height="10" class="tooth"/>
+      <rect x="-0.49" y="88" width="0.49" height="10" class="tooth"/>
+      <rect x="-0.8" y="50" width="0.8" height="4" rx="0.4" class="tooth"/>
+      <rect x="-0.8" y="70" width="0.8" height="4" rx="0.4" class="tooth"/>
+      <rect x="104" y="54" width="0.8" height="4" rx="0.4" class="tooth"/>
+      <rect x="104" y="74" width="0.8" height="4" rx="0.4" class="tooth"/>
+    </g>
+
+    <!-- stored contents -->
+    <g id="contents">
+      <rect x="10.6" y="7.8" width="33.1" height="39" rx="3" class="mini"/>
+      <rect x="20" y="50.5" width="16" height="16" class="die"/>
+      <circle cx="22.5" cy="82.5" r="10.2" class="die"/>
+      <circle cx="52.5" cy="82.5" r="9.5" class="die"/>
+      <ellipse cx="83" cy="82.5" rx="8.5" ry="11.5" class="die"/>
+      <ellipse cx="22.5" cy="109.5" rx="8.5" ry="11.5" class="die"/>
+      <circle cx="52.5" cy="109.5" r="8.5" class="die"/>
+      <circle cx="83" cy="109.5" r="9" class="die"/>
+    </g>
+
+    <!-- cover as a tray, lying open to the left of the base (x -104 to 0), mating face up -->
+    <g id="trayplan">
+      <rect x="-104" y="0" width="104" height="128" rx="2" class="body"/>
+      <rect x="-102" y="2" width="99" height="124" class="felt"/>
+      <rect x="-10.2" y="12.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="-10.2" y="38.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="-10.2" y="78.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="-10.2" y="100.2" width="7.2" height="7.6" class="boss"/>
+      <rect x="-102" y="20.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="-102" y="42.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="-102" y="82.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="-102" y="108.2" width="5.6" height="7.6" class="boss"/>
+      <rect x="-39.1" y="2" width="7.6" height="5.6" class="boss"/>
+      <rect x="-72.5" y="120.4" width="7.6" height="5.6" class="boss"/>
+      <circle cx="-6.4" cy="16" r="3" class="magS"/>
+      <circle cx="-6.4" cy="42" r="3" class="magS"/>
+      <circle cx="-6.4" cy="82" r="3" class="magS"/>
+      <circle cx="-6.4" cy="104" r="3" class="magS"/>
+      <circle cx="-100.2" cy="24" r="3" class="magN"/>
+      <circle cx="-100.2" cy="46" r="3" class="magN"/>
+      <circle cx="-100.2" cy="86" r="3" class="magN"/>
+      <circle cx="-100.2" cy="112" r="3" class="magN"/>
+      <circle cx="-35.3" cy="3.8" r="3" class="magS"/>
+      <circle cx="-68.7" cy="124.2" r="3" class="magN"/>
+      <rect x="-2" y="13" width="2" height="6" class="magS"/>
+      <rect x="-2" y="39" width="2" height="6" class="magS"/>
+      <rect x="-2" y="79" width="2" height="6" class="magS"/>
+      <rect x="-2" y="101" width="2" height="6" class="magS"/>
+      <rect x="-0.7" y="23.7" width="0.7" height="10.6" class="white"/>
+      <rect x="-0.7" y="56.7" width="0.7" height="10.6" class="white"/>
+      <rect x="-0.7" y="87.7" width="0.7" height="10.6" class="white"/>
+      <circle cx="-1.1" cy="52" r="1" class="white"/>
+      <circle cx="-1.1" cy="72" r="1" class="white"/>
+    </g>
+
+    <!-- spine detail parts, local coordinates x, z (parent flips z) -->
+    <g id="detbase">
+      <path d="M 0 7 L 0 13 A 2 2 0 0 0 2 15 L 3 15 L 3 7 Z" class="dcut"/>
+      <path d="M 3 7 L 6.7 7 L 10.2 10.5 L 10.2 15 L 3 15 Z" class="dboss"/>
+      <rect x="3.4" y="12" width="6" height="3" class="dN"/>
+      <rect x="0" y="6" width="2" height="6" class="dN"/>
+      <path d="M 1.155 14.813 L -0.014 15.487 L -0.487 15.014 L 0.187 13.845 Z" class="tooth"/>
+    </g>
+    <g id="detcover">
+      <path d="M 0 23 L 0 17 A 2 2 0 0 1 2 15 L 3 15 L 3 23 Z" class="dlid"/>
+      <path d="M 3 23 L 6.7 23 L 10.2 19.5 L 10.2 15 L 3 15 Z" class="dboss"/>
+      <rect x="3.4" y="15" width="6" height="3" class="dS"/>
+      <rect x="0" y="18" width="2" height="6" class="dS"/>
+    </g>
+  </defs>
+
+  <rect x="0" y="0" width="2000" height="2020" fill="#ffffff"/>
+  <g transform="scale(4)">
+
+    <!-- sheet title -->
+    <text x="24" y="12" font-size="5" font-weight="bold" fill="#111">Turnkeep v2 case, round 2: Spine-Mag (magnetic rolling spine, detachable cover)</text>
+    <text x="24" y="18" class="t">Scale 4 px = 1 mm (spine details 16 px = 1 mm). Dimensions in mm, nominal. Closed 104.0 x 128.0 x 30.0. Two 15.0 mm pans. 30 magnets, no pin, no knuckles, no latch. Paper design, nothing built or measured.</text>
+    <text x="24" y="23" class="s">Magnet fill code on every view: white = north pole on the exposed face, dark = south pole on the exposed face, dashed = pocket printed but left empty by default.</text>
+    <rect x="6" y="4" width="488" height="497" class="d"/>
+
+    <!-- ================= VIEW A: top, closed ================= -->
+    <text x="24" y="31" class="vt">A. Top view, closed</text>
+    <g transform="translate(24,162) scale(1,-1)">
+      <rect x="0" y="0" width="104" height="128" rx="2" class="body"/>
+      <!-- hidden rim pairs under the cover -->
+      <circle cx="6.4" cy="16" r="3" class="h"/><circle cx="6.4" cy="42" r="3" class="h"/>
+      <circle cx="6.4" cy="82" r="3" class="h"/><circle cx="6.4" cy="104" r="3" class="h"/>
+      <circle cx="100.2" cy="24" r="3" class="h"/><circle cx="100.2" cy="46" r="3" class="h"/>
+      <circle cx="100.2" cy="86" r="3" class="h"/><circle cx="100.2" cy="112" r="3" class="h"/>
+      <circle cx="35.3" cy="3.8" r="3" class="h"/><circle cx="68.7" cy="124.2" r="3" class="h"/>
+      <!-- lip line (hidden) -->
+      <rect x="3.3" y="2.3" width="98.4" height="123.4" class="h"/>
+      <!-- roll teeth and pips proud of the spine and fore faces -->
+      <rect x="-0.49" y="24" width="0.49" height="10" class="tooth"/>
+      <rect x="-0.49" y="57" width="0.49" height="10" class="tooth"/>
+      <rect x="-0.49" y="88" width="0.49" height="10" class="tooth"/>
+      <rect x="-0.8" y="50" width="0.8" height="4" rx="0.4" class="tooth"/>
+      <rect x="-0.8" y="70" width="0.8" height="4" rx="0.4" class="tooth"/>
+      <rect x="104" y="54" width="0.8" height="4" rx="0.4" class="tooth"/>
+      <rect x="104" y="74" width="0.8" height="4" rx="0.4" class="tooth"/>
+      <!-- USB centreline and thumb scallop position -->
+      <line x1="82.1" y1="-3" x2="82.1" y2="6" class="c"/>
+      <rect x="102.8" y="5" width="1.2" height="8" class="white"/>
+      <!-- dimensions -->
+      <line x1="0" y1="-8" x2="104" y2="-8" class="d"/><line x1="0" y1="-10" x2="0" y2="-1" class="d"/><line x1="104" y1="-10" x2="104" y2="-1" class="d"/>
+      <line x1="112" y1="0" x2="112" y2="128" class="d"/><line x1="105" y1="0" x2="114" y2="0" class="d"/><line x1="105" y1="128" x2="114" y2="128" class="d"/>
+    </g>
+    <g transform="translate(24,34)">
+      <text x="52" y="139.5" class="t m">104.0</text>
+      <text x="114" y="66" class="t">128.0</text>
+      <text x="52" y="58" class="t m">cover skin 2.0, plain rectangle</text>
+      <text x="52" y="62" class="s m">no window, no notch, no hinge barrel</text>
+      <text x="-2" y="99" class="s e" transform="rotate(-90,-2,99)">SPINE: 3 roll teeth, 2 dock pips</text>
+      <text x="82.1" y="133.5" class="s m">USB-C</text>
+      <text x="101" y="119" class="s e">thumb scallop (peel corner)</text>
+      <text x="52" y="6" class="s m">back</text>
+      <text x="52" y="125" class="s m">front (player)</text>
+      <text x="12" y="113" class="s">hidden: 10 rim pairs</text>
+    </g>
+
+    <!-- ================= VIEW B: top, open as a book ================= -->
+    <text x="150" y="31" class="vt">B. Top view, open as a book: cover rolled over the spine, held by W1 to W4 as the tray</text>
+    <g transform="translate(254,162) scale(1,-1)">
+      <use xlink:href="#trayplan"/>
+      <use xlink:href="#baseplan"/>
+      <use xlink:href="#contents"/>
+      <line x1="-104" y1="-8" x2="104" y2="-8" class="d"/><line x1="-104" y1="-10" x2="-104" y2="-1" class="d"/><line x1="104" y1="-10" x2="104" y2="-1" class="d"/><line x1="0" y1="-10" x2="0" y2="-1" class="d"/>
+      <!-- section marks -->
+      <line x1="-110" y1="24" x2="110" y2="24" class="c"/>
+    </g>
+    <g transform="translate(254,34)">
+      <text x="0" y="139.5" class="t m">208.0 open (104.0 + 104.0, zero gap at the spine)</text>
+      <text x="-52" y="51" class="t m">floor 99.0 x 124.0 = 122.8 cm2</text>
+      <text x="-52" y="45" class="t m">TRAY (cover, liner side up)</text>
+      <text x="-52" y="60.5" class="s m">felt 1.0 on the floor only; wall 12.0 above felt</text>
+      <text x="-52" y="64.5" class="s m">10 buttresses overhang the rim, none reach the felt</text>
+      <text x="-52" y="68.5" class="s m">bare magnet faces flush in the rim lands</text>
+      <text x="27" y="96" class="s m" fill="#111">mini 33.1 x 39</text>
+      <text x="24" y="84" class="s m">bay 39.9 x 44.5</text>
+      <text x="28" y="72.5" class="s m">d6</text>
+      <text x="56" y="100" class="s m">cell 602050</text>
+      <text x="56" y="104" class="s m">under bezel</text>
+      <text x="57" y="71" class="s m">power switch</text>
+      <text x="82.1" y="92" class="s m" fill="#fff">170 x 320</text>
+      <text x="82.1" y="96" class="s m" fill="#fff">22.6 x 42.6</text>
+      <text x="73" y="127" class="s m">[-]</text>
+      <text x="91" y="127" class="s m">[+]</text>
+      <text x="82.1" y="133" class="s m">USB-C</text>
+      <text x="106" y="113.5" class="s">reset pinhole</text>
+      <text x="106" y="121" class="s">thumb scallop</text>
+      <text x="106" y="105" class="s">F1</text>
+      <text x="106" y="83" class="s">F2</text>
+      <text x="106" y="43" class="s">F3 / R3</text>
+      <text x="106" y="17" class="s">F4 / R4</text>
+      <text x="113" y="105" class="s">(R1 empty)</text>
+      <text x="113" y="83" class="s">(R2 empty)</text>
+      <text x="112" y="100" class="s">section C</text>
+      <text x="35.3" y="121" class="s m">E1</text>
+      <text x="68.7" y="9.5" class="s m">E2</text>
+      <text x="12" y="113" class="s">S1</text>
+      <text x="12" y="87" class="s">S2</text>
+      <text x="12" y="47" class="s">S3</text>
+      <text x="12" y="25" class="s">S4</text>
+      <text x="52" y="-0.8" class="s m">six cells 31.3 x 27.0 or 27.5, dividers 1.0</text>
+    </g>
+
+    <!-- notes right of row 1 -->
+    <g transform="translate(378,40)">
+      <text x="0" y="0" class="vt">Key numbers</text>
+      <text x="0" y="6" class="s">Closed 104.0 x 128.0 x 30.0 (spine teeth +0.5, pips +0.8)</text>
+      <text x="0" y="10" class="s">Open 208.0 x 128.0 x 15.0</text>
+      <text x="0" y="14" class="s">Tray floor 99.0 x 124.0 = 122.8 cm2, wall 12.0</text>
+      <text x="0" y="18" class="s">Printed mass 117 to 126 g in PETG (estimate)</text>
+      <text x="0" y="22" class="s">Rim pairs: 4 x 6x3 (spine) + 6 x 6x2 (fore, ends)</text>
+      <text x="0" y="26" class="s">Closure hold 7.7 kgf straight pull (estimate)</text>
+      <text x="0" y="30" class="s">Shake load at 3 g: 0.33 to 0.40 kgf</text>
+      <text x="0" y="34" class="s">Open by corner peel: 0.6 to 1.0 kgf (estimate)</text>
+      <text x="0" y="38" class="s">Dock: 4 x 6x2 pairs wall to wall, 2.7 kgf</text>
+      <text x="0" y="42" class="s">Module 12.8 thick, 2 screws, cell beside board</text>
+      <text x="0" y="50" class="vt">Location (magnets only hold)</text>
+      <text x="0" y="56" class="s">Closed: interior lip 1.2 x 2.5, 0.3 per side,</text>
+      <text x="0" y="60" class="s">cut away at bosses and in front of the bezel.</text>
+      <text x="0" y="64" class="s">Swing 31 to 149 deg: 3 roll teeth in notches.</text>
+      <text x="0" y="68" class="s">Docked: table, wall on wall, 2 cone pips.</text>
+      <text x="0" y="76" class="vt">Datum</text>
+      <text x="0" y="82" class="s">Cover lands on 10 boss lands and the spine</text>
+      <text x="0" y="86" class="s">strip at Z 15.0. Base rim elsewhere is at</text>
+      <text x="0" y="90" class="s">Z 14.6: a designed 0.4 reveal on three sides.</text>
+      <text x="0" y="94" class="s">Magnets are set flush with the lands on a</text>
+      <text x="0" y="98" class="s">taped steel plate. Designed magnet gap: 0.</text>
+      <text x="0" y="106" class="vt">Keep-outs</text>
+      <text x="0" y="112" class="s">Populated magnets to either short end of the</text>
+      <text x="0" y="116" class="s">PCB: 16.9 or more (antenna end unknown).</text>
+      <text x="0" y="120" class="s">To the cell: 9.8 or more. To USB shell: 40+.</text>
+    </g>
+
+    <!-- ================= VIEW C: section, closed ================= -->
+    <text x="24" y="181" class="vt">C. Section, closed (y = 24; S1, W1 projected)</text>
+    <g transform="translate(24,220) scale(1,-1)">
+      <!-- base shell -->
+      <path d="M 0 0 L 104 0 L 104 14.6 L 102 14.6 L 102 1.2 L 3 1.2 L 3 15 L 2 15 A 2 2 0 0 1 0 13 Z" class="cut"/>
+      <!-- cover shell -->
+      <path d="M 0 30 L 104 30 L 104 15 L 102 15 L 102 28 L 3 28 L 3 15 L 2 15 A 2 2 0 0 0 0 17 Z" class="cutlid"/>
+      <rect x="3" y="27" width="99" height="1" class="felt"/>
+      <!-- bosses -->
+      <path d="M 3 3.3 L 10.2 10.5 L 10.2 15 L 3 15 Z" class="boss"/>
+      <path d="M 3 26.7 L 10.2 19.5 L 10.2 15 L 3 15 Z" class="boss"/>
+      <path d="M 102 5.9 L 96.4 11.5 L 96.4 15 L 104 15 L 104 14.6 L 102 14.6 Z" class="boss"/>
+      <path d="M 102 24.1 L 96.4 18.5 L 96.4 15 L 102 15 Z" class="boss"/>
+      <!-- magnets -->
+      <rect x="3.4" y="12" width="6" height="3" class="magN"/>
+      <rect x="3.4" y="15" width="6" height="3" class="magS"/>
+      <rect x="97.2" y="13" width="6" height="2" class="magS"/>
+      <rect x="97.2" y="15" width="6" height="2" class="magN"/>
+      <rect x="0" y="6" width="2" height="6" class="magN"/>
+      <rect x="0" y="18" width="2" height="6" class="magS"/>
+      <!-- contents -->
+      <rect x="10.6" y="1.2" width="33.1" height="25" rx="3" class="mini"/>
+      <rect x="44.4" y="1.2" width="1.2" height="10.6" class="wall"/>
+      <rect x="46.6" y="1.7" width="20" height="6" class="cell"/>
+      <rect x="67.6" y="1.2" width="1.2" height="10.6" class="wall"/>
+      <rect x="95.4" y="1.2" width="1" height="10.6" class="wall"/>
+      <rect x="72" y="1.7" width="20" height="3.5" class="part"/>
+      <rect x="69.35" y="5.2" width="25.5" height="1.2" class="pcb"/>
+      <rect x="69.1" y="6.4" width="26" height="5.2" class="lcd"/>
+      <rect x="44.4" y="11.8" width="52" height="1" class="bez"/>
+      <!-- parting plane and dimensions -->
+      <line x1="-6" y1="15" x2="110" y2="15" class="c"/>
+      <line x1="-9" y1="0" x2="-9" y2="30" class="d"/><line x1="-11" y1="0" x2="-1" y2="0" class="d"/><line x1="-11" y1="30" x2="-1" y2="30" class="d"/>
+      <line x1="56" y1="12.8" x2="56" y2="27" class="d"/>
+      <line x1="27" y1="26.2" x2="27" y2="27" class="d"/>
+    </g>
+    <g transform="translate(24,190)">
+      <text x="-10" y="16" class="t e">30.0</text>
+      <text x="112" y="16" class="s">parting plane Z 15.0</text>
+      <text x="27" y="17" class="s m">mini 25.0 on bare floor</text>
+      <text x="29" y="2.9" class="s" fill="#111">0.8 air, felt 1.0, skin 2.0</text>
+      <text x="58" y="11" class="s">14.2 air over bezel</text>
+      <text x="56.6" y="26.2" class="s m">cell 6.0</text>
+      <text x="82" y="22.5" class="s m" fill="#fff">display 5.2</text>
+      <text x="82" y="28" class="s m">rear parts 3.5</text>
+      <text x="0" y="35" class="s">S1 pair 6x3, bare face on bare face at Z 15.0</text>
+      <text x="0" y="39" class="s">W1 6x2 in the 3.0 spine wall, flush outside; floor 1.2</text>
+      <text x="104" y="35" class="s e">F1 pair 6x2; base rim 14.6 beside the land</text>
+      <text x="104" y="39" class="s e">module 12.8: 1.2 + 0.5 + 3.5 + 1.2 + 5.2 + 0.2 + 1.0</text>
+    </g>
+
+    <!-- ================= VIEW D: section, open and docked ================= -->
+    <text x="150" y="181" class="vt">D. Same section, open: spine walls back to back at zero gap, W pairs face to face</text>
+    <g transform="translate(254,220) scale(1,-1)">
+      <!-- tray (cover inverted) -->
+      <path d="M -104 0 L 0 0 L 0 13 A 2 2 0 0 1 -2 15 L -3 15 L -3 2 L -102 2 L -102 15 L -104 15 Z" class="cutlid"/>
+      <rect x="-102" y="2" width="99" height="1" class="felt"/>
+      <path d="M -3 3.3 L -10.2 10.5 L -10.2 15 L -3 15 Z" class="boss"/>
+      <path d="M -102 5.9 L -96.4 11.5 L -96.4 15 L -102 15 Z" class="boss"/>
+      <rect x="-9.4" y="12" width="6" height="3" class="magS"/>
+      <rect x="-103.2" y="13" width="6" height="2" class="magN"/>
+      <rect x="-2" y="6" width="2" height="6" class="magS"/>
+      <!-- base -->
+      <path d="M 0 0 L 104 0 L 104 14.6 L 102 14.6 L 102 1.2 L 3 1.2 L 3 15 L 2 15 A 2 2 0 0 1 0 13 Z" class="cut"/>
+      <path d="M 3 3.3 L 10.2 10.5 L 10.2 15 L 3 15 Z" class="boss"/>
+      <path d="M 102 5.9 L 96.4 11.5 L 96.4 15 L 104 15 L 104 14.6 L 102 14.6 Z" class="boss"/>
+      <rect x="3.4" y="12" width="6" height="3" class="magN"/>
+      <rect x="97.2" y="13" width="6" height="2" class="magS"/>
+      <rect x="0" y="6" width="2" height="6" class="magN"/>
+      <rect x="44.4" y="1.2" width="1.2" height="10.6" class="wall"/>
+      <rect x="46.6" y="1.7" width="20" height="6" class="cell"/>
+      <rect x="67.6" y="1.2" width="1.2" height="10.6" class="wall"/>
+      <rect x="95.4" y="1.2" width="1" height="10.6" class="wall"/>
+      <rect x="72" y="1.7" width="20" height="3.5" class="part"/>
+      <rect x="69.35" y="5.2" width="25.5" height="1.2" class="pcb"/>
+      <rect x="69.1" y="6.4" width="26" height="5.2" class="lcd"/>
+      <rect x="44.4" y="11.8" width="52" height="1" class="bez"/>
+      <line x1="-112" y1="0" x2="112" y2="0" class="d"/>
+      <line x1="-108" y1="3" x2="-108" y2="15" class="d"/><line x1="-110" y1="3" x2="-105" y2="3" class="d"/><line x1="-110" y1="15" x2="-105" y2="15" class="d"/>
+    </g>
+    <g transform="translate(254,190)">
+      <text x="-109" y="21" class="s e">12.0</text>
+      <text x="-52" y="22" class="s m">tray: felt on a 2.0 skin</text>
+      <text x="26" y="24" class="s m">mini and dice out</text>
+      <text x="0" y="35" class="s m">W1 pair: tray S face on base N face at x = 0, Z 6 to 12; both parts 15.0 tall, both flat on the table</text>
+      <text x="0" y="39" class="s m">exposed rim magnets on the tray point up; steel dice will stick to them (see risks)</text>
+    </g>
+
+    <!-- ================= ROW 3: spine details ================= -->
+    <text x="24" y="246" class="vt">E. Spine detail at 16 px per mm: two r 2.0 rounds roll on each other; the cover turns 180 deg while contact moves 90 deg</text>
+    <!-- E1 closed -->
+    <g transform="translate(68,344) scale(4,-4)">
+      <g clip-path="url(#detclip)">
+        <use xlink:href="#detbase"/>
+        <use xlink:href="#detcover"/>
+        <line x1="-11" y1="15" x2="11" y2="15" class="dc"/>
+        <circle cx="2" cy="13" r="2" class="dc"/><circle cx="2" cy="17" r="2" class="dc"/>
+      </g>
+      <rect x="-11" y="7" width="22" height="16" class="do"/>
+    </g>
+    <!-- E2 mid swing, cover turned 90 deg -->
+    <g transform="translate(166,344) scale(4,-4)">
+      <g clip-path="url(#detclip)">
+        <use xlink:href="#detbase"/>
+        <g transform="rotate(45,2,13)"><g transform="rotate(45,2,17)"><use xlink:href="#detcover"/></g></g>
+        <circle cx="2" cy="13" r="2" class="dc"/><circle cx="-0.83" cy="15.83" r="2" class="dc"/>
+      </g>
+      <rect x="-11" y="7" width="22" height="16" class="do"/>
+    </g>
+    <!-- E3 docked, cover turned 180 deg -->
+    <g transform="translate(264,344) scale(4,-4)">
+      <g clip-path="url(#detclip)">
+        <use xlink:href="#detbase"/>
+        <g transform="rotate(90,2,13)"><g transform="rotate(90,2,17)"><use xlink:href="#detcover"/></g></g>
+        <circle cx="2" cy="13" r="2" class="dc"/><circle cx="-2" cy="13" r="2" class="dc"/>
+      </g>
+      <rect x="-11" y="7" width="22" height="16" class="do"/>
+    </g>
+    <g>
+      <text x="24" y="321" class="s">E1 closed, 0 deg. Contact on the flat strip x 2 to 3.</text>
+      <text x="24" y="325" class="s">S pair face to face. Tooth tip free in the V groove.</text>
+      <text x="24" y="329" class="s">V groove 4.0 wide, 2.0 deep: too small for a finger.</text>
+      <text x="122" y="321" class="s">E2 mid swing, 90 deg. Contact at the 45 deg point.</text>
+      <text x="122" y="325" class="s">Tooth 1.2 deep in its notch (engaged 31 to 149 deg).</text>
+      <text x="122" y="329" class="s">Lowest magnet hold: lift the cover off here.</text>
+      <text x="220" y="321" class="s">E3 docked, 180 deg. Walls back to back, x = 0.</text>
+      <text x="220" y="325" class="s">W pair face to face at Z 6 to 12 (below this cut:</text>
+      <text x="220" y="329" class="s">the dark and white bars at the bottom edge).</text>
+    </g>
+    <!-- stack-up panel -->
+    <g transform="translate(322,256)">
+      <text x="0" y="0" class="vt">Z stack-up, closed (each column adds to 30.0)</text>
+      <text x="0" y="6" class="s">Mini zone: floor 1.2 + mini 25.0 + air 0.8 + felt 1.0 + skin 2.0</text>
+      <text x="0" y="10" class="s">Dice zone: floor 1.2 + d20 20.5 + air 5.3 + felt 1.0 + skin 2.0</text>
+      <text x="0" y="14" class="s">Electronics: floor 1.2 + gap 0.5 + rear parts 3.5 + PCB 1.2 + display 5.2</text>
+      <text x="0" y="18" class="s">  + gap 0.2 + bezel 1.0 (module 12.8) + air 14.2 + felt 1.0 + skin 2.0</text>
+      <text x="0" y="22" class="s">Spine rim pair: boss web 1.5 + magnet 3.0 | magnet 3.0 + boss web 1.5</text>
+      <text x="0" y="26" class="s">  (Z 10.5 to 12, 12 to 15, 15 to 18, 18 to 19.5); gap between faces 0</text>
+      <text x="0" y="30" class="s">Fore and end pairs: web 1.5 + magnet 2.0 | magnet 2.0 + web 1.5</text>
+      <text x="0" y="38" class="vt">Spine geometry</text>
+      <text x="0" y="44" class="s">Spine walls 3.0 thick on both parts, outer rim corner r 2.0.</text>
+      <text x="0" y="48" class="s">Round centres: base (2, 13), cover (2, 17). Roll arc 3.14 per part.</text>
+      <text x="0" y="52" class="s">Tooth: radial at 45 deg on the base round, 1.2 tall, 10 long,</text>
+      <text x="0" y="56" class="s">three places (y 24 to 34, 57 to 67, 88 to 98). Tip 0.49 proud.</text>
+      <text x="0" y="60" class="s">Notch in the cover round: swept envelope of the tooth + 0.25.</text>
+      <text x="0" y="64" class="s">Dock pips: 2 cones, 4.0 base, 0.8 tall, at y 52 and 72, Z 4,</text>
+      <text x="0" y="68" class="s">into dimples in the cover spine wall (cover Z 26).</text>
+    </g>
+
+    <!-- ================= ROW 4: in-play right dock ================= -->
+    <text x="24" y="349" class="vt">F. In play, second arrangement: tray lifted off and clicked to the fore-edge wall (R3, R4)</text>
+    <g transform="translate(24,481) scale(1,-1)">
+      <use xlink:href="#trayplan" transform="translate(104,128) rotate(180)"/>
+      <use xlink:href="#baseplan"/>
+      <line x1="0" y1="-5" x2="208" y2="-5" class="d"/><line x1="0" y1="-7" x2="0" y2="-1" class="d"/><line x1="208" y1="-7" x2="208" y2="-1" class="d"/>
+      <!-- ghost of the book position -->
+      <rect x="-14" y="0" width="14" height="128" class="h"/>
+    </g>
+    <g transform="translate(24,353)">
+      <text x="104" y="136" class="t m">208.0 x 128.0 x 15.0</text>
+      <text x="156" y="60" class="t m">TRAY, turned end for end</text>
+      <text x="156" y="64.5" class="s m">its spine wall on the base fore wall</text>
+      <text x="156" y="68.5" class="s m">held by 2 pairs (4 after the board check)</text>
+      <text x="22" y="30" class="s m">empty dice cells</text>
+      <text x="24" y="100" class="s m">mini on the map</text>
+      <text x="-2" y="70" class="s e" transform="rotate(-90,-2,70)">book position (view B) docks here</text>
+      <text x="22" y="133" class="s m">front (player) edge</text>
+      <text x="156" y="100" class="s m">Third arrangement: tray loose anywhere on the table.</text>
+    </g>
+
+    <!-- ================= ROW 4: magnet map ================= -->
+    <text x="246" y="349" class="vt">G. Magnet map, mating faces up (cover shown as it lies when rolled open). N or S = pole on the exposed face</text>
+    <!-- cover map: x_draw = 104 - x_case, y_draw = 128 - y_case -->
+    <g transform="translate(262,353)">
+      <rect x="0" y="0" width="104" height="128" rx="2" class="body"/>
+      <rect x="2" y="2" width="99" height="124" class="h"/>
+      <text x="52" y="60" class="t m">COVER</text>
+      <text x="52" y="65" class="s m">rim: 4 x 6x3 (spine), 6 x 6x2</text>
+      <text x="52" y="69" class="s m">spine wall: 4 x 6x2</text>
+      <!-- spine rim, S out -->
+      <circle cx="97.6" cy="112" r="3" class="magS"/><text x="97.6" y="113" class="ps">S</text><text x="93" y="113" class="s e">C-S1</text>
+      <circle cx="97.6" cy="86" r="3" class="magS"/><text x="97.6" y="87" class="ps">S</text><text x="93" y="87" class="s e">C-S2</text>
+      <circle cx="97.6" cy="46" r="3" class="magS"/><text x="97.6" y="47" class="ps">S</text><text x="93" y="47" class="s e">C-S3</text>
+      <circle cx="97.6" cy="24" r="3" class="magS"/><text x="97.6" y="25" class="ps">S</text><text x="93" y="25" class="s e">C-S4</text>
+      <!-- fore rim, N out -->
+      <circle cx="3.8" cy="104" r="3" class="magN"/><text x="3.8" y="105" class="pn">N</text><text x="8.5" y="105" class="s">C-F1</text>
+      <circle cx="3.8" cy="82" r="3" class="magN"/><text x="3.8" y="83" class="pn">N</text><text x="8.5" y="83" class="s">C-F2</text>
+      <circle cx="3.8" cy="42" r="3" class="magN"/><text x="3.8" y="43" class="pn">N</text><text x="8.5" y="43" class="s">C-F3</text>
+      <circle cx="3.8" cy="16" r="3" class="magN"/><text x="3.8" y="17" class="pn">N</text><text x="8.5" y="17" class="s">C-F4</text>
+      <!-- ends -->
+      <circle cx="68.7" cy="124.2" r="3" class="magS"/><text x="68.7" y="125.2" class="ps">S</text><text x="68.7" y="119.5" class="s m">C-E1</text>
+      <circle cx="35.3" cy="3.8" r="3" class="magN"/><text x="35.3" y="4.8" class="pn">N</text><text x="35.3" y="10.5" class="s m">C-E2</text>
+      <!-- spine wall, S out -->
+      <rect x="102" y="109" width="2" height="6" class="magS"/><text x="105" y="113" class="s">C-W1 S</text>
+      <rect x="102" y="83" width="2" height="6" class="magS"/><text x="105" y="87" class="s">C-W2 S</text>
+      <rect x="102" y="43" width="2" height="6" class="magS"/><text x="105" y="47" class="s">C-W3 S</text>
+      <rect x="102" y="21" width="2" height="6" class="magS"/><text x="105" y="25" class="s">C-W4 S</text>
+      <text x="52" y="133" class="s m">front (player) edge</text>
+    </g>
+    <!-- base map: x_draw = x_case, y_draw = 128 - y_case -->
+    <g transform="translate(384,353)">
+      <rect x="0" y="0" width="104" height="128" rx="2" class="body"/>
+      <rect x="3" y="2" width="99" height="124" class="h"/>
+      <text x="52" y="60" class="t m">BASE</text>
+      <text x="52" y="65" class="s m">rim: 4 x 6x3 (spine), 6 x 6x2</text>
+      <text x="52" y="69" class="s m">walls: 4 x 6x2 spine, 2 (+2) fore</text>
+      <!-- spine rim, N out -->
+      <circle cx="6.4" cy="112" r="3" class="magN"/><text x="6.4" y="113" class="pn">N</text><text x="11" y="113" class="s">B-S1</text>
+      <circle cx="6.4" cy="86" r="3" class="magN"/><text x="6.4" y="87" class="pn">N</text><text x="11" y="87" class="s">B-S2</text>
+      <circle cx="6.4" cy="46" r="3" class="magN"/><text x="6.4" y="47" class="pn">N</text><text x="11" y="47" class="s">B-S3</text>
+      <circle cx="6.4" cy="24" r="3" class="magN"/><text x="6.4" y="25" class="pn">N</text><text x="11" y="25" class="s">B-S4</text>
+      <!-- fore rim, S out -->
+      <circle cx="100.2" cy="104" r="3" class="magS"/><text x="100.2" y="105" class="ps">S</text><text x="95.5" y="105" class="s e">B-F1</text>
+      <circle cx="100.2" cy="82" r="3" class="magS"/><text x="100.2" y="83" class="ps">S</text><text x="95.5" y="83" class="s e">B-F2</text>
+      <circle cx="100.2" cy="42" r="3" class="magS"/><text x="100.2" y="43" class="ps">S</text><text x="95.5" y="43" class="s e">B-F3</text>
+      <circle cx="100.2" cy="16" r="3" class="magS"/><text x="100.2" y="17" class="ps">S</text><text x="95.5" y="17" class="s e">B-F4</text>
+      <!-- ends -->
+      <circle cx="35.3" cy="124.2" r="3" class="magN"/><text x="35.3" y="125.2" class="pn">N</text><text x="35.3" y="119.5" class="s m">B-E1</text>
+      <circle cx="68.7" cy="3.8" r="3" class="magS"/><text x="68.7" y="4.8" class="ps">S</text><text x="68.7" y="10.5" class="s m">B-E2</text>
+      <!-- spine wall, N out -->
+      <rect x="0" y="109" width="2" height="6" class="magN"/><text x="-1" y="113" class="s e">B-W1 N</text>
+      <rect x="0" y="83" width="2" height="6" class="magN"/><text x="-1" y="87" class="s e">B-W2 N</text>
+      <rect x="0" y="43" width="2" height="6" class="magN"/><text x="-1" y="47" class="s e">B-W3 N</text>
+      <rect x="0" y="21" width="2" height="6" class="magN"/><text x="-1" y="25" class="s e">B-W4 N</text>
+      <!-- fore wall: R1, R2 empty, R3, R4 N out -->
+      <rect x="102" y="101" width="2" height="6" class="magU"/><text x="105" y="103" class="s">R1</text><text x="105" y="106" class="s">empty</text>
+      <rect x="102" y="79" width="2" height="6" class="magU"/><text x="105" y="81" class="s">R2</text><text x="105" y="84" class="s">empty</text>
+      <rect x="102" y="39" width="2" height="6" class="magN"/><text x="105" y="43" class="s">R3 N</text>
+      <rect x="102" y="13" width="2" height="6" class="magN"/><text x="105" y="17" class="s">R4 N</text>
+      <text x="52" y="133" class="s m">front (player) edge</text>
+    </g>
+    <text x="246" y="493" class="s">Rule: every base spine magnet (rim and wall) and every base wall magnet shows N. Base fore rim shows S. E1 follows the spine (N), E2 follows the fore edge (S). The cover is the opposite of its mate.</text>
+    <text x="246" y="497" class="s">Cover turned end for end: C-S lands on B-F (S on S), C-F on B-S (N on N), C-E1 on B-E2 (S on S), C-E2 on B-E1 (N on N). All ten pairs repel.</text>
+  </g>
+</svg>

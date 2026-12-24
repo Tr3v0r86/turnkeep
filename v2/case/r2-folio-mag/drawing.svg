@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1960 1448" width="1960" height="1448" font-family="Helvetica, Arial, sans-serif">
+  <title>Turnkeep v2 case concept, round 2: Folio-Mag (hinged book, magnets as closure and click)</title>
+  <desc>Orthographic sheet at 4 px per mm. All coordinates inside the main group are millimetres. Detail G is 4:1 (16 px per mm). Paper design, nominal dimensions, nothing built or measured. Geometry matches CONCEPT.md in this folder.</desc>
+  <style>
+    .o { fill: none; stroke: #111; stroke-width: 0.3; }
+    .body { fill: #f6f6f2; stroke: #111; stroke-width: 0.3; }
+    .cellr { fill: #ffffff; stroke: #444; stroke-width: 0.18; }
+    .cut { fill: #c6c6c6; stroke: #111; stroke-width: 0.15; }
+    .cutlid { fill: #a6a6a6; stroke: #111; stroke-width: 0.15; }
+    .felt { fill: #cfdccf; stroke: #4c6a4c; stroke-width: 0.12; }
+    .crease { fill: #b4c6b4; stroke: #4c6a4c; stroke-width: 0.1; stroke-dasharray: 1 0.6; }
+    .blk { fill: #dedede; stroke: #111; stroke-width: 0.18; }
+    .magN { fill: #2b2b2b; stroke: #111; stroke-width: 0.15; }
+    .magS { fill: #ffffff; stroke: #111; stroke-width: 0.25; }
+    .tn { font-size: 2.3px; fill: #ffffff; font-weight: bold; text-anchor: middle; }
+    .ts { font-size: 2.3px; fill: #111111; font-weight: bold; text-anchor: middle; }
+    .knb { fill: #bdbdbd; stroke: #111; stroke-width: 0.2; }
+    .knl { fill: #ffffff; stroke: #111; stroke-width: 0.2; }
+    .tab { fill: #8c8c8c; stroke: #111; stroke-width: 0.1; }
+    .tall { fill: #6e6e6e; stroke: #111; stroke-width: 0.1; }
+    .bez { fill: #e2e2e2; stroke: #111; stroke-width: 0.2; }
+    .lcd { fill: #3a3a3a; stroke: #111; stroke-width: 0.12; }
+    .pcb { fill: #b5c9b0; stroke: #111; stroke-width: 0.12; }
+    .cell { fill: #e4dcb8; stroke: #111; stroke-width: 0.12; }
+    .part { fill: #e8e8e8; stroke: #111; stroke-width: 0.1; }
+    .brass { fill: #c9a84a; stroke: #111; stroke-width: 0.08; }
+    .epoxy { fill: #f0d98a; stroke: #111; stroke-width: 0.03; }
+    .die { fill: #f1ecdc; stroke: #111; stroke-width: 0.18; }
+    .mini { fill: #e2d3c8; stroke: #111; stroke-width: 0.18; }
+    .notch { fill: #111111; stroke: none; }
+    .h { fill: none; stroke: #333; stroke-width: 0.15; stroke-dasharray: 1.2 0.8; }
+    .c { fill: none; stroke: #777; stroke-width: 0.12; stroke-dasharray: 4 1 0.8 1; }
+    .d { fill: none; stroke: #333; stroke-width: 0.12; }
+    .t { font-size: 2.6px; fill: #111; }
+    .s { font-size: 2.1px; fill: #111; }
+    .vt { font-size: 3.6px; font-weight: bold; fill: #111; }
+    .w { font-size: 2.1px; fill: #fff; }
+    .g { font-size: 0.62px; fill: #111; }
+  </style>
+  <rect x="0" y="0" width="1960" height="1448" fill="#ffffff"/>
+  <g transform="scale(4)">
+
+    <!-- sheet title -->
+    <text x="12" y="11" font-size="5" font-weight="bold" fill="#111">Turnkeep v2 case, round 2: Folio-Mag, hinged book with magnet closure</text>
+    <text x="12" y="17" class="t">Scale 4 px = 1 mm (detail G is 4:1). Dimensions in mm, nominal. Body 92.8 x 127.0 x 30.0, envelope 99.6 with hinge barrel. 32 block magnets 10 x 5 x 2: 12 rim pairs + 4 spine pairs. Paper design, nothing built or measured.</text>
+    <text x="12" y="22" class="s">X from spine face (0) to fore-edge (92.8). Y from front face with USB-C (0) to back (127). Z from table (0) to top (30). Hinge axis X -3.55, Z 15.0. Magnet legend: dark block with N = north pole on the exposed mating face; white block with S = south pole on the exposed face.</text>
+    <rect x="4" y="3" width="482" height="357" class="d"/>
+
+    <!-- ================= VIEW A: top, closed ================= -->
+    <g transform="translate(22,44)">
+      <text x="-6.8" y="-9" class="vt">A. Top view, closed</text>
+      <!-- hinge: base knuckles incl. 69 mm sleeve, cover knuckles -->
+      <rect x="-6.8" y="8" width="6.5" height="10" class="knb"/>
+      <rect x="-6.8" y="18.5" width="6.5" height="10" class="knl"/>
+      <rect x="-6.8" y="29" width="6.5" height="69" class="knb"/>
+      <rect x="-6.8" y="98.5" width="6.5" height="10" class="knl"/>
+      <rect x="-6.8" y="109" width="6.5" height="10" class="knb"/>
+      <line x1="-3.55" y1="4" x2="-3.55" y2="123" class="c"/>
+      <!-- cover spine blocks (above the sleeve when closed) -->
+      <rect x="-3.35" y="34" width="3.35" height="12" class="blk"/>
+      <rect x="-3.35" y="48" width="3.35" height="12" class="blk"/>
+      <rect x="-3.35" y="67" width="3.35" height="12" class="blk"/>
+      <rect x="-3.35" y="81" width="3.35" height="12" class="blk"/>
+      <!-- cover -->
+      <rect x="0" y="0" width="92.8" height="127" rx="2" class="body"/>
+      <!-- hidden crease bands under the felt -->
+      <rect x="2" y="60.5" width="88.8" height="6" class="h"/>
+      <rect x="43.4" y="2" width="6" height="123" class="h"/>
+      <!-- wall slits, 1.2 wide -->
+      <rect x="0" y="62.9" width="2" height="1.2" class="notch"/>
+      <rect x="90.8" y="62.9" width="2" height="1.2" class="notch"/>
+      <rect x="45.8" y="0" width="1.2" height="2" class="notch"/>
+      <rect x="45.8" y="125" width="1.2" height="2" class="notch"/>
+      <!-- hidden rim magnets -->
+      <rect x="1" y="6" width="5" height="10" class="h"/>
+      <rect x="1" y="49.5" width="5" height="10" class="h"/>
+      <rect x="1" y="67.5" width="5" height="10" class="h"/>
+      <rect x="1" y="111" width="5" height="10" class="h"/>
+      <rect x="86.8" y="6" width="5" height="10" class="h"/>
+      <rect x="86.8" y="49.5" width="5" height="10" class="h"/>
+      <rect x="86.8" y="67.5" width="5" height="10" class="h"/>
+      <rect x="86.8" y="111" width="5" height="10" class="h"/>
+      <rect x="15" y="1" width="10" height="5" class="h"/>
+      <rect x="67.8" y="1" width="10" height="5" class="h"/>
+      <rect x="30.4" y="121" width="10" height="5" class="h"/>
+      <rect x="52.4" y="121" width="10" height="5" class="h"/>
+      <!-- hidden screen -->
+      <rect x="33.75" y="3.5" width="25.5" height="60.8" class="h"/>
+      <rect x="35.2" y="18.05" width="22.6" height="42.6" class="h"/>
+      <text x="46.5" y="36" class="s" text-anchor="middle">screen</text>
+      <text x="46.5" y="39" class="s" text-anchor="middle">under cover</text>
+      <!-- USB notch, front -->
+      <rect x="40" y="0" width="13" height="0.8" class="notch"/>
+      <line x1="46.5" y1="-1" x2="46.5" y2="-4.5" class="d"/>
+      <text x="46.5" y="-5.3" class="s" text-anchor="middle">USB-C notch 13 wide, switch slot below</text>
+      <!-- thumb scoop -->
+      <line x1="93.4" y1="0" x2="93.4" y2="14" stroke="#111" stroke-width="0.5"/>
+      <text x="95" y="6" class="s">thumb scoop,</text>
+      <text x="95" y="8.8" class="s">open here</text>
+      <text x="20" y="72" class="s">four panels, 1.0 mm crease bands</text>
+      <text x="20" y="75" class="s">(dashed), 1.2 mm slit in each wall</text>
+      <text x="8" y="100" class="s">12 rim magnets (dashed), 3 per panel</text>
+      <text x="-12" y="64.5" class="s" text-anchor="end" transform="rotate(-90 -12 64.5)">spine: 6.5 barrel, 4 hold-open blocks</text>
+      <!-- dims -->
+      <line x1="0" y1="131" x2="92.8" y2="131" class="d"/>
+      <line x1="0" y1="128" x2="0" y2="133" class="d"/>
+      <line x1="92.8" y1="128" x2="92.8" y2="133" class="d"/>
+      <text x="46.4" y="130.2" class="t" text-anchor="middle">92.8</text>
+      <line x1="-6.8" y1="137" x2="92.8" y2="137" class="d"/>
+      <line x1="-6.8" y1="121" x2="-6.8" y2="139" class="d"/>
+      <line x1="92.8" y1="134" x2="92.8" y2="139" class="d"/>
+      <text x="43" y="136.2" class="t" text-anchor="middle">99.6 envelope</text>
+      <line x1="-14" y1="0" x2="-14" y2="127" class="d"/>
+      <line x1="-16" y1="0" x2="-8" y2="0" class="d"/>
+      <line x1="-16" y1="127" x2="-8" y2="127" class="d"/>
+      <text x="-15" y="20" class="t" text-anchor="middle" transform="rotate(-90 -15 20)">127.0</text>
+    </g>
+
+    <!-- ================= VIEW B: top, open ================= -->
+    <g transform="translate(245,44)">
+      <text x="-99.9" y="-15" class="vt">B. Top view, open 180 degrees: tray (cover) left, base right. Every magnet marked.</text>
+      <!-- ===== cover / tray ===== -->
+      <rect x="-99.9" y="0" width="92.8" height="127" rx="2" class="body"/>
+      <rect x="-97.9" y="2" width="88.8" height="123" class="felt"/>
+      <rect x="-97.9" y="60.5" width="88.8" height="6" class="crease"/>
+      <rect x="-56.5" y="2" width="6" height="123" class="crease"/>
+      <!-- slits -->
+      <rect x="-9.1" y="62.9" width="2" height="1.2" class="notch"/>
+      <rect x="-99.9" y="62.9" width="2" height="1.2" class="notch"/>
+      <rect x="-54.1" y="0" width="1.2" height="2" class="notch"/>
+      <rect x="-54.1" y="125" width="1.2" height="2" class="notch"/>
+      <!-- USB notch in cover wall -->
+      <rect x="-60.1" y="0" width="13" height="0.8" class="notch"/>
+      <!-- cover rim blocks 12 x 7 -->
+      <rect x="-14.1" y="5" width="7" height="12" class="blk"/>
+      <rect x="-14.1" y="48.5" width="7" height="12" class="blk"/>
+      <rect x="-14.1" y="66.5" width="7" height="12" class="blk"/>
+      <rect x="-14.1" y="110" width="7" height="12" class="blk"/>
+      <rect x="-99.9" y="5" width="7" height="12" class="blk"/>
+      <rect x="-99.9" y="48.5" width="7" height="12" class="blk"/>
+      <rect x="-99.9" y="66.5" width="7" height="12" class="blk"/>
+      <rect x="-99.9" y="110" width="7" height="12" class="blk"/>
+      <rect x="-33.1" y="0" width="12" height="7" class="blk"/>
+      <rect x="-85.9" y="0" width="12" height="7" class="blk"/>
+      <rect x="-48.5" y="120" width="12" height="7" class="blk"/>
+      <rect x="-70.5" y="120" width="12" height="7" class="blk"/>
+      <!-- cover rim magnets, mating face polarity (opposite of base) -->
+      <rect x="-13.1" y="6" width="5" height="10" class="magS"/><text x="-10.6" y="11.8" class="ts">S</text>
+      <rect x="-13.1" y="49.5" width="5" height="10" class="magN"/><text x="-10.6" y="55.3" class="tn">N</text>
+      <rect x="-13.1" y="67.5" width="5" height="10" class="magS"/><text x="-10.6" y="73.3" class="ts">S</text>
+      <rect x="-13.1" y="111" width="5" height="10" class="magN"/><text x="-10.6" y="116.8" class="tn">N</text>
+      <rect x="-98.9" y="6" width="5" height="10" class="magN"/><text x="-96.4" y="11.8" class="tn">N</text>
+      <rect x="-98.9" y="49.5" width="5" height="10" class="magS"/><text x="-96.4" y="55.3" class="ts">S</text>
+      <rect x="-98.9" y="67.5" width="5" height="10" class="magN"/><text x="-96.4" y="73.3" class="tn">N</text>
+      <rect x="-98.9" y="111" width="5" height="10" class="magS"/><text x="-96.4" y="116.8" class="ts">S</text>
+      <rect x="-32.1" y="1" width="10" height="5" class="magN"/><text x="-27.1" y="4.3" class="tn">N</text>
+      <rect x="-84.9" y="1" width="10" height="5" class="magS"/><text x="-79.9" y="4.3" class="ts">S</text>
+      <rect x="-47.5" y="121" width="10" height="5" class="magS"/><text x="-42.5" y="124.3" class="ts">S</text>
+      <rect x="-69.5" y="121" width="10" height="5" class="magN"/><text x="-64.5" y="124.3" class="tn">N</text>
+      <text x="-19" y="12" class="s" text-anchor="end">S1</text>
+      <text x="-16" y="46.5" class="s">S2</text>
+      <text x="-16" y="82" class="s">S3</text>
+      <text x="-19" y="117" class="s" text-anchor="end">S4</text>
+      <text x="-91" y="12" class="s">E1</text>
+      <text x="-91" y="46.5" class="s">E2</text>
+      <text x="-91" y="82" class="s">E3</text>
+      <text x="-91" y="117" class="s">E4</text>
+      <text x="-27.1" y="10" class="s" text-anchor="middle">F1</text>
+      <text x="-79.9" y="10" class="s" text-anchor="middle">F2</text>
+      <text x="-42.5" y="118.5" class="s" text-anchor="middle">B1</text>
+      <text x="-64.5" y="118.5" class="s" text-anchor="middle">B2</text>
+      <text x="-76" y="30" class="t" text-anchor="middle">felt tray floor</text>
+      <text x="-76" y="34" class="t" text-anchor="middle">88.8 x 123.0</text>
+      <text x="-76" y="38" class="s" text-anchor="middle">109.2 cm2, wall 12.2 above felt</text>
+      <text x="-30" y="92" class="s" text-anchor="middle">crease bands 6 wide,</text>
+      <text x="-30" y="95" class="s" text-anchor="middle">skin 1.0 (1.6 elsewhere)</text>
+      <text x="-76" y="100" class="s" text-anchor="middle">rim blocks overhang the floor</text>
+      <text x="-76" y="103" class="s" text-anchor="middle">from 4.0 above the felt</text>
+      <!-- ===== hinge ===== -->
+      <rect x="-6.8" y="8" width="6.5" height="10" class="knb"/>
+      <rect x="-6.8" y="18.5" width="6.5" height="10" class="knl"/>
+      <rect x="-6.8" y="29" width="6.5" height="69" class="knb"/>
+      <rect x="-6.8" y="98.5" width="6.5" height="10" class="knl"/>
+      <rect x="-6.8" y="109" width="6.5" height="10" class="knb"/>
+      <line x1="-3.55" y1="-3" x2="-3.55" y2="130" class="c"/>
+      <!-- spine magnets under the sleeve: cover side x -5.55..-3.55, base side x -3.55..-1.55, faces meet on the axis plane -->
+      <rect x="-5.55" y="35" width="2" height="10" class="magS"/>
+      <rect x="-3.55" y="35" width="2" height="10" class="magN"/>
+      <rect x="-5.55" y="49" width="2" height="10" class="magN"/>
+      <rect x="-3.55" y="49" width="2" height="10" class="magS"/>
+      <rect x="-5.55" y="68" width="2" height="10" class="magS"/>
+      <rect x="-3.55" y="68" width="2" height="10" class="magN"/>
+      <rect x="-5.55" y="82" width="2" height="10" class="magN"/>
+      <rect x="-3.55" y="82" width="2" height="10" class="magS"/>
+      <line x1="-3.55" y1="40" x2="-3.55" y2="-5" class="d"/>
+      <text x="-3.55" y="-5.8" class="s" text-anchor="middle">H1 to H4 under the sleeve: base faces N S N S, cover faces S N S N, meet at 180 degrees</text>
+      <!-- ===== base ===== -->
+      <rect x="0" y="0" width="92.8" height="127" rx="2" class="body"/>
+      <!-- cells -->
+      <rect x="2" y="2" width="30" height="30" class="cellr"/>
+      <rect x="2" y="33" width="30" height="25" class="cellr"/>
+      <rect x="2" y="59" width="30" height="25" class="cellr"/>
+      <rect x="60.8" y="2" width="30" height="30" class="cellr"/>
+      <rect x="60.8" y="33" width="30" height="25" class="cellr"/>
+      <rect x="60.8" y="59" width="30" height="25" class="cellr"/>
+      <rect x="33.2" y="2" width="26.6" height="63" class="cellr"/>
+      <rect x="33.2" y="66" width="26.6" height="18" class="cellr"/>
+      <rect x="2" y="85" width="45.8" height="40" class="cellr"/>
+      <rect x="49" y="85" width="25" height="40" class="cellr"/>
+      <rect x="75" y="85" width="15.8" height="40" class="cellr"/>
+      <!-- tall dividers round the mini bay, top Z 27.2 -->
+      <rect x="2" y="84" width="47" height="1" class="tall"/>
+      <rect x="47.8" y="85" width="1.2" height="34" class="tall"/>
+      <!-- dice -->
+      <polygon points="19.5,9.5 28.2,14.5 28.2,24.5 19.5,29.5 10.8,24.5 10.8,14.5" class="die"/>
+      <text x="19.5" y="20.3" class="s" text-anchor="middle">d20</text>
+      <polygon points="19.5,36.5 27.5,41 27.5,50 19.5,54.5 11.5,50 11.5,41" class="die"/>
+      <text x="19.5" y="46.3" class="s" text-anchor="middle">d12</text>
+      <polygon points="19.5,62 28,71.5 19.5,81 11,71.5" class="die"/>
+      <text x="19.5" y="72.3" class="s" text-anchor="middle">d10</text>
+      <polygon points="73.3,10.5 81.8,19.5 73.3,28.5 64.8,19.5" class="die"/>
+      <text x="73.3" y="20.3" class="s" text-anchor="middle">d%</text>
+      <polygon points="73.3,37 81.3,45.5 73.3,54 65.3,45.5" class="die"/>
+      <text x="73.3" y="46.3" class="s" text-anchor="middle">d8</text>
+      <rect x="65.3" y="63.5" width="16" height="16" class="die"/>
+      <text x="73.3" y="72.3" class="s" text-anchor="middle">d6</text>
+      <polygon points="61.5,94 70,110 53,110" class="die"/>
+      <text x="61.5" y="106" class="s" text-anchor="middle">d4</text>
+      <!-- mini -->
+      <rect x="5" y="88" width="39" height="33.1" rx="4" class="mini"/>
+      <text x="24.5" y="103" class="s" text-anchor="middle">mini on its side</text>
+      <text x="24.5" y="106" class="s" text-anchor="middle">39 x 33.1 x 25</text>
+      <text x="82.9" y="104" class="s" text-anchor="middle" transform="rotate(-90 82.9 104)">kit pocket 15.8 x 40</text>
+      <text x="46.5" y="74" class="s" text-anchor="middle">antenna-end</text>
+      <text x="46.5" y="77" class="s" text-anchor="middle">pocket: no metal</text>
+      <!-- base rim blocks -->
+      <rect x="0" y="5" width="7" height="12" class="blk"/>
+      <rect x="0" y="48.5" width="7" height="12" class="blk"/>
+      <rect x="0" y="66.5" width="7" height="12" class="blk"/>
+      <rect x="0" y="110" width="7" height="12" class="blk"/>
+      <rect x="85.8" y="5" width="7" height="12" class="blk"/>
+      <rect x="85.8" y="48.5" width="7" height="12" class="blk"/>
+      <rect x="85.8" y="66.5" width="7" height="12" class="blk"/>
+      <rect x="85.8" y="110" width="7" height="12" class="blk"/>
+      <rect x="14" y="0" width="12" height="7" class="blk"/>
+      <rect x="66.8" y="0" width="12" height="7" class="blk"/>
+      <rect x="29.4" y="120" width="12" height="7" class="blk"/>
+      <rect x="51.4" y="120" width="12" height="7" class="blk"/>
+      <!-- base rim magnets, exposed face polarity -->
+      <rect x="1" y="6" width="5" height="10" class="magN"/><text x="3.5" y="11.8" class="tn">N</text>
+      <rect x="1" y="49.5" width="5" height="10" class="magS"/><text x="3.5" y="55.3" class="ts">S</text>
+      <rect x="1" y="67.5" width="5" height="10" class="magN"/><text x="3.5" y="73.3" class="tn">N</text>
+      <rect x="1" y="111" width="5" height="10" class="magS"/><text x="3.5" y="116.8" class="ts">S</text>
+      <rect x="86.8" y="6" width="5" height="10" class="magS"/><text x="89.3" y="11.8" class="ts">S</text>
+      <rect x="86.8" y="49.5" width="5" height="10" class="magN"/><text x="89.3" y="55.3" class="tn">N</text>
+      <rect x="86.8" y="67.5" width="5" height="10" class="magS"/><text x="89.3" y="73.3" class="ts">S</text>
+      <rect x="86.8" y="111" width="5" height="10" class="magN"/><text x="89.3" y="116.8" class="tn">N</text>
+      <rect x="15" y="1" width="10" height="5" class="magS"/><text x="20" y="4.3" class="ts">S</text>
+      <rect x="67.8" y="1" width="10" height="5" class="magN"/><text x="72.8" y="4.3" class="tn">N</text>
+      <rect x="30.4" y="121" width="10" height="5" class="magN"/><text x="35.4" y="124.3" class="tn">N</text>
+      <rect x="52.4" y="121" width="10" height="5" class="magS"/><text x="57.4" y="124.3" class="ts">S</text>
+      <!-- lip tabs, 8 -->
+      <rect x="3.5" y="2.3" width="9.5" height="1.2" class="tab"/>
+      <rect x="79.8" y="2.3" width="9.5" height="1.2" class="tab"/>
+      <rect x="8" y="123.5" width="18" height="1.2" class="tab"/>
+      <rect x="66.8" y="123.5" width="18" height="1.2" class="tab"/>
+      <rect x="2.3" y="22" width="1.2" height="22" class="tab"/>
+      <rect x="2.3" y="83" width="1.2" height="22" class="tab"/>
+      <rect x="89.3" y="22" width="1.2" height="22" class="tab"/>
+      <rect x="89.3" y="83" width="1.2" height="22" class="tab"/>
+      <!-- bezel, ears, screws, screen, paddles -->
+      <rect x="27.5" y="2.5" width="4.6" height="4.5" class="bez"/>
+      <rect x="60.9" y="2.5" width="4.4" height="4.5" class="bez"/>
+      <rect x="32.1" y="2.5" width="28.8" height="63.5" class="bez"/>
+      <circle cx="29.75" cy="4.75" r="1.0" class="o"/>
+      <circle cx="63.05" cy="4.75" r="1.0" class="o"/>
+      <rect x="35.2" y="18.05" width="22.6" height="42.6" class="lcd"/>
+      <text x="46.5" y="34" class="w" text-anchor="middle">Mara Vale</text>
+      <text x="46.5" y="38" class="w" text-anchor="middle">HP 40  AC 18</text>
+      <text x="46.5" y="45" class="w" text-anchor="middle">170 x 320</text>
+      <text x="46.5" y="48" class="w" text-anchor="middle">22.6 x 42.6</text>
+      <rect x="33.95" y="4" width="7" height="11" class="o"/>
+      <rect x="52.05" y="4" width="7" height="11" class="o"/>
+      <circle cx="37.45" cy="5.8" r="1" class="o"/>
+      <circle cx="55.55" cy="5.8" r="1" class="o"/>
+      <text x="37.45" y="12.5" class="s" text-anchor="middle">-</text>
+      <text x="55.55" y="12.5" class="s" text-anchor="middle">+</text>
+      <!-- USB notch and switch slot -->
+      <rect x="40" y="0" width="13" height="2" class="notch"/>
+      <rect x="34.4" y="-0.8" width="7" height="0.8" class="notch"/>
+      <line x1="38" y1="-0.8" x2="30" y2="-3" class="d"/>
+      <text x="29.5" y="-2.4" class="s" text-anchor="end">power switch slot 7 x 2.6, Z 2.6 to 5.2</text>
+      <line x1="48" y1="0" x2="56" y2="-3" class="d"/>
+      <text x="56.5" y="-2.4" class="s">USB-C, notch 13 x 7 across the seam</text>
+      <!-- dims -->
+      <line x1="-99.9" y1="133" x2="92.8" y2="133" class="d"/>
+      <line x1="-99.9" y1="128" x2="-99.9" y2="135" class="d"/>
+      <line x1="92.8" y1="128" x2="92.8" y2="135" class="d"/>
+      <text x="-3.55" y="132.2" class="t" text-anchor="middle">192.7 open (92.8 + 7.1 + 92.8)</text>
+      <line x1="2" y1="-9.5" x2="32" y2="-9.5" class="d"/>
+      <line x1="33.2" y1="-9.5" x2="59.8" y2="-9.5" class="d"/>
+      <line x1="60.8" y1="-9.5" x2="90.8" y2="-9.5" class="d"/>
+      <line x1="2" y1="-11" x2="2" y2="-8" class="d"/>
+      <line x1="32" y1="-11" x2="32" y2="-8" class="d"/>
+      <line x1="33.2" y1="-11" x2="33.2" y2="-8" class="d"/>
+      <line x1="59.8" y1="-11" x2="59.8" y2="-8" class="d"/>
+      <line x1="60.8" y1="-11" x2="60.8" y2="-8" class="d"/>
+      <line x1="90.8" y1="-11" x2="90.8" y2="-8" class="d"/>
+      <text x="17" y="-10.3" class="s" text-anchor="middle">30.0</text>
+      <text x="46.5" y="-10.3" class="s" text-anchor="middle">26.6</text>
+      <text x="75.8" y="-10.3" class="s" text-anchor="middle">30.0</text>
+      <line x1="96" y1="2" x2="96" y2="84" class="d"/>
+      <line x1="96" y1="85" x2="96" y2="125" class="d"/>
+      <line x1="94" y1="2" x2="98" y2="2" class="d"/>
+      <line x1="94" y1="84" x2="98" y2="84" class="d"/>
+      <line x1="94" y1="85" x2="98" y2="85" class="d"/>
+      <line x1="94" y1="125" x2="98" y2="125" class="d"/>
+      <text x="99" y="44" class="s">82.0</text>
+      <text x="99" y="106" class="s">40.0</text>
+    </g>
+
+    <!-- ================= VIEW F: magnet map ================= -->
+    <g transform="translate(382,44)">
+      <text x="-10" y="-9" class="vt">F. Magnet map (base faces)</text>
+      <rect x="0" y="0" width="92.8" height="127" rx="2" class="o"/>
+      <!-- panel lines -->
+      <line x1="0" y1="63.5" x2="92.8" y2="63.5" class="c"/>
+      <line x1="46.4" y1="0" x2="46.4" y2="127" class="c"/>
+      <!-- keep-out references -->
+      <rect x="33.75" y="3.5" width="25.5" height="60.8" class="h"/>
+      <rect x="36.5" y="9" width="20" height="50" class="h"/>
+      <text x="46.5" y="30" class="s" text-anchor="middle">PCB (dashed)</text>
+      <text x="46.5" y="33" class="s" text-anchor="middle">cell under it</text>
+      <text x="46.5" y="61.8" class="s" text-anchor="middle">antenna end?</text>
+      <line x1="33.75" y1="64.3" x2="6" y2="59.5" class="d"/>
+      <text x="20" y="66" class="s" text-anchor="middle">27</text>
+      <line x1="25" y1="3.5" x2="33.75" y2="3.5" class="d"/>
+      <text x="29.4" y="9.5" class="s" text-anchor="middle">8.75</text>
+      <line x1="25" y1="8" x2="42" y2="8" class="d"/>
+      <text x="33.5" y="12.5" class="s" text-anchor="middle">17 to USB</text>
+      <!-- rim magnets, base face polarity -->
+      <rect x="1" y="6" width="5" height="10" class="magN"/><text x="3.5" y="11.8" class="tn">N</text>
+      <rect x="1" y="49.5" width="5" height="10" class="magS"/><text x="3.5" y="55.3" class="ts">S</text>
+      <rect x="1" y="67.5" width="5" height="10" class="magN"/><text x="3.5" y="73.3" class="tn">N</text>
+      <rect x="1" y="111" width="5" height="10" class="magS"/><text x="3.5" y="116.8" class="ts">S</text>
+      <rect x="86.8" y="6" width="5" height="10" class="magS"/><text x="89.3" y="11.8" class="ts">S</text>
+      <rect x="86.8" y="49.5" width="5" height="10" class="magN"/><text x="89.3" y="55.3" class="tn">N</text>
+      <rect x="86.8" y="67.5" width="5" height="10" class="magS"/><text x="89.3" y="73.3" class="ts">S</text>
+      <rect x="86.8" y="111" width="5" height="10" class="magN"/><text x="89.3" y="116.8" class="tn">N</text>
+      <rect x="15" y="1" width="10" height="5" class="magS"/><text x="20" y="4.3" class="ts">S</text>
+      <rect x="67.8" y="1" width="10" height="5" class="magN"/><text x="72.8" y="4.3" class="tn">N</text>
+      <rect x="30.4" y="121" width="10" height="5" class="magN"/><text x="35.4" y="124.3" class="tn">N</text>
+      <rect x="52.4" y="121" width="10" height="5" class="magS"/><text x="57.4" y="124.3" class="ts">S</text>
+      <!-- spine hold-open magnets, base side, face toward -X -->
+      <rect x="-3.55" y="35" width="2" height="10" class="magN"/>
+      <rect x="-3.55" y="49" width="2" height="10" class="magS"/>
+      <rect x="-3.55" y="68" width="2" height="10" class="magN"/>
+      <rect x="-3.55" y="82" width="2" height="10" class="magS"/>
+      <text x="-5" y="41" class="s" text-anchor="end">H1 N</text>
+      <text x="-5" y="55" class="s" text-anchor="end">H2 S</text>
+      <text x="-5" y="74" class="s" text-anchor="end">H3 N</text>
+      <text x="-5" y="88" class="s" text-anchor="end">H4 S</text>
+      <!-- ids -->
+      <text x="8" y="12" class="s">S1</text>
+      <text x="8" y="55.5" class="s">S2</text>
+      <text x="8" y="73.5" class="s">S3</text>
+      <text x="8" y="117" class="s">S4</text>
+      <text x="85" y="12" class="s" text-anchor="end">E1</text>
+      <text x="85" y="55.5" class="s" text-anchor="end">E2</text>
+      <text x="85" y="73.5" class="s" text-anchor="end">E3</text>
+      <text x="85" y="117" class="s" text-anchor="end">E4</text>
+      <text x="12.5" y="4.3" class="s" text-anchor="end">F1</text>
+      <text x="80" y="4.3" class="s">F2</text>
+      <text x="28" y="124.3" class="s" text-anchor="end">B1</text>
+      <text x="64.5" y="124.3" class="s">B2</text>
+      <!-- panel labels -->
+      <text x="23" y="44" class="s" text-anchor="middle">panel 1</text>
+      <text x="23" y="47" class="s" text-anchor="middle">S1 S2 F1</text>
+      <text x="71" y="44" class="s" text-anchor="middle">panel 2</text>
+      <text x="71" y="47" class="s" text-anchor="middle">F2 E1 E2</text>
+      <text x="71" y="96" class="s" text-anchor="middle">panel 3</text>
+      <text x="71" y="99" class="s" text-anchor="middle">E3 E4 B2</text>
+      <text x="23" y="96" class="s" text-anchor="middle">panel 4</text>
+      <text x="23" y="99" class="s" text-anchor="middle">S3 S4 B1</text>
+      <!-- station dims -->
+      <text x="94.5" y="12" class="s">Y 11</text>
+      <text x="94.5" y="55.5" class="s">Y 54.5</text>
+      <text x="94.5" y="73.5" class="s">Y 72.5</text>
+      <text x="94.5" y="117" class="s">Y 116</text>
+      <text x="20" y="-1.2" class="s" text-anchor="middle">X 20</text>
+      <text x="72.8" y="-1.2" class="s" text-anchor="middle">X 72.8</text>
+      <text x="35.4" y="130.5" class="s" text-anchor="middle">X 35.4</text>
+      <text x="57.4" y="130.5" class="s" text-anchor="middle">X 57.4</text>
+      <!-- legend -->
+      <rect x="-10" y="135" width="5" height="3" class="magN"/>
+      <text x="-3.5" y="137.6" class="s">N on the exposed face (paint red)</text>
+      <rect x="-10" y="140" width="5" height="3" class="magS"/>
+      <text x="-3.5" y="142.6" class="s">S on the exposed face</text>
+      <text x="-10" y="147.5" class="s">Poles alternate round the rim and along the spine. Cover face is the</text>
+      <text x="-10" y="150.5" class="s">opposite pole at every station (see view B). Pattern is antisymmetric</text>
+      <text x="-10" y="153.5" class="s">end for end: a reversed cover is repelled. All 32 are 10 x 5 x 2, bare</text>
+      <text x="-10" y="156.5" class="s">face to bare face, gap 0. Per pair 6.6 to 10.6 N (estimate).</text>
+    </g>
+
+    <!-- ================= SECTION C-C ================= -->
+    <g transform="translate(22,268)">
+      <text x="-6.8" y="-38" class="vt">C. Section C-C, closed (stepped: Y 11 at the walls, Y 30 through the board bay)</text>
+      <line x1="-12" y1="0" x2="110" y2="0" class="d"/>
+      <!-- base -->
+      <rect x="0" y="-1.2" width="92.8" height="1.2" class="cut"/>
+      <rect x="0" y="-14.8" width="2" height="13.6" class="cut"/>
+      <rect x="90.8" y="-14.8" width="2" height="13.6" class="cut"/>
+      <polygon points="2,-14.8 7,-14.8 7,-12.2 2,-7.2" class="cut"/>
+      <polygon points="90.8,-14.8 85.8,-14.8 85.8,-12.2 90.8,-7.2" class="cut"/>
+      <!-- cover -->
+      <rect x="0" y="-30" width="92.8" height="1.6" class="cutlid"/>
+      <rect x="0" y="-28.4" width="2" height="13.2" class="cutlid"/>
+      <rect x="90.8" y="-28.4" width="2" height="13.2" class="cutlid"/>
+      <polygon points="2,-15.2 7,-15.2 7,-18.4 2,-23.4" class="cutlid"/>
+      <polygon points="90.8,-15.2 85.8,-15.2 85.8,-18.4 90.8,-23.4" class="cutlid"/>
+      <rect x="2" y="-28.4" width="88.8" height="1" class="felt"/>
+      <!-- rim magnets: S1 (base N, cover S), E1 (base S, cover N) -->
+      <rect x="1" y="-15" width="5" height="2" class="magN"/>
+      <rect x="1" y="-17" width="5" height="2" class="magS"/>
+      <rect x="86.8" y="-15" width="5" height="2" class="magS"/>
+      <rect x="86.8" y="-17" width="5" height="2" class="magN"/>
+      <!-- hinge: base knuckle, bore, brass pin -->
+      <polygon points="0,-14.8 0,-8.5 -2.2,-12 -0.8,-13.8" class="cut"/>
+      <circle cx="-3.55" cy="-15" r="3.25" class="cut"/>
+      <circle cx="-3.55" cy="-15" r="1.25" fill="#ffffff" stroke="#111" stroke-width="0.1"/>
+      <circle cx="-3.55" cy="-15" r="1.0" class="brass"/>
+      <!-- board bay -->
+      <rect x="32" y="-18.2" width="1.2" height="17" class="cut"/>
+      <rect x="59.8" y="-18.2" width="1" height="17" class="cut"/>
+      <rect x="33.2" y="-1.5" width="26.6" height="0.3" class="part"/>
+      <rect x="36.5" y="-7.5" width="20" height="6" class="cell"/>
+      <text x="46.5" y="-3.6" class="s" text-anchor="middle">cell 602050</text>
+      <rect x="38" y="-11.6" width="6" height="3.5" class="part"/>
+      <rect x="48" y="-11.6" width="8" height="2" class="part"/>
+      <polygon points="33.2,-11.6 34.5,-11.6 33.2,-10.3" class="cut"/>
+      <polygon points="59.8,-11.6 58.5,-11.6 59.8,-10.3" class="cut"/>
+      <rect x="33.75" y="-12.8" width="25.5" height="1.2" class="pcb"/>
+      <rect x="33.5" y="-18" width="26" height="5.2" class="lcd"/>
+      <rect x="32.1" y="-19.2" width="3.1" height="1" class="bez"/>
+      <rect x="57.8" y="-19.2" width="3.1" height="1" class="bez"/>
+      <!-- dice -->
+      <rect x="2" y="-2.2" width="30" height="1" class="felt"/>
+      <polygon points="9.5,-12.45 14.5,-22.7 24.5,-22.7 29.5,-12.45 24.5,-2.2 14.5,-2.2" class="die"/>
+      <text x="19.5" y="-11.6" class="s" text-anchor="middle">d20 20.5</text>
+      <rect x="60.8" y="-2.2" width="30" height="1" class="felt"/>
+      <polygon points="63.3,-12.45 68.3,-22.7 78.3,-22.7 83.3,-12.45 78.3,-2.2 68.3,-2.2" class="die"/>
+      <text x="73.3" y="-11.6" class="s" text-anchor="middle">d20 20.5</text>
+      <text x="46.5" y="-23" class="s" text-anchor="middle">tray cavity 8.2</text>
+      <!-- Z ticks -->
+      <line x1="94" y1="0" x2="100" y2="0" class="d"/>
+      <line x1="94" y1="-1.2" x2="97" y2="-1.2" class="d"/>
+      <line x1="94" y1="-14.8" x2="97" y2="-14.8" class="d"/>
+      <line x1="94" y1="-15.2" x2="97" y2="-15.2" class="d"/>
+      <line x1="94" y1="-19.2" x2="97" y2="-19.2" class="d"/>
+      <line x1="94" y1="-27.4" x2="97" y2="-27.4" class="d"/>
+      <line x1="94" y1="-30" x2="100" y2="-30" class="d"/>
+      <text x="101" y="2.6" class="s">Z 0</text>
+      <text x="98" y="-2.3" class="s">1.2 floor</text>
+      <text x="98" y="-12.4" class="s">14.8 base rim</text>
+      <text x="98" y="-15.4" class="s">15.2 cover rim (0.4 reveal, magnets meet at 15.0)</text>
+      <text x="98" y="-18.6" class="s">19.2 bezel top, glass at 18.0</text>
+      <text x="98" y="-25.6" class="s">27.4 felt, 28.4 skin</text>
+      <text x="101" y="-29.2" class="s">Z 30.0</text>
+      <text x="-6.8" y="4.5" class="s">Electronics column, floor up: 1.2 floor + 0.3 pad + 6.0 cell + 0.6 swell gap + 3.5 rear parts + 1.2 PCB</text>
+      <text x="-6.8" y="7.5" class="s">+ 5.2 display + 0.2 gap + 1.0 bezel = 19.2; + 8.2 tray cavity + 1.0 felt + 1.6 skin = 30.0.</text>
+      <text x="-6.8" y="10.5" class="s">Dice column: 1.2 + 1.0 pad felt + 20.5 d20 + 4.7 air + 1.0 felt + 1.6 skin = 30.0. Rim blocks 7.0 deep,</text>
+      <text x="-6.8" y="13.5" class="s">45 degree corbels, base Z 7.2 to 14.8, cover Z 15.2 to 23.4. Hinge barrel 6.5, bore 2.5, brass pin 2.0.</text>
+    </g>
+
+    <!-- ================= SECTION D-D ================= -->
+    <g transform="translate(22,326)">
+      <text x="-6.8" y="-34" class="vt">D. Section D-D, closed, at Y 100 (miniature zone)</text>
+      <line x1="-12" y1="0" x2="110" y2="0" class="d"/>
+      <rect x="0" y="-1.2" width="92.8" height="1.2" class="cut"/>
+      <rect x="0" y="-14.8" width="2" height="13.6" class="cut"/>
+      <rect x="90.8" y="-14.8" width="2" height="13.6" class="cut"/>
+      <rect x="2.3" y="-17.3" width="1.2" height="2.5" class="cut"/>
+      <rect x="89.3" y="-17.3" width="1.2" height="2.5" class="cut"/>
+      <rect x="0" y="-30" width="92.8" height="1.6" class="cutlid"/>
+      <rect x="0" y="-28.4" width="2" height="13.2" class="cutlid"/>
+      <rect x="90.8" y="-28.4" width="2" height="13.2" class="cutlid"/>
+      <rect x="2" y="-28.4" width="88.8" height="1" class="felt"/>
+      <!-- hinge: cover knuckle here -->
+      <polygon points="0,-15.2 0,-21.5 -2.2,-18 -0.8,-16.2" class="cutlid"/>
+      <circle cx="-3.55" cy="-15" r="3.25" class="cutlid"/>
+      <circle cx="-3.55" cy="-15" r="1.25" fill="#ffffff" stroke="#111" stroke-width="0.1"/>
+      <circle cx="-3.55" cy="-15" r="1.0" class="brass"/>
+      <!-- mini, long axis along X -->
+      <rect x="5" y="-26.2" width="39" height="25" rx="5" class="mini"/>
+      <text x="24.5" y="-14.5" class="s" text-anchor="middle">mini 39 long, 25.0 tall</text>
+      <text x="24.5" y="-11.5" class="s" text-anchor="middle">1.2 air above</text>
+      <!-- tall divider, die cell, low divider, kit pocket -->
+      <rect x="47.8" y="-27.2" width="1.2" height="26" class="tall"/>
+      <rect x="49" y="-2.2" width="25" height="1" class="felt"/>
+      <polygon points="61.5,-18.2 70.5,-2.2 52.5,-2.2" class="die"/>
+      <text x="61.5" y="-5" class="s" text-anchor="middle">d4</text>
+      <rect x="74" y="-17" width="1" height="15.8" class="cut"/>
+      <text x="82.9" y="-8" class="s" text-anchor="middle">kit</text>
+      <line x1="94" y1="-26.2" x2="97" y2="-26.2" class="d"/>
+      <line x1="94" y1="-27.4" x2="97" y2="-27.4" class="d"/>
+      <line x1="94" y1="-17.3" x2="97" y2="-17.3" class="d"/>
+      <text x="98" y="-24.6" class="s">26.2 mini top</text>
+      <text x="98" y="-27.6" class="s">27.4 felt; tall divider top 27.2</text>
+      <text x="98" y="-16.6" class="s">17.3 lip tab top (tabs locate, 0.3 per side)</text>
+      <text x="-6.8" y="4.5" class="s">Miniature column: 1.2 floor + 25.0 mini + 1.2 air + 1.0 felt + 1.6 skin = 30.0. This column sets</text>
+      <text x="-6.8" y="7.5" class="s">the thickness. Cover knuckle shown; the pin floats 0.5 on diameter in every bore.</text>
+    </g>
+
+    <!-- ================= DETAIL G: rim station, 4:1 ================= -->
+    <g transform="translate(186,282)">
+      <text x="-10" y="-9" class="vt">G. Detail, rim station at the seam, 4:1</text>
+      <g transform="scale(4)">
+        <!-- local: x from outer face, y = 21 - Z, shown Z 8 to 21 -->
+        <polygon points="0,13 0,6.2 7,6.2 7,8.8 2.8,13" fill="#c6c6c6" stroke="#111" stroke-width="0.05"/>
+        <polygon points="0,0 0,5.8 7,5.8 7,2.6 4.4,0" fill="#a6a6a6" stroke="#111" stroke-width="0.05"/>
+        <rect x="0.8" y="3.6" width="5.4" height="0.4" class="epoxy"/>
+        <rect x="1" y="6" width="5" height="2" fill="#2b2b2b" stroke="#111" stroke-width="0.04"/>
+        <rect x="1" y="4" width="5" height="2" fill="#ffffff" stroke="#111" stroke-width="0.06"/>
+        <text x="3.5" y="7.25" font-size="0.9" fill="#fff" font-weight="bold" text-anchor="middle">N</text>
+        <text x="3.5" y="5.3" font-size="0.9" fill="#111" font-weight="bold" text-anchor="middle">S</text>
+        <!-- leaders -->
+        <line x1="6" y1="6" x2="9" y2="6" stroke="#333" stroke-width="0.03"/>
+        <text x="9.2" y="6.2" class="g">Z 15.0: bare faces meet, gap 0</text>
+        <line x1="7" y1="5.8" x2="9" y2="4.9" stroke="#333" stroke-width="0.03"/>
+        <text x="9.2" y="5.0" class="g">cover rim Z 15.2</text>
+        <line x1="7" y1="6.2" x2="9" y2="7.3" stroke="#333" stroke-width="0.03"/>
+        <text x="9.2" y="7.5" class="g">base rim Z 14.8 (0.4 reveal, plastic never touches)</text>
+        <line x1="6.2" y1="3.8" x2="9" y2="3.6" stroke="#333" stroke-width="0.03"/>
+        <text x="9.2" y="3.8" class="g">epoxy bed 0.4; pocket 0.2 oversize, keyed</text>
+        <line x1="5.5" y1="1.2" x2="9" y2="2.2" stroke="#333" stroke-width="0.03"/>
+        <text x="9.2" y="2.4" class="g">cover block, corbel to Z 23.4</text>
+        <line x1="5.5" y1="10" x2="9" y2="9" stroke="#333" stroke-width="0.03"/>
+        <text x="9.2" y="9.2" class="g">base block, pocket 1.8 deep on 3 pips,</text>
+        <text x="9.2" y="10.1" class="g">magnet 0.2 proud; corbel to Z 7.2</text>
+        <!-- dims -->
+        <line x1="0" y1="13.8" x2="7" y2="13.8" stroke="#333" stroke-width="0.03"/>
+        <line x1="0" y1="13.4" x2="0" y2="14.1" stroke="#333" stroke-width="0.03"/>
+        <line x1="7" y1="13.4" x2="7" y2="14.1" stroke="#333" stroke-width="0.03"/>
+        <text x="3.5" y="14.7" class="g" text-anchor="middle">7.0</text>
+        <line x1="1" y1="-0.5" x2="6" y2="-0.5" stroke="#333" stroke-width="0.03"/>
+        <line x1="1" y1="-0.8" x2="1" y2="3.9" stroke="#333" stroke-width="0.02" stroke-dasharray="0.2 0.2"/>
+        <line x1="6" y1="-0.8" x2="6" y2="3.9" stroke="#333" stroke-width="0.02" stroke-dasharray="0.2 0.2"/>
+        <text x="3.5" y="-0.7" class="g" text-anchor="middle">magnet 5.0, 1.0 in from the outer face</text>
+        <text x="-0.4" y="9.5" class="g" text-anchor="end">outer</text>
+        <text x="-0.4" y="10.4" class="g" text-anchor="end">face</text>
+      </g>
+    </g>
+
+    <!-- ================= VIEW E: in play ================= -->
+    <g transform="translate(390,218)">
+      <text x="-99.9" y="-8" class="vt">E. In play (tray held at 180 degrees by H1 to H4)</text>
+      <!-- tray -->
+      <rect x="-99.9" y="0" width="92.8" height="127" rx="2" class="body"/>
+      <rect x="-97.9" y="2" width="88.8" height="123" class="felt"/>
+      <polygon points="-60,40 -51.3,45 -51.3,55 -60,60 -68.7,55 -68.7,45" class="die"/>
+      <text x="-60" y="51" class="s" text-anchor="middle">17</text>
+      <rect x="-45" y="74" width="16" height="16" class="die" transform="rotate(20 -37 82)"/>
+      <polygon points="-78,82 -69.5,91.5 -78,101 -86.5,91.5" class="die"/>
+      <text x="-53.5" y="20" class="t" text-anchor="middle">rolling tray</text>
+      <text x="-53.5" y="24" class="s" text-anchor="middle">88.8 x 123, wall 12.2</text>
+      <!-- hinge -->
+      <rect x="-6.8" y="8" width="6.5" height="111" class="knb"/>
+      <line x1="-3.55" y1="-3" x2="-3.55" y2="130" class="c"/>
+      <text x="-3.55" y="-4" class="s" text-anchor="middle">hinge + 4 magnet pairs</text>
+      <!-- base -->
+      <rect x="0" y="0" width="92.8" height="127" rx="2" class="body"/>
+      <rect x="2" y="2" width="30" height="82" class="cellr"/>
+      <rect x="60.8" y="2" width="30" height="82" class="cellr"/>
+      <line x1="2" y1="32.5" x2="32" y2="32.5" class="d"/>
+      <line x1="2" y1="58.5" x2="32" y2="58.5" class="d"/>
+      <line x1="60.8" y1="32.5" x2="90.8" y2="32.5" class="d"/>
+      <line x1="60.8" y1="58.5" x2="90.8" y2="58.5" class="d"/>
+      <rect x="33.2" y="66" width="26.6" height="18" class="cellr"/>
+      <rect x="2" y="85" width="45.8" height="40" class="cellr"/>
+      <rect x="49" y="85" width="25" height="40" class="cellr"/>
+      <rect x="75" y="85" width="15.8" height="40" class="cellr"/>
+      <polygon points="19.5,36.5 27.5,41 27.5,50 19.5,54.5 11.5,50 11.5,41" class="die"/>
+      <polygon points="73.3,10.5 81.8,19.5 73.3,28.5 64.8,19.5" class="die"/>
+      <polygon points="73.3,37 81.3,45.5 73.3,54 65.3,45.5" class="die"/>
+      <polygon points="61.5,94 70,110 53,110" class="die"/>
+      <text x="24.9" y="106" class="s" text-anchor="middle">mini bay (empty)</text>
+      <rect x="32.1" y="2.5" width="28.8" height="63.5" class="bez"/>
+      <rect x="35.2" y="18.05" width="22.6" height="42.6" class="lcd"/>
+      <text x="46.5" y="30" class="w" text-anchor="middle">Mara Vale</text>
+      <text x="46.5" y="38" class="w" text-anchor="middle">HP 40</text>
+      <text x="46.5" y="42" class="w" text-anchor="middle">AC 18</text>
+      <circle cx="37.45" cy="5.8" r="1.6" class="o"/>
+      <circle cx="55.55" cy="5.8" r="1.6" class="o"/>
+      <text x="37.45" y="12" class="s" text-anchor="middle">-</text>
+      <text x="55.55" y="12" class="s" text-anchor="middle">+</text>
+      <rect x="40" y="0" width="13" height="2" class="notch"/>
+      <!-- mini on the map -->
+      <circle cx="-118" cy="26" r="12.5" class="mini"/>
+      <text x="-118" y="25" class="s" text-anchor="middle">mini on</text>
+      <text x="-118" y="28" class="s" text-anchor="middle">the map</text>
+      <!-- player -->
+      <text x="-3.55" y="140" class="t" text-anchor="middle">the front edge (Y 0, USB-C, buttons) is at the top of every plan view; the player sits on that side</text>
+      <line x1="-99.9" y1="133" x2="92.8" y2="133" class="d"/>
+      <line x1="-99.9" y1="128" x2="-99.9" y2="135" class="d"/>
+      <line x1="92.8" y1="128" x2="92.8" y2="135" class="d"/>
+      <text x="-3.55" y="132.2" class="t" text-anchor="middle">192.7 x 127.0</text>
+    </g>
+
+  </g>
+</svg>
