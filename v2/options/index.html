@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Turnkeep v2 design options</title>
+<meta name="claude:search" content="Round one design options for Turnkeep v2, an open-source 3D-printed D&D character case with a small screen. Compares five case concepts, four two-button interface concepts and three web app routes, each with headline numbers, an independent review verdict and a scale drawing. Ends with the decisions needed to start round two. A design review sheet, options comparison, concept shortlist.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a drafting sheet. One column of team sections; inside each, a ranked table then concept cards with the drawing beneath. */
+:root{
+  --felt:#f0f1e8; --surface:#ffffff; --ink:#17323b; --muted:#56727a; --line:#c9d3cf;
+  --brass:#9a6b12; --brass-fill:#f6e9c9; --good:#1f6f4a; --warn:#a14a12; --bad:#a3262a;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --felt:#102a33; --surface:#183b46; --ink:#f0f1e8; --muted:#b7cdd0; --line:#2f5560;
+  --brass:#e2b96f; --brass-fill:#3a3520; --good:#7fd1a6; --warn:#f0a66b; --bad:#f08a8a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --felt:#102a33; --surface:#183b46; --ink:#f0f1e8; --muted:#b7cdd0; --line:#2f5560;
+  --brass:#e2b96f; --brass-fill:#3a3520; --good:#7fd1a6; --warn:#f0a66b; --bad:#f08a8a; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--felt);color:var(--ink);font-family:var(--display);font-size:17px;line-height:1.5}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 80px;display:flex;flex-direction:column;gap:40px}
+h1{font-size:40px;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:26px;font-weight:800;margin:0;text-wrap:balance}
+h3{font-size:20px;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--brass);letter-spacing:.04em;text-transform:uppercase}
+.lede{font-size:19px;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:12px}
+section{display:flex;flex-direction:column;gap:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px}
+.fact b{display:block;font-family:var(--mono);font-size:22px}
+.fact span{font-size:14px;color:var(--muted)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:720px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank{font-family:var(--mono);font-weight:600;display:inline-block;min-width:1.6em;text-align:center;border-radius:4px;padding:1px 6px;border:1px solid var(--line)}
+tr.win .rank{background:var(--brass-fill);border-color:var(--brass);color:var(--brass)}
+.by{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.win{border-color:var(--brass);box-shadow:inset 4px 0 0 var(--brass)}
+.card ul{margin:0;padding-left:20px;max-width:72ch}
+.card li{margin:2px 0}
+.pill{font-family:var(--mono);font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid currentColor;white-space:nowrap}
+.pill.good{color:var(--good)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+details{border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-family:var(--mono);font-size:13px;color:var(--brass)}
+summary:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.draw{overflow-x:auto;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:4px}
+.draw img{display:block;max-width:none;height:auto}
+.draw.fit img{max-width:100%}
+.decide{background:var(--brass-fill);border:1px solid var(--brass);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.decide ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;max-width:76ch}
+.note{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="eyebrow">Turnkeep v2 · design round 1 · 24 Dec 2026</span>
+  <h1>Twelve rival designs, three teams, one shortlist</h1>
+  <p class="lede">Nothing here is built or printed. Every number is a paper estimate from nominal dimensions, re-added by an independent reviewer. Designs marked Astra came from Codex Astra; the rest from Claude teams.</p>
+</header>
+
+<section>
+  <span class="eyebrow">What the v1 review found</span>
+  <div class="facts">
+    <div class="fact"><b>36 mm</b><span>v1 thickness. Set by the mini lying sideways (25 mm) plus two felts and a 3.6 mm lid, not by the electronics.</span></div>
+    <div class="fact"><b>~300 g</b><span>v1 printed mass. The body is a pocketed block, 47 percent solid, with walls up to 9 mm.</span></div>
+    <div class="fact"><b>0.4 mm</b><span>Designed magnet gap. The outside wrap added 1 to 2 mm, which is why the lid stopped holding.</span></div>
+    <div class="fact"><b>9 presses</b><span>To take 7 damage in v1. Damage of N costs N + 2. Short rest does not exist.</span></div>
+    <div class="fact"><b>17 mm</b><span>Of air and supports between battery and board. Battery beside the board gives an 11 to 13 mm module.</span></div>
+    <div class="fact"><b>29 to 30 mm</b><span>Floor for every v2 case. The mini's 25 mm base on edge sets it. A detachable base opens 26 mm.</span></div>
+  </div>
+</section>
+
+<section id="case">
+  <span class="eyebrow">Team 1 · the case</span>
+  <h2>Five boxes. The sliding slab wins on closure; the book wins on packing.</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Rank</th><th>Concept</th><th>Closed size (mm)</th><th>Printed mass</th><th>Tray</th><th>Closure</th><th>Reviewer verdict</th></tr>
+    <tr class="win"><td><span class="rank">1</span></td><td><b>Slab-Slide</b><br><span class="by">Claude</span></td><td class="n">145 × 90 × 30</td><td class="n">~126 g<br>(~115 trimmed)</td><td class="n">133 × 86<br>12 mm walls</td><td>Dovetail rails, no magnets</td><td>Only design that needs neither a flat lid nor a magnet. All arithmetic holds.</td></tr>
+    <tr><td><span class="rank">2</span></td><td><b>Folio</b><br><span class="by">Claude</span></td><td class="n">96 × 122 × 30</td><td class="n">~99 to 110 g</td><td class="n">92 × 118<br>12 mm walls</td><td>Steel-pin hinge, two snap latches</td><td>Best electronics packing and zero-setup tray. Printed hinge is the likeliest to repeat "does not sit flush".</td></tr>
+    <tr><td><span class="rank">3</span></td><td><b>Slim Vault</b><br><span class="by">Claude</span></td><td class="n">153 × 66 × 29</td><td class="n">~90 to 100 g</td><td class="n">151 × 64 alley</td><td>Lip plus four magnets on steel</td><td>Smallest and lightest. Tray is a narrow alley; a magnet boss collides with the mini.</td></tr>
+    <tr><td><span class="rank">4</span></td><td><b>The Seal</b><br><span class="by">Astra</span></td><td class="n">Ø160 × 29.4</td><td class="n">~120 to 145 g</td><td class="n">Ø152 round<br>13 mm walls</td><td>Three-lug bayonet twist</td><td>Largest tray, positive lock. Bigger in plan than v1 and needs an enclosed ASA printer.</td></tr>
+    <tr><td><span class="rank">5</span></td><td><b>The Podium</b><br><span class="by">Astra</span></td><td class="n">128 × 134 × 29.2</td><td class="n">~148 to 161 g</td><td class="n">116 × 132<br>17 mm walls</td><td>Aluminium pan lid, spring catches</td><td>Lid cannot creep, screen tilts up to 65°. Needs a custom formed metal pan; not home-buildable as drawn.</td></tr>
+  </table></div>
+
+  <div class="card win">
+    <div class="head"><h3>1. Slab-Slide</h3><span class="pill good">recommended base</span></div>
+    <p>A thin slab. The full-length lid slides off on 45° rails, flips, and docks to the body as a lined rolling tray. Three prints, four screws, no magnets, no inserts. Screen is covered when shut.</p>
+    <ul>
+      <li>Rails hold the lid flat along both long edges, so a warped plate cannot lift.</li>
+      <li>Weak points: the dock sits on the USB end (cable hangs over the tray), the slide is held shut by a light detent only, and a 135 mm sliding fit has never been printed.</li>
+      <li>Reviewer's grafts: move the dock to a long side, add Folio's positive latch, ramp the last 5 mm of rail so it seats without rattle, put the battery alongside the board, and use the spare space under the board for a 10 to 15° screen tilt.</li>
+    </ul>
+    <details open><summary>Scale drawing</summary><div class="draw"><img src="case/slab-slide/drawing.svg" alt="Slab-Slide orthographic drawing: closed, open, section and in-play views" width="1400" height="2030"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>2. Folio</h3><span class="pill warn">strong second</span></div>
+    <p>A hardback book. Two equal 15 mm pans on a steel-pin hinge. Open it flat and the cover is the felt tray. Two screws in the whole build.</p>
+    <ul>
+      <li>Smallest footprint of the Claude set and the tidiest electronics: 12.8 mm module, reset by pinhole, USB usable closed.</li>
+      <li>Weak points: hinge knuckles are thin for a pressed pin in carbon-filled PETG, the hinge and rim over-constrain the seam, and the tray is small and tied to the base.</li>
+    </ul>
+    <details><summary>Scale drawing</summary><div class="draw"><img src="case/book-clamshell/drawing.svg" alt="Folio orthographic drawing" width="1760" height="1632"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>3. Slim Vault</h3><span class="pill bad">fails the tray decision</span></div>
+    <p>A pencil-case bar with seven dice in one row. About 90 to 100 g. The lid flips into a 64 mm wide dice alley.</p>
+    <ul>
+      <li>Best mass and bounding volume (45 percent of v1). Useful ideas: drop-in electronics cartridge, shadow-gap seam, body wall as backstop.</li>
+      <li>Fatal as drawn: the alley is not a rolling tray, the dice row needs up to 148 mm in 132 mm, and the module cannot be assembled in the drawn order.</li>
+    </ul>
+    <details><summary>Scale drawing</summary><div class="draw"><img src="case/slim-vault/drawing.svg" alt="Slim Vault orthographic drawing" width="1480" height="1580"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>4 and 5. The Seal and The Podium</h3><span class="by">Astra, text only, no drawings</span></div>
+    <ul>
+      <li><b>The Seal:</b> a round twist-lock puck like an oversized wax seal. Good tray, positive lock, but a 160 mm precision ring on a 180 mm bed and a footprint larger than v1.</li>
+      <li><b>The Podium:</b> a field-instrument box with a folded aluminium lid and a screen that rises to 65°. The best lid and tray of the round, the worst build effort.</li>
+      <li>Ideas kept for round two: a flat laser-cut aluminium lid plate captured in the printed frame (cannot creep, saves 1 mm), a tilted screen, a loose unglued liner held by a lip.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ui">
+  <span class="eyebrow">Team 2 · the interface (170 × 320 portrait, two buttons)</span>
+  <h2>Four grammars. All cut 7 damage from 9 presses to 2 to 4.</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Rank</th><th>Concept</th><th>Take 7</th><th>Take 23</th><th>Heal 5</th><th>Spend slot</th><th>Rest</th><th>Undo</th><th>Reviewer verdict</th></tr>
+    <tr><td></td><td class="by">v1 today</td><td class="n">9</td><td class="n">25</td><td class="n">8</td><td class="n">6</td><td class="n">long 8,<br>short none</td><td class="n">4+</td><td class="by">menu tree</td></tr>
+    <tr class="win"><td><span class="rank">1</span></td><td><b>Ledger</b><br><span class="by">Claude</span></td><td class="n">2 to 3</td><td class="n">3</td><td class="n">2</td><td class="n">2</td><td class="n">2, with a<br>confirm sheet</td><td class="n">1, eight deep</td><td>Only design where rest asks before anything changes and undo lasts. Faults are timing constants.</td></tr>
+    <tr><td><span class="rank">2</span></td><td><b>Two-Page Glance</b><br><span class="by">Claude</span></td><td class="n">4</td><td class="n">4</td><td class="n">2</td><td class="n">2</td><td class="n">1 hold,<br>no confirm</td><td class="n">1, for 4 s only</td><td>Closest to your words and the best-looking screen. A missed first tap turns a damage hold into a long rest.</td></tr>
+    <tr><td><span class="rank">3</span></td><td><b>Focus Ring</b><br><span class="by">Claude</span></td><td class="n">3</td><td class="n">3</td><td class="n">2</td><td class="n">2</td><td class="n">3 to 5</td><td class="n">1 to 2</td><td>Most capable. Damage can land on the slot row; brings back a milder form of the clicking.</td></tr>
+    <tr><td><span class="rank">4</span></td><td><b>Clutch</b><br><span class="by">Astra</span></td><td class="n">2</td><td class="n">2</td><td class="n">1</td><td class="n">2</td><td class="n">2</td><td class="n">2, one level</td><td>Best single ideas of the round, incomplete spec. Release applies at once with no way back.</td></tr>
+  </table></div>
+  <p class="note">Counts are gestures on an awake device; a both-button press counts as one. Every design currently loses the first press to waking the screen.</p>
+
+  <div class="card win">
+    <div class="head"><h3>1. Ledger</h3><span class="pill good">recommended base</span></div>
+    <p>One screen that works like a till. Minus and plus build a pending number that applies itself after a 1.2 second pause. Hold repeats and accelerates. Hold both buttons to open rest, then minus for short or plus for long on a sheet that lists what will change.</p>
+    <ul>
+      <li>Grafts the reviewer wants: keep current HP as the big number while the change shows beside it (from Glance); spell slots as pips on a second page (from Glance); squeeze the other button during a hold to add ones, and cancel on a sloppy second press (from Clutch).</li>
+      <li>The one gap against your ask: rest is "hold both, then choose", not a long press on one button. One button cannot be both hold-to-repeat for damage and long-press for rest.</li>
+    </ul>
+    <details open><summary>Screen frames at 170 × 320</summary><div class="draw"><img src="ui/ledger/screens.svg" alt="Ledger screen frames" width="1630" height="960"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>2. Two-Page Glance</h3><span class="pill warn">pick this if single-button rest matters most</span></div>
+    <p>HP hero on page one, resource pips on page two. Hold minus at idle for short rest, hold plus for long rest, each with a progress ring. After a first tap, hold jumps by fives.</p>
+    <details><summary>Screen frames at 170 × 320</summary><div class="draw"><img src="ui/glance/screens.svg" alt="Two-Page Glance screen frames" width="1030" height="1020"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>3. Focus Ring</h3></div>
+    <p>A highlight walks across HP, slots, resources and temp HP; minus and plus always edit the highlighted number. Capable, but the heaviest rest and the largest build.</p>
+    <details><summary>Screen frames at 170 × 320</summary><div class="draw"><img src="ui/focus-ring/screens.svg" alt="Focus Ring screen frames" width="1030" height="1040"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>4. Clutch</h3><span class="by">Astra, text only</span></div>
+    <p>Hold one button to count in fives; squeeze the other to count in ones; release to apply. 23 damage in two gestures and about 3.4 seconds. No screen frames were delivered and the change applies on release with no pending state.</p>
+  </div>
+</section>
+
+<section id="web">
+  <span class="eyebrow">Team 3 · the web app and transfer</span>
+  <h2>Three routes. Free, local-first, with the box's own page as the iPhone answer.</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Rank</th><th>Route</th><th>Android first run</th><th>iPhone first run</th><th>Cost per month</th><th>Reviewer verdict</th></tr>
+    <tr class="win"><td><span class="rank">1</span></td><td><b>Local-first web app</b><br><span class="by">Claude</span></td><td class="n">9 steps</td><td class="n">10 with a second device,<br>or 9 plus an app install</td><td class="n">USD 0<br>(~1 with a domain)</td><td>Build as the base. No server to pause. Weak point is an iPhone owner alone.</td></tr>
+    <tr><td><span class="rank">2</span></td><td><b>Native wrapper plus cloud accounts</b><br><span class="by">Claude</span></td><td class="n">10 steps</td><td class="n">10 to 12</td><td class="n">USD 9.25<br>(Apple fee 99 a year)</td><td>Same web app with a worse back end. Keep the iPhone wrapper in reserve only.</td></tr>
+    <tr><td><span class="rank">3</span></td><td><b>The Box Is the Bridge</b><br><span class="by">Astra</span></td><td class="n">12 to 15</td><td class="n">8 to 9 by its guest route</td><td class="n">USD 0</td><td>Incomplete as a whole, but holds the best idea: the box serves its own setup page over Wi-Fi. No install, no account, no internet.</td></tr>
+  </table></div>
+
+  <div class="card win">
+    <div class="head"><h3>Recommended: local-first web app, with the box's own Wi-Fi page grafted in for iPhone</h3></div>
+    <ul>
+      <li>Characters live in the browser and export as a file. Sign-in is optional and adds sync between your own devices.</li>
+      <li>Bluetooth from Chrome on Android and desktop. USB from a laptop as the recovery route. iPhone alone uses a page the box serves itself.</li>
+      <li>A demo box inside the app lets the editor and push flow be built and tried before any firmware exists.</li>
+    </ul>
+    <details open><summary>Phone screen flow</summary><div class="draw"><img src="webapp/local-first-pwa/flow.svg" alt="Local-first web app wireframes" width="1980" height="1640"></div></details>
+  </div>
+  <div class="card">
+    <div class="head"><h3>Native wrapper plus cloud accounts</h3></div>
+    <details><summary>Phone screen flow</summary><div class="draw"><img src="webapp/native-wrapper-cloud/flow.svg" alt="Native wrapper wireframes" width="1590" height="1690"></div></details>
+  </div>
+  <div class="card">
+    <div class="head"><h3>Shared contract, written this round</h3></div>
+    <ul>
+      <li>The box stores a small play card, separate from play state, so a re-push never restores spent slots. Mara Vale's card is 392 bytes against 1,603 in v1.</li>
+      <li>Per-level spell slots, up to 12 resources with short or long rest reset, hit dice, death saves, conditions, and a rules flag for 2014 or 2024.</li>
+      <li>One framing runs over Bluetooth and USB. A transfer is staged, checked, then activated in one step, so a failed push keeps the last good character.</li>
+      <li>Push is authorised by a button press on the box inside a 60 second window.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="decide" id="decisions">
+  <h2>Decisions that unlock round two</h2>
+  <ol>
+    <li><b>Case direction.</b> Slab-Slide with the grafts, Folio, or a hybrid of the two?</li>
+    <li><b>The mini's base.</b> Will you cut the base off and refit it with a small magnet? It is the only route below 29 mm for any design.</li>
+    <li><b>Your printer.</b> Enclosed or open, hardened nozzle or not, exact bed size. This picks the lid material.</li>
+    <li><b>How you roll.</b> One to three dice dropped in, or a handful thrown? This sets tray size and wall height.</li>
+    <li><b>Rest gesture.</b> Hold both then choose with a confirm (Ledger), or a single-button long press with no confirm (Glance)?</li>
+    <li><b>iPhone alone.</b> Must an iPhone owner be able to push with no other device at the table? Yes adds the box's Wi-Fi page to the firmware scope.</li>
+    <li><b>Sign-in timing.</b> May sign-in arrive after the first working push, or must it be there on day one?</li>
+  </ol>
+</section>
+</main>
+</body>
+</html>

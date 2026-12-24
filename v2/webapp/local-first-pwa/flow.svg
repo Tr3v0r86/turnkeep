@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1980 1640" width="1980" height="1640" font-family="Helvetica, Arial, sans-serif">
+  <title>Turnkeep v2 web app, local-first PWA concept: screen flow wireframes</title>
+  <style>
+    .bg { fill: #f2f2f2; }
+    .scr { fill: #ffffff; stroke: #222222; stroke-width: 2; }
+    .bar { fill: #222222; }
+    .bt { fill: #ffffff; font-size: 16px; font-weight: bold; }
+    .bts { fill: #ffffff; font-size: 12px; }
+    .h { fill: #111111; font-size: 22px; font-weight: bold; }
+    .h2 { fill: #111111; font-size: 16px; font-weight: bold; }
+    .t { fill: #111111; font-size: 14px; }
+    .s { fill: #555555; font-size: 12px; }
+    .lab { fill: #555555; font-size: 11px; }
+    .btn { fill: #222222; }
+    .btnt { fill: #ffffff; font-size: 15px; font-weight: bold; text-anchor: middle; }
+    .btn2 { fill: #ffffff; stroke: #222222; stroke-width: 1.5; }
+    .btn2t { fill: #111111; font-size: 15px; font-weight: bold; text-anchor: middle; }
+    .in { fill: #f6f6f6; stroke: #999999; stroke-width: 1; }
+    .card { fill: #ffffff; stroke: #777777; stroke-width: 1.2; }
+    .note { fill: #fff6d6; stroke: #c9a400; stroke-width: 1; }
+    .chip { fill: #e6e6e6; stroke: #999999; stroke-width: 1; }
+    .on { fill: #222222; }
+    .ont { fill: #ffffff; font-size: 13px; font-weight: bold; text-anchor: middle; }
+    .offt { fill: #111111; font-size: 13px; text-anchor: middle; }
+    .line { stroke: #cccccc; stroke-width: 1; }
+    .cap { fill: #111111; font-size: 15px; font-weight: bold; }
+    .cap2 { fill: #444444; font-size: 12px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .link { fill: #1a4fb4; font-size: 14px; text-decoration: underline; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1980" height="1640"/>
+  <text class="h" x="30" y="38">Turnkeep v2 web app: local-first PWA, screen flow (low fidelity)</text>
+  <text class="s" x="30" y="60">Ten phone screens at 360 x 720 px, 30 px gutters. Example data is the synthetic character Mara Vale. Byte counts and the box name are illustrative.</text>
+
+  <!-- ============ 1 LANDING ============ -->
+  <g transform="translate(30,80)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Turnkeep</text>
+    <text class="bts end" x="344" y="30">Works offline</text>
+    <text class="h" x="24" y="100">Your character,</text>
+    <text class="h" x="24" y="128">on the box.</text>
+    <text class="t" x="24" y="162">Type in your stats once. Send them to</text>
+    <text class="t" x="24" y="182">your Turnkeep over Bluetooth or USB.</text>
+    <rect class="btn" x="24" y="214" width="312" height="52" rx="8"/>
+    <text class="btnt" x="180" y="246">New character</text>
+    <rect class="btn2" x="24" y="278" width="312" height="52" rx="8"/>
+    <text class="btn2t" x="180" y="310">Try the example: Mara Vale</text>
+    <rect class="btn2" x="24" y="342" width="312" height="52" rx="8"/>
+    <text class="btn2t" x="180" y="374">Import a character file</text>
+    <line class="line" x1="24" y1="424" x2="336" y2="424"/>
+    <text class="h2" x="24" y="456">Optional: sign in to sync</text>
+    <text class="s" x="24" y="478">Keeps a copy of your characters on your other</text>
+    <text class="s" x="24" y="494">devices. Everything else works without it.</text>
+    <rect class="btn2" x="24" y="512" width="312" height="48" rx="8"/>
+    <text class="btn2t" x="180" y="542">Continue with Google</text>
+    <rect class="note" x="24" y="584" width="312" height="60" rx="6"/>
+    <text class="s" x="36" y="608">No account needed. Characters are stored</text>
+    <text class="s" x="36" y="626">in this browser on this phone.</text>
+    <text class="s mid" x="180" y="680">Install: Add to Home screen</text>
+    <text class="lab mid" x="180" y="702">Rules content: SRD 5.1 and SRD 5.2.1, CC-BY-4.0</text>
+    <text class="cap" x="0" y="746">1. Landing and optional sign-in</text>
+    <text class="cap2" x="0" y="764">Sign-in is the third choice, not a gate.</text>
+  </g>
+
+  <!-- ============ 2 CHARACTER LIST ============ -->
+  <g transform="translate(420,80)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Characters</text>
+    <text class="bts end" x="344" y="30">This phone only</text>
+    <rect class="card" x="16" y="64" width="328" height="176" rx="8"/>
+    <text class="h2" x="30" y="92">Mara Vale</text>
+    <text class="t" x="30" y="114">Elf Eldritch Knight 4 (Fighter)</text>
+    <text class="t" x="30" y="136">HP 40   AC 18   2014 rules</text>
+    <text class="s" x="30" y="158">On box Turnkeep 7F3A, sent 24 Dec 19:42</text>
+    <rect class="btn2" x="30" y="174" width="96" height="48" rx="8"/>
+    <text class="btn2t" x="78" y="204">Edit</text>
+    <rect class="btn" x="138" y="174" width="192" height="48" rx="8"/>
+    <text class="btnt" x="234" y="204">Send to box</text>
+    <rect class="card" x="16" y="256" width="328" height="176" rx="8"/>
+    <text class="h2" x="30" y="284">Brannoc Tull</text>
+    <text class="t" x="30" y="306">Dwarf Cleric 2</text>
+    <text class="t" x="30" y="328">HP 17   AC 16   2024 rules</text>
+    <text class="s" x="30" y="350">Never sent to a box</text>
+    <rect class="btn2" x="30" y="366" width="96" height="48" rx="8"/>
+    <text class="btn2t" x="78" y="396">Edit</text>
+    <rect class="btn" x="138" y="366" width="192" height="48" rx="8"/>
+    <text class="btnt" x="234" y="396">Send to box</text>
+    <rect class="note" x="16" y="450" width="328" height="76" rx="6"/>
+    <text class="s" x="28" y="474">Not backed up. A browser can clear its</text>
+    <text class="s" x="28" y="492">storage. Export a file or sign in to sync.</text>
+    <text class="link" x="28" y="514">Export all</text>
+    <text class="link" x="120" y="514">Sign in</text>
+    <rect class="btn2" x="16" y="548" width="328" height="48" rx="8"/>
+    <text class="btn2t" x="180" y="578">Sync back from box</text>
+    <rect class="btn2" x="16" y="608" width="158" height="48" rx="8"/>
+    <text class="btn2t" x="95" y="638">New</text>
+    <rect class="btn2" x="186" y="608" width="158" height="48" rx="8"/>
+    <text class="btn2t" x="265" y="638">Import file</text>
+    <text class="lab mid" x="180" y="696">2 characters, 0 synced</text>
+    <text class="cap" x="0" y="746">2. Character list</text>
+    <text class="cap2" x="0" y="764">Home screen. One tap from here to send.</text>
+  </g>
+
+  <!-- ============ 3 EDITOR 1 ============ -->
+  <g transform="translate(810,80)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Edit: basics</text>
+    <text class="bts end" x="344" y="30">1 of 2   Saved</text>
+    <text class="lab" x="16" y="70">NAME</text>
+    <rect class="in" x="16" y="76" width="328" height="40" rx="4"/>
+    <text class="t" x="26" y="101">Mara Vale</text>
+    <text class="lab" x="16" y="136">SPECIES</text>
+    <rect class="in" x="16" y="142" width="158" height="40" rx="4"/>
+    <text class="t" x="26" y="167">Elf</text>
+    <text class="lab" x="186" y="136">RULES</text>
+    <rect class="on" x="186" y="142" width="79" height="40" rx="4"/>
+    <text class="ont" x="225" y="167">2014</text>
+    <rect class="chip" x="265" y="142" width="79" height="40" rx="4"/>
+    <text class="offt" x="304" y="167">2024</text>
+    <text class="lab" x="16" y="202">CLASS</text>
+    <rect class="in" x="16" y="208" width="158" height="40" rx="4"/>
+    <text class="t" x="26" y="233">Fighter</text>
+    <text class="lab" x="186" y="202">LEVEL</text>
+    <rect class="in" x="186" y="208" width="158" height="40" rx="4"/>
+    <text class="t" x="196" y="233">4</text>
+    <text class="lab" x="16" y="268">SUBCLASS (typed by you, not in the SRD)</text>
+    <rect class="in" x="16" y="274" width="328" height="40" rx="4"/>
+    <text class="t" x="26" y="299">Eldritch Knight</text>
+    <text class="lab" x="16" y="336">ABILITY SCORES (modifier is worked out)</text>
+    <rect class="in" x="16" y="342" width="104" height="52" rx="4"/>
+    <text class="lab" x="24" y="358">STR</text>
+    <text class="h2" x="24" y="382">16</text>
+    <text class="t end" x="112" y="382">+3</text>
+    <rect class="in" x="128" y="342" width="104" height="52" rx="4"/>
+    <text class="lab" x="136" y="358">DEX</text>
+    <text class="h2" x="136" y="382">14</text>
+    <text class="t end" x="224" y="382">+2</text>
+    <rect class="in" x="240" y="342" width="104" height="52" rx="4"/>
+    <text class="lab" x="248" y="358">CON</text>
+    <text class="h2" x="248" y="382">14</text>
+    <text class="t end" x="336" y="382">+2</text>
+    <rect class="in" x="16" y="402" width="104" height="52" rx="4"/>
+    <text class="lab" x="24" y="418">INT</text>
+    <text class="h2" x="24" y="442">14</text>
+    <text class="t end" x="112" y="442">+2</text>
+    <rect class="in" x="128" y="402" width="104" height="52" rx="4"/>
+    <text class="lab" x="136" y="418">WIS</text>
+    <text class="h2" x="136" y="442">10</text>
+    <text class="t end" x="224" y="442">+0</text>
+    <rect class="in" x="240" y="402" width="104" height="52" rx="4"/>
+    <text class="lab" x="248" y="418">CHA</text>
+    <text class="h2" x="248" y="442">8</text>
+    <text class="t end" x="336" y="442">-1</text>
+    <text class="lab" x="16" y="476">MAX HP</text>
+    <rect class="in" x="16" y="482" width="104" height="40" rx="4"/>
+    <text class="t" x="26" y="507">40</text>
+    <text class="lab" x="128" y="476">ARMOR CLASS</text>
+    <rect class="in" x="128" y="482" width="104" height="40" rx="4"/>
+    <text class="t" x="138" y="507">18</text>
+    <text class="lab" x="240" y="476">SPEED</text>
+    <rect class="in" x="240" y="482" width="104" height="40" rx="4"/>
+    <text class="t" x="250" y="507">30 ft</text>
+    <text class="s" x="16" y="540">Fixed-average HP would be 36. Your number is kept.</text>
+    <rect class="chip" x="16" y="556" width="328" height="56" rx="6"/>
+    <text class="lab" x="28" y="574">WORKED OUT FOR YOU (tap to override)</text>
+    <text class="t" x="28" y="598">Proficiency +2   Initiative +2   Passive Perc. 12</text>
+    <rect class="btn" x="16" y="640" width="328" height="52" rx="8"/>
+    <text class="btnt" x="180" y="672">Next: play details</text>
+    <text class="cap" x="0" y="746">3. Editor, screen 1 of 2: basics</text>
+    <text class="cap2" x="0" y="764">15 typed fields. Autosaves on every change.</text>
+  </g>
+
+  <!-- ============ 4 EDITOR 2 ============ -->
+  <g transform="translate(1200,80)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Edit: play details</text>
+    <text class="bts end" x="344" y="30">2 of 2   Saved</text>
+    <text class="lab" x="16" y="70">SAVING THROWS (tap to mark proficient)</text>
+    <rect class="on" x="16" y="76" width="104" height="36" rx="18"/>
+    <text class="ont" x="68" y="99">STR +5</text>
+    <rect class="chip" x="128" y="76" width="104" height="36" rx="18"/>
+    <text class="offt" x="180" y="99">DEX +2</text>
+    <rect class="on" x="240" y="76" width="104" height="36" rx="18"/>
+    <text class="ont" x="292" y="99">CON +4</text>
+    <rect class="chip" x="16" y="118" width="104" height="36" rx="18"/>
+    <text class="offt" x="68" y="141">INT +2</text>
+    <rect class="chip" x="128" y="118" width="104" height="36" rx="18"/>
+    <text class="offt" x="180" y="141">WIS +0</text>
+    <rect class="chip" x="240" y="118" width="104" height="36" rx="18"/>
+    <text class="offt" x="292" y="141">CHA -1</text>
+    <text class="lab" x="16" y="176">SPELLCASTING</text>
+    <rect class="in" x="16" y="182" width="104" height="40" rx="4"/>
+    <text class="t" x="26" y="207">INT</text>
+    <rect class="chip" x="128" y="182" width="104" height="40" rx="4"/>
+    <text class="t" x="138" y="207">Save DC 12</text>
+    <rect class="chip" x="240" y="182" width="104" height="40" rx="4"/>
+    <text class="t" x="250" y="207">Attack +4</text>
+    <text class="lab" x="16" y="244">SPELL SLOTS (typed, subclass is not in the SRD)</text>
+    <rect class="in" x="16" y="250" width="104" height="40" rx="4"/>
+    <text class="t" x="26" y="275">1st: 3</text>
+    <rect class="in" x="128" y="250" width="104" height="40" rx="4"/>
+    <text class="s" x="138" y="275">2nd: 0</text>
+    <rect class="btn2" x="240" y="250" width="104" height="40" rx="4"/>
+    <text class="offt" x="292" y="275">More levels</text>
+    <text class="lab" x="16" y="312">RESOURCES (name, uses, comes back on)</text>
+    <rect class="in" x="16" y="318" width="328" height="40" rx="4"/>
+    <text class="t" x="26" y="343">Second Wind</text>
+    <text class="t end" x="334" y="343">1   short rest</text>
+    <rect class="in" x="16" y="364" width="328" height="40" rx="4"/>
+    <text class="t" x="26" y="389">Action Surge</text>
+    <text class="t end" x="334" y="389">1   short rest</text>
+    <rect class="btn2" x="16" y="410" width="328" height="44" rx="4"/>
+    <text class="offt" x="180" y="437">Add a resource</text>
+    <text class="lab" x="16" y="474">ATTACKS</text>
+    <rect class="in" x="16" y="480" width="328" height="40" rx="4"/>
+    <text class="t" x="26" y="505">Longsword</text>
+    <text class="t end" x="334" y="505">+5   1d8+3 slashing</text>
+    <rect class="chip" x="16" y="534" width="328" height="34" rx="6"/>
+    <text class="t" x="28" y="556">Hit dice 4d10 (worked out from class and level)</text>
+    <text class="lab" x="16" y="590">PLAY CARD SIZE</text>
+    <rect class="in" x="16" y="596" width="328" height="12" rx="6"/>
+    <rect class="on" x="16" y="596" width="98" height="12" rx="6"/>
+    <text class="s" x="16" y="626">612 of 2048 bytes. Fits on the box.</text>
+    <rect class="btn2" x="16" y="640" width="120" height="52" rx="8"/>
+    <text class="btn2t" x="76" y="672">Back</text>
+    <rect class="btn" x="148" y="640" width="196" height="52" rx="8"/>
+    <text class="btnt" x="246" y="672">Send to box</text>
+    <text class="cap" x="0" y="746">4. Editor, screen 2 of 2: play details</text>
+    <text class="cap2" x="0" y="764">Size meter shows the card fits before any radio is used.</text>
+  </g>
+
+  <!-- ============ 5 CONNECT ============ -->
+  <g transform="translate(1590,80)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Send Mara Vale</text>
+    <text class="bts end" x="344" y="30">Step 1 of 3</text>
+    <text class="h2" x="24" y="84">1. Wake the box for receiving</text>
+    <text class="t" x="24" y="108">Hold both buttons for 2 seconds until</text>
+    <text class="t" x="24" y="128">the screen shows RECEIVE.</text>
+    <rect class="card" x="130" y="146" width="100" height="180" rx="8"/>
+    <rect class="on" x="140" y="156" width="80" height="130" rx="2"/>
+    <text class="ont" x="180" y="212">RECEIVE</text>
+    <text class="ont" x="180" y="236">7F3A</text>
+    <text class="bts mid" x="180" y="262">58 s left</text>
+    <circle cx="158" cy="306" r="8" fill="#222222"/>
+    <circle cx="202" cy="306" r="8" fill="#222222"/>
+    <text class="s mid" x="180" y="346">The box only listens while this is showing.</text>
+    <text class="h2" x="24" y="386">2. Connect</text>
+    <text class="t" x="24" y="410">Pick the name that matches the box</text>
+    <text class="t" x="24" y="430">screen: Turnkeep 7F3A.</text>
+    <rect class="btn" x="24" y="450" width="312" height="52" rx="8"/>
+    <text class="btnt" x="180" y="482">Connect with Bluetooth</text>
+    <rect class="btn2" x="24" y="514" width="312" height="52" rx="8"/>
+    <text class="btn2t" x="180" y="546">Use a USB cable instead</text>
+    <line class="line" x1="24" y1="590" x2="336" y2="590"/>
+    <text class="s" x="24" y="614">Bluetooth not offered in this browser?</text>
+    <text class="link" x="24" y="638">Hand off to another phone or laptop</text>
+    <text class="link" x="24" y="666">Save a card file</text>
+    <text class="lab mid" x="180" y="700">Checked: Bluetooth yes, USB serial no</text>
+    <text class="cap" x="0" y="746">5. Connect to box</text>
+    <text class="cap2" x="0" y="764">Button window on the box authorises the push.</text>
+  </g>
+
+  <!-- ============ 6 PUSHING ============ -->
+  <g transform="translate(30,870)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Sending to Turnkeep 7F3A</text>
+    <text class="bts end" x="344" y="30">Step 2 of 3</text>
+    <text class="h" x="24" y="110">Mara Vale</text>
+    <text class="t" x="24" y="136">Elf Eldritch Knight 4</text>
+    <rect class="in" x="24" y="176" width="312" height="24" rx="12"/>
+    <rect class="on" x="24" y="176" width="275" height="24" rx="12"/>
+    <text class="t" x="24" y="226">Chunk 3 of 4</text>
+    <text class="t end" x="336" y="226">540 of 612 bytes</text>
+    <line class="line" x1="24" y1="252" x2="336" y2="252"/>
+    <circle cx="36" cy="284" r="9" fill="#222222"/>
+    <text class="t" x="58" y="289">Connected over Bluetooth</text>
+    <circle cx="36" cy="324" r="9" fill="#222222"/>
+    <text class="t" x="58" y="329">Box accepted the transfer (BEGIN)</text>
+    <circle cx="36" cy="364" r="9" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text class="h2" x="58" y="369">Sending the play card</text>
+    <circle cx="36" cy="404" r="9" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+    <text class="s" x="58" y="409">Box checks the card (CRC32)</text>
+    <circle cx="36" cy="444" r="9" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+    <text class="s" x="58" y="449">Box switches to the new card (COMMIT)</text>
+    <rect class="note" x="24" y="490" width="312" height="78" rx="6"/>
+    <text class="s" x="36" y="514">The character already on the box stays</text>
+    <text class="s" x="36" y="532">in use until the last step succeeds.</text>
+    <text class="s" x="36" y="550">Spent HP and slots are not reset.</text>
+    <rect class="btn2" x="24" y="640" width="312" height="52" rx="8"/>
+    <text class="btn2t" x="180" y="672">Cancel</text>
+    <text class="cap" x="0" y="746">6. Pushing with progress</text>
+    <text class="cap2" x="0" y="764">612 bytes in 180-byte chunks is 4 chunks. About 1 to 2 s (estimate).</text>
+  </g>
+
+  <!-- ============ 7 SUCCESS ============ -->
+  <g transform="translate(420,870)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Sent</text>
+    <text class="bts end" x="344" y="30">Step 3 of 3</text>
+    <circle cx="180" cy="140" r="48" fill="#222222"/>
+    <path d="M158 142 L174 158 L204 124" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="h mid" x="180" y="232">Mara Vale is on the box</text>
+    <text class="t mid" x="180" y="260">Turnkeep 7F3A confirmed the new card.</text>
+    <rect class="card" x="24" y="290" width="312" height="132" rx="8"/>
+    <text class="s" x="38" y="316">Card</text>
+    <text class="t end" x="322" y="316">612 bytes, version 2</text>
+    <text class="s" x="38" y="342">Check</text>
+    <text class="t end" x="322" y="342">9C41 E2B7 matched</text>
+    <text class="s" x="38" y="368">Play state on box</text>
+    <text class="t end" x="322" y="368">New: HP 40 of 40</text>
+    <text class="s" x="38" y="394">Sent</text>
+    <text class="t end" x="322" y="394">24 Dec 19:42, Bluetooth</text>
+    <rect class="note" x="24" y="444" width="312" height="60" rx="6"/>
+    <text class="s" x="36" y="468">After the game, open Turnkeep and tap</text>
+    <text class="s" x="36" y="486">Sync back from box to keep HP and slots.</text>
+    <rect class="btn" x="24" y="576" width="312" height="52" rx="8"/>
+    <text class="btnt" x="180" y="608">Done</text>
+    <rect class="btn2" x="24" y="640" width="312" height="52" rx="8"/>
+    <text class="btn2t" x="180" y="672">Send another character</text>
+    <text class="cap" x="0" y="746">7. Success</text>
+    <text class="cap2" x="0" y="764">Shown only after the box reports the card is active.</text>
+  </g>
+
+  <!-- ============ 8 AFTER-GAME REVIEW ============ -->
+  <g transform="translate(810,870)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">After the game</text>
+    <text class="bts end" x="344" y="30">Turnkeep 7F3A</text>
+    <text class="h2" x="24" y="82">Mara Vale, read from the box</text>
+    <text class="s" x="24" y="102">Card check matches your saved sheet. Change 37.</text>
+    <text class="lab" x="24" y="134">ITEM</text>
+    <text class="lab end" x="236" y="134">BEFORE</text>
+    <text class="lab end" x="336" y="134">ON BOX NOW</text>
+    <line class="line" x1="24" y1="142" x2="336" y2="142"/>
+    <text class="t" x="24" y="170">Hit points</text>
+    <text class="t end" x="236" y="170">40</text>
+    <text class="h2 end" x="336" y="170">23 of 40</text>
+    <line class="line" x1="24" y1="184" x2="336" y2="184"/>
+    <text class="t" x="24" y="212">Temporary HP</text>
+    <text class="t end" x="236" y="212">0</text>
+    <text class="t end" x="336" y="212">0</text>
+    <line class="line" x1="24" y1="226" x2="336" y2="226"/>
+    <text class="t" x="24" y="254">1st-level slots</text>
+    <text class="t end" x="236" y="254">3</text>
+    <text class="h2 end" x="336" y="254">1 of 3</text>
+    <line class="line" x1="24" y1="268" x2="336" y2="268"/>
+    <text class="t" x="24" y="296">Second Wind</text>
+    <text class="t end" x="236" y="296">1</text>
+    <text class="h2 end" x="336" y="296">0 of 1</text>
+    <line class="line" x1="24" y1="310" x2="336" y2="310"/>
+    <text class="t" x="24" y="338">Action Surge</text>
+    <text class="t end" x="236" y="338">1</text>
+    <text class="t end" x="336" y="338">1 of 1</text>
+    <line class="line" x1="24" y1="352" x2="336" y2="352"/>
+    <text class="t" x="24" y="380">Hit dice</text>
+    <text class="t end" x="236" y="380">4</text>
+    <text class="h2 end" x="336" y="380">3 of 4</text>
+    <line class="line" x1="24" y1="394" x2="336" y2="394"/>
+    <text class="t" x="24" y="422">Conditions</text>
+    <text class="t end" x="236" y="422">none</text>
+    <text class="t end" x="336" y="422">none</text>
+    <line class="line" x1="24" y1="436" x2="336" y2="436"/>
+    <text class="s" x="24" y="464">The sheet itself is unchanged. Only play state</text>
+    <text class="s" x="24" y="482">comes back from the box.</text>
+    <rect class="btn" x="24" y="512" width="312" height="52" rx="8"/>
+    <text class="btnt" x="180" y="544">Keep this state</text>
+    <rect class="btn2" x="24" y="576" width="312" height="52" rx="8"/>
+    <text class="btn2t" x="180" y="608">Keep, then apply a long rest</text>
+    <rect class="btn2" x="24" y="640" width="312" height="52" rx="8"/>
+    <text class="btn2t" x="180" y="672">Discard what the box says</text>
+    <text class="cap" x="0" y="746">8. After-game review</text>
+    <text class="cap2" x="0" y="764">Read-only pull. Nothing is written to the box here.</text>
+  </g>
+
+  <!-- ============ 9 HAND-OFF (IPHONE) ============ -->
+  <g transform="translate(1200,870)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Hand off Mara Vale</text>
+    <text class="bts end" x="344" y="30">Safari, iPhone</text>
+    <rect class="note" x="16" y="62" width="328" height="58" rx="6"/>
+    <text class="s" x="28" y="86">Safari cannot use Bluetooth from a web page.</text>
+    <text class="s" x="28" y="104">Pick one of these three routes.</text>
+    <text class="h2" x="16" y="150">A. Borrow a phone or laptop</text>
+    <text class="s" x="16" y="170">Scan with an Android phone, or any Chrome or Edge.</text>
+    <rect class="card" x="90" y="182" width="180" height="180"/>
+    <rect class="on" x="102" y="194" width="42" height="42"/>
+    <rect x="112" y="204" width="22" height="22" fill="#ffffff"/>
+    <rect class="on" x="118" y="210" width="10" height="10"/>
+    <rect class="on" x="216" y="194" width="42" height="42"/>
+    <rect x="226" y="204" width="22" height="22" fill="#ffffff"/>
+    <rect class="on" x="232" y="210" width="10" height="10"/>
+    <rect class="on" x="102" y="308" width="42" height="42"/>
+    <rect x="112" y="318" width="22" height="22" fill="#ffffff"/>
+    <rect class="on" x="118" y="324" width="10" height="10"/>
+    <rect class="on" x="156" y="200" width="12" height="12"/>
+    <rect class="on" x="180" y="212" width="12" height="12"/>
+    <rect class="on" x="156" y="248" width="24" height="12"/>
+    <rect class="on" x="192" y="260" width="12" height="24"/>
+    <rect class="on" x="108" y="260" width="24" height="12"/>
+    <rect class="on" x="228" y="254" width="24" height="12"/>
+    <rect class="on" x="168" y="296" width="36" height="12"/>
+    <rect class="on" x="216" y="290" width="12" height="36"/>
+    <rect class="on" x="240" y="326" width="18" height="18"/>
+    <rect class="on" x="162" y="326" width="12" height="18"/>
+    <text class="s mid" x="180" y="382">The card rides inside the code. Nothing is uploaded.</text>
+    <rect class="btn2" x="16" y="394" width="328" height="44" rx="8"/>
+    <text class="btn2t" x="180" y="422">Share as a link instead</text>
+    <line class="line" x1="16" y1="456" x2="344" y2="456"/>
+    <text class="h2" x="16" y="484">B. Use the Bluefy browser on this iPhone</text>
+    <text class="s" x="16" y="504">A separate free app (to be verified). Open this</text>
+    <text class="s" x="16" y="520">same page there, then import or sign in.</text>
+    <rect class="btn2" x="16" y="532" width="328" height="44" rx="8"/>
+    <text class="btn2t" x="180" y="560">Show me how</text>
+    <line class="line" x1="16" y1="594" x2="344" y2="594"/>
+    <text class="h2" x="16" y="622">C. Use your own laptop</text>
+    <text class="s" x="16" y="642">Sign in on both, or save a file and open it there.</text>
+    <rect class="btn2" x="16" y="654" width="158" height="44" rx="8"/>
+    <text class="btn2t" x="95" y="682">Save card file</text>
+    <rect class="btn2" x="186" y="654" width="158" height="44" rx="8"/>
+    <text class="btn2t" x="265" y="682">Sign in</text>
+    <text class="cap" x="0" y="746">9. iPhone fallback: hand-off</text>
+    <text class="cap2" x="0" y="764">Shown automatically when Bluetooth is not offered.</text>
+  </g>
+
+  <!-- ============ 10 SYNC SETTINGS ============ -->
+  <g transform="translate(1590,870)">
+    <rect class="scr" x="0" y="0" width="360" height="720"/>
+    <rect class="bar" x="0" y="0" width="360" height="48"/>
+    <text class="bt" x="16" y="30">Account and backup</text>
+    <text class="bts end" x="344" y="30">Synced 19:44</text>
+    <text class="h2" x="24" y="84">Signed in with Google</text>
+    <text class="t" x="24" y="108">mara.player@example.com</text>
+    <text class="s" x="24" y="130">The server keeps a scrambled ID, not your email.</text>
+    <rect class="card" x="24" y="150" width="312" height="110" rx="8"/>
+    <text class="s" x="38" y="176">Characters on this phone</text>
+    <text class="t end" x="322" y="176">2</text>
+    <text class="s" x="38" y="202">Synced copies</text>
+    <text class="t end" x="322" y="202">2</text>
+    <text class="s" x="38" y="228">Last sync</text>
+    <text class="t end" x="322" y="228">24 Dec 19:44</text>
+    <text class="s" x="38" y="248">Edits made offline sync when you are back online.</text>
+    <rect class="btn2" x="24" y="280" width="312" height="48" rx="8"/>
+    <text class="btn2t" x="180" y="310">Sync now</text>
+    <line class="line" x1="24" y1="352" x2="336" y2="352"/>
+    <text class="h2" x="24" y="384">Files</text>
+    <rect class="btn2" x="24" y="398" width="150" height="48" rx="8"/>
+    <text class="btn2t" x="99" y="428">Export all</text>
+    <rect class="btn2" x="186" y="398" width="150" height="48" rx="8"/>
+    <text class="btn2t" x="261" y="428">Import</text>
+    <text class="s" x="24" y="470">Last export: never</text>
+    <line class="line" x1="24" y1="494" x2="336" y2="494"/>
+    <text class="h2" x="24" y="526">Leave</text>
+    <rect class="btn2" x="24" y="540" width="312" height="48" rx="8"/>
+    <text class="btn2t" x="180" y="570">Sign out (characters stay here)</text>
+    <rect class="btn2" x="24" y="600" width="312" height="48" rx="8"/>
+    <text class="btn2t" x="180" y="630">Delete my synced copies</text>
+    <text class="lab mid" x="180" y="684">Deleting synced copies does not touch this phone.</text>
+    <text class="cap" x="0" y="746">10. Account and backup</text>
+    <text class="cap2" x="0" y="764">Signing out never removes local characters.</text>
+  </g>
+</svg>

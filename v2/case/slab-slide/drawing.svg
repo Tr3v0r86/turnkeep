@@ -1,0 +1,460 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 2030" width="1400" height="2030" font-family="Arial, Helvetica, sans-serif">
+<style>
+.ln{fill:none;stroke:#1a1a1a;stroke-width:1.2}
+.thin{fill:none;stroke:#555;stroke-width:0.6}
+.body{fill:#f4f1ea;stroke:#1a1a1a;stroke-width:1.6}
+.cav{fill:#ffffff;stroke:#1a1a1a;stroke-width:1.2}
+.wall{fill:#cfcabd;stroke:#1a1a1a;stroke-width:0.6}
+.cut{fill:#cfcabd;stroke:#1a1a1a;stroke-width:1}
+.lid{fill:#9fb3c8;stroke:#1a1a1a;stroke-width:1}
+.lidtop{fill:#dfe7ef;stroke:#1a1a1a;stroke-width:1.6}
+.liner{fill:#d9a066;stroke:#1a1a1a;stroke-width:0.5}
+.deck{fill:#e3ded2;stroke:#1a1a1a;stroke-width:1.2}
+.glass{fill:#c9d6df;stroke:#1a1a1a;stroke-width:1}
+.active{fill:#eef4f8;stroke:#1a1a1a;stroke-width:0.8;stroke-dasharray:3 2}
+.pad{fill:#ffffff;stroke:#1a1a1a;stroke-width:1}
+.pcb{fill:#7fae8a;stroke:#1a1a1a;stroke-width:0.8}
+.comp{fill:#8a8a8a;stroke:#1a1a1a;stroke-width:0.5}
+.batt{fill:#e8d27a;stroke:#1a1a1a;stroke-width:0.8}
+.usb{fill:#555;stroke:#1a1a1a;stroke-width:0.8}
+.rst{fill:#c0392b;stroke:#1a1a1a;stroke-width:0.5}
+.screw{fill:#444;stroke:#1a1a1a;stroke-width:0.6}
+.die{fill:#fff;stroke:#1a1a1a;stroke-width:0.9}
+.hid{fill:none;stroke:#444;stroke-width:0.9;stroke-dasharray:5 3}
+.hidl{fill:none;stroke:#444;stroke-width:0.9;stroke-dasharray:5 3}
+.dim{fill:none;stroke:#0b4f8a;stroke-width:0.8}
+.d{font-size:11px;fill:#0b4f8a}
+.t{font-size:12px;fill:#1a1a1a}
+.s2{font-size:10px;fill:#333}
+.h{font-size:16px;font-weight:bold;fill:#1a1a1a}
+.s{font-size:11px;fill:#444}
+.big{font-size:22px;font-weight:bold;fill:#1a1a1a}
+.frame{fill:#fbfaf7;stroke:#1a1a1a;stroke-width:1.5}
+.arrow{fill:none;stroke:#1a1a1a;stroke-width:1.5}
+</style>
+<rect x="6" y="6" width="1388" height="2018" class="frame"/>
+<text x="30" y="42" class="big">Turnkeep v2 case concept: SLAB-SLIDE (slim slab, sliding dovetail lid that docks as the tray)</text>
+<text x="30" y="62" class="s">Design round 1, 2026-12-24. Scale 4 px = 1 mm (rail detail 16 px = 1 mm). All dimensions in mm, nominal, unbuilt. Closed size 145 x 90 x 30. USB end is at the left of every view.</text>
+<text x="60" y="100" class="h">A. Top view, closed</text>
+<text x="60" y="116" class="s">Lid covers screen, dice and mini. Body headband (0 to 10) carries the hood that traps the lid tip.</text>
+<rect x="60" y="150" width="580" height="360" class="body"/>
+<polygon points="77,162.2 101,162.2 101,150 640,150 640,510 101,510 101,497.8 77,497.8" class="lidtop"/>
+<line x1="69" y1="162.2" x2="69" y2="497.8" class="hidl"/>
+<rect x="108.8" y="278" width="199.6" height="104" class="hid"/>
+<rect x="60" y="304" width="8" height="52" class="usb"/>
+<text x="72" y="290" class="s2" text-anchor="start">USB-C</text>
+<text x="208" y="334" class="s2" text-anchor="middle">screen (hidden when closed)</text>
+<path d="M 380 438 L 560 438 M 560 438 l -10 -6 M 560 438 l -10 6" class="arrow"/>
+<text x="468" y="422" class="t" text-anchor="middle">slide to open</text>
+<rect x="608" y="298" width="24" height="64" class="thin"/>
+<text x="572" y="334" class="s2" text-anchor="end">thumb scallop</text>
+<text x="88" y="234" class="s2" text-anchor="middle">hood</text>
+<text x="88" y="454" class="s2" text-anchor="middle">cheek</text>
+<line x1="60" y1="534" x2="640" y2="534" class="dim"/>
+<line x1="60" y1="529" x2="60" y2="539" class="dim"/>
+<line x1="640" y1="529" x2="640" y2="539" class="dim"/>
+<text x="350" y="530" class="d" text-anchor="middle">145.0</text>
+<line x1="662" y1="150" x2="662" y2="510" class="dim"/>
+<line x1="657" y1="150" x2="667" y2="150" class="dim"/>
+<line x1="657" y1="510" x2="667" y2="510" class="dim"/>
+<text x="669" y="334" class="d" text-anchor="start">90.0</text>
+<line x1="60" y1="140" x2="101" y2="140" class="dim"/>
+<line x1="60" y1="135" x2="60" y2="145" class="dim"/>
+<line x1="101" y1="135" x2="101" y2="145" class="dim"/>
+<text x="80.5" y="136" class="d" text-anchor="middle">10.25</text>
+<text x="740" y="100" class="h">B. Top view, open (lid removed)</text>
+<text x="740" y="116" class="s">Screen strip on the centreline, four dice cells each side, mini and kit pocket at the far end.</text>
+<rect x="740" y="150" width="580" height="360" class="body"/>
+<rect x="780" y="158.2" width="531.8" height="343.6" class="ln"/>
+<rect x="780" y="163" width="527" height="334" class="thin"/>
+<rect x="748" y="170.2" width="551.8" height="319.6" class="cav"/>
+<line x1="756" y1="150" x2="756" y2="510" class="thin"/>
+<line x1="780" y1="150" x2="780" y2="170.2" class="ln"/>
+<line x1="780" y1="489.8" x2="780" y2="510" class="ln"/>
+<rect x="748" y="272.8" width="408" height="4" class="wall"/>
+<rect x="748" y="383.2" width="408" height="4" class="wall"/>
+<rect x="1156" y="170.2" width="4" height="319.6" class="wall"/>
+<rect x="847" y="170.2" width="4" height="102.6" class="wall"/>
+<rect x="847" y="387.2" width="4" height="102.6" class="wall"/>
+<rect x="950" y="170.2" width="4" height="102.6" class="wall"/>
+<rect x="950" y="387.2" width="4" height="102.6" class="wall"/>
+<rect x="1053" y="170.2" width="4" height="102.6" class="wall"/>
+<rect x="1053" y="387.2" width="4" height="102.6" class="wall"/>
+<rect x="1160" y="338.2" width="139.8" height="4" class="wall"/>
+<polygon points="748,272.8 840,272.8 840,257.6 858,257.6 858,272.8 1046,272.8 1046,257.6 1064,257.6 1064,272.8 1156,272.8 1156,387.2 1064,387.2 1064,402.4 1046,402.4 1046,387.2 858,387.2 858,402.4 840,402.4 840,387.2 748,387.2" class="deck"/>
+<rect x="788.8" y="278" width="199.6" height="104" class="glass"/>
+<rect x="803.2" y="284.8" width="170.4" height="90.4" class="active"/>
+<rect x="752" y="280" width="32" height="47.6" class="pad"/>
+<rect x="752" y="332.4" width="32" height="47.6" class="pad"/>
+<rect x="1001.6" y="280" width="148" height="100" class="hid"/>
+<circle cx="849" cy="266.8" r="4.4" class="screw"/>
+<circle cx="849" cy="393.2" r="4.4" class="screw"/>
+<circle cx="1055" cy="266.8" r="4.4" class="screw"/>
+<circle cx="1055" cy="393.2" r="4.4" class="screw"/>
+<rect x="740" y="304" width="8" height="52" class="usb"/>
+<rect x="784.8" y="272.8" width="18.4" height="4" class="rst"/>
+<rect x="784.8" y="383.2" width="18.4" height="4" class="rst"/>
+<rect x="1299.8" y="306" width="7.2" height="48" class="pad"/>
+<line x1="773" y1="161.2" x2="773" y2="498.8" class="hidl"/>
+<rect x="1164" y="176" width="132" height="156" class="hid"/>
+<circle cx="797.5" cy="221.5" r="34.4" class="die"/>
+<text x="797.5" y="225.5" class="t" text-anchor="middle">d4</text>
+<circle cx="900.5" cy="221.5" r="34.4" class="die"/>
+<text x="900.5" y="225.5" class="t" text-anchor="middle">d6</text>
+<circle cx="1003.5" cy="221.5" r="34.4" class="die"/>
+<text x="1003.5" y="225.5" class="t" text-anchor="middle">d8</text>
+<circle cx="1106.5" cy="221.5" r="34.4" class="die"/>
+<text x="1106.5" y="225.5" class="t" text-anchor="middle">d10</text>
+<circle cx="797.5" cy="438.5" r="34.4" class="die"/>
+<text x="797.5" y="442.5" class="t" text-anchor="middle">d%</text>
+<circle cx="900.5" cy="438.5" r="40.8" class="die"/>
+<text x="900.5" y="442.5" class="t" text-anchor="middle">d12</text>
+<circle cx="1003.5" cy="438.5" r="40.8" class="die"/>
+<text x="1003.5" y="442.5" class="t" text-anchor="middle">d20</text>
+<text x="1106.5" y="442.5" class="t" text-anchor="middle">spare</text>
+<text x="888" y="327" class="t" text-anchor="middle">170 x 320</text>
+<text x="888" y="340" class="s2" text-anchor="middle">active 22.6 x 42.6</text>
+<text x="768" y="308" class="t" text-anchor="middle">-</text>
+<text x="768" y="360" class="t" text-anchor="middle">+</text>
+<text x="1076" y="328" class="s2" text-anchor="middle">602535 cell</text>
+<text x="1076" y="340" class="s2" text-anchor="middle">under deck</text>
+<text x="1230" y="254" class="s2" text-anchor="middle">mini, lying</text>
+<text x="1230" y="266" class="s2" text-anchor="middle">39 x 33 x 25</text>
+<text x="1230" y="416" class="s2" text-anchor="middle">kit pocket</text>
+<text x="1230" y="428" class="s2" text-anchor="middle">36.9 x 35</text>
+<line x1="740" y1="534" x2="1320" y2="534" class="dim"/>
+<line x1="740" y1="529" x2="740" y2="539" class="dim"/>
+<line x1="1320" y1="529" x2="1320" y2="539" class="dim"/>
+<text x="1030" y="530" class="d" text-anchor="middle">145.0</text>
+<line x1="748" y1="554" x2="1156" y2="554" class="dim"/>
+<line x1="748" y1="549" x2="748" y2="559" class="dim"/>
+<line x1="1156" y1="549" x2="1156" y2="559" class="dim"/>
+<text x="952" y="550" class="d" text-anchor="middle">dice strips and screen deck 102.0</text>
+<line x1="1160" y1="554" x2="1299.8" y2="554" class="dim"/>
+<line x1="1160" y1="549" x2="1160" y2="559" class="dim"/>
+<line x1="1299.8" y1="549" x2="1299.8" y2="559" class="dim"/>
+<text x="1229.9" y="550" class="d" text-anchor="middle">34.95</text>
+<line x1="1334" y1="170.2" x2="1334" y2="272.8" class="dim"/>
+<line x1="1329" y1="170.2" x2="1339" y2="170.2" class="dim"/>
+<line x1="1329" y1="272.8" x2="1339" y2="272.8" class="dim"/>
+<text x="1341" y="225.5" class="d" text-anchor="start">25.65</text>
+<line x1="1334" y1="272.8" x2="1334" y2="387.2" class="dim"/>
+<line x1="1329" y1="272.8" x2="1339" y2="272.8" class="dim"/>
+<line x1="1329" y1="387.2" x2="1339" y2="387.2" class="dim"/>
+<text x="1341" y="334" class="d" text-anchor="start">28.6 deck</text>
+<line x1="1334" y1="387.2" x2="1334" y2="489.8" class="dim"/>
+<line x1="1329" y1="387.2" x2="1339" y2="387.2" class="dim"/>
+<line x1="1329" y1="489.8" x2="1339" y2="489.8" class="dim"/>
+<text x="1341" y="442.5" class="d" text-anchor="start">25.65</text>
+<line x1="748" y1="140" x2="847" y2="140" class="dim"/>
+<line x1="748" y1="135" x2="748" y2="145" class="dim"/>
+<line x1="847" y1="135" x2="847" y2="145" class="dim"/>
+<text x="797.5" y="136" class="d" text-anchor="middle">cell 24.75</text>
+<text x="728" y="334" class="s2" text-anchor="end">USB-C</text>
+<text x="752" y="268.4" class="s2" text-anchor="start">reset window</text>
+<text x="900" y="268.4" class="s2" text-anchor="middle">4 x M2 screw</text>
+<text x="60" y="600" class="h">C. Long section C-C on the centreline (y = 45), closed</text>
+<text x="60" y="616" class="s">Electronics stack: 2.0 lid + 1.0 liner + 0.3 air + 1.0 deck + 9.9 board + 14.6 void + 1.2 floor = 30.0</text>
+<polygon points="93,770 640,770 640,765.2 97.8,765.2 97.8,756 60,756 60,760.8 93,760.8" class="cut"/>
+<polygon points="60,756 68,756 68,695.6 60,695.6" class="cut"/>
+<polygon points="60,667.6 68,667.6 68,658 76,650 60,650" class="cut"/>
+<polygon points="640,765.2 640,710 627,710 627,663.2 619.8,663.2 619.8,710 633.6,723.8 633.6,765.2" class="cut"/>
+<polygon points="627,686 635,690 627,694" class="cut"/>
+<rect x="476" y="663.2" width="4" height="102" class="cut"/>
+<polygon points="69,658 77,650 640,650 640,710 632.8,710 632.8,658" class="lid"/>
+<rect x="101" y="658" width="531.8" height="4" class="liner"/>
+<rect x="68" y="663.2" width="44.8" height="4" class="cut"/>
+<rect x="304.4" y="663.2" width="171.6" height="4" class="cut"/>
+<rect x="108.8" y="667.2" width="199.6" height="20.72" class="glass"/>
+<rect x="72.8" y="687.92" width="243.2" height="4.8" class="pcb"/>
+<rect x="84" y="692.72" width="208" height="14.08" class="comp"/>
+<rect x="68" y="675.28" width="30" height="12.64" class="usb"/>
+<rect x="78.4" y="678" width="7.2" height="9.92" class="comp"/>
+<rect x="80" y="667.2" width="4" height="10" class="cut"/>
+<rect x="316.8" y="696" width="159.2" height="4.8" class="cut"/>
+<rect x="316.8" y="667.2" width="3.2" height="28.8" class="cut"/>
+<rect x="321.6" y="672" width="148" height="24" class="batt"/>
+<rect x="321.6" y="668" width="148" height="4" class="liner"/>
+<text x="208" y="681.6" class="s2" text-anchor="middle">LCD + glass</text>
+<text x="188" y="704" class="s2" text-anchor="middle">rear parts</text>
+<text x="400" y="688" class="s2" text-anchor="middle">602535 Li-Po 6.0</text>
+<text x="300" y="736" class="s2" text-anchor="middle">open void under board (wiring only)</text>
+<rect x="484" y="665.2" width="132" height="100" class="hid"/>
+<text x="550" y="720" class="s2" text-anchor="middle">mini 25.0</text>
+<line x1="38" y1="770" x2="38" y2="650" class="dim"/>
+<line x1="33" y1="770" x2="43" y2="770" class="dim"/>
+<line x1="33" y1="650" x2="43" y2="650" class="dim"/>
+<text x="31" y="714" class="d" text-anchor="end">30.0</text>
+<line x1="312.4" y1="706.8" x2="312.4" y2="663.2" class="dim"/>
+<line x1="307.4" y1="706.8" x2="317.4" y2="706.8" class="dim"/>
+<line x1="307.4" y1="663.2" x2="317.4" y2="663.2" class="dim"/>
+<text x="319.4" y="689" class="d" text-anchor="start"></text>
+<text x="308" y="720" class="s2" text-anchor="end">module 10.9 (deck top to rear parts)</text>
+<line x1="60" y1="786" x2="93" y2="786" class="dim"/>
+<line x1="60" y1="781" x2="60" y2="791" class="dim"/>
+<line x1="93" y1="781" x2="93" y2="791" class="dim"/>
+<text x="76.5" y="782" class="d" text-anchor="middle">8.25</text>
+<text x="104" y="754" class="s2" text-anchor="start">dock rebate 8.25 x 2.3</text>
+<line x1="480" y1="786" x2="619.8" y2="786" class="dim"/>
+<line x1="480" y1="781" x2="480" y2="791" class="dim"/>
+<line x1="619.8" y1="781" x2="619.8" y2="791" class="dim"/>
+<text x="549.9" y="782" class="d" text-anchor="middle">mini bay 34.95</text>
+<line x1="72.8" y1="804" x2="316" y2="804" class="dim"/>
+<line x1="72.8" y1="799" x2="72.8" y2="809" class="dim"/>
+<line x1="316" y1="799" x2="316" y2="809" class="dim"/>
+<text x="194.4" y="800" class="d" text-anchor="middle">PCB 60.8</text>
+<line x1="321.6" y1="804" x2="469.6" y2="804" class="dim"/>
+<line x1="321.6" y1="799" x2="321.6" y2="809" class="dim"/>
+<line x1="469.6" y1="799" x2="469.6" y2="809" class="dim"/>
+<text x="395.6" y="800" class="d" text-anchor="middle">cell + PCM 37.0</text>
+<text x="740" y="600" class="h">D. Long section D-D through a dice strip (y = 18), closed</text>
+<text x="740" y="616" class="s">Mini zone sets thickness: 1.2 floor + 25.0 mini + 0.8 air + 1.0 liner + 2.0 lid = 30.0. Dice zone has 5.3 spare.</text>
+<polygon points="773,770 1320,770 1320,765.2 777.8,765.2 777.8,756 740,756 740,760.8 773,760.8" class="cut"/>
+<polygon points="740,756 748,756 748,658 756,650 740,650" class="cut"/>
+<polygon points="1320,765.2 1320,710 1307,710 1307,663.2 1299.8,663.2 1299.8,710 1313.6,723.8 1313.6,765.2" class="cut"/>
+<polygon points="1307,686 1315,690 1307,694" class="cut"/>
+<rect x="1156" y="663.2" width="4" height="102" class="cut"/>
+<polygon points="749,658 757,650 1320,650 1320,710 1312.8,710 1312.8,658" class="lid"/>
+<rect x="781" y="658" width="531.8" height="4" class="liner"/>
+<rect x="847" y="663.2" width="4" height="102" class="cut"/>
+<rect x="950" y="663.2" width="4" height="102" class="cut"/>
+<rect x="1053" y="663.2" width="4" height="102" class="cut"/>
+<rect x="781.5" y="697.2" width="72" height="68" class="die"/>
+<text x="807.5" y="735.2" class="s2" text-anchor="middle">d4</text>
+<rect x="864.5" y="701.2" width="72" height="64" class="die"/>
+<text x="900.5" y="737.2" class="s2" text-anchor="middle">d6</text>
+<rect x="967.5" y="705.2" width="72" height="60" class="die"/>
+<text x="1003.5" y="739.2" class="s2" text-anchor="middle">d8</text>
+<rect x="1070.5" y="701.2" width="72" height="64" class="die"/>
+<text x="1106.5" y="737.2" class="s2" text-anchor="middle">d10</text>
+<line x1="748" y1="683.2" x2="1156" y2="683.2" class="hidl"/>
+<text x="980" y="679.2" class="s2" text-anchor="middle">tallest die (d20) 20.5 above floor</text>
+<rect x="1164" y="665.2" width="132" height="100" class="hid"/>
+<text x="1244" y="746" class="s2" text-anchor="middle">mini 25.0</text>
+<line x1="718" y1="770" x2="718" y2="650" class="dim"/>
+<line x1="713" y1="770" x2="723" y2="770" class="dim"/>
+<line x1="713" y1="650" x2="723" y2="650" class="dim"/>
+<text x="711" y="714" class="d" text-anchor="end">30.0</text>
+<line x1="1172" y1="765.2" x2="1172" y2="662" class="dim"/>
+<line x1="1167" y1="765.2" x2="1177" y2="765.2" class="dim"/>
+<line x1="1167" y1="662" x2="1177" y2="662" class="dim"/>
+<text x="1179" y="717.6" class="d" text-anchor="start">25.8 clear</text>
+<line x1="1338" y1="710" x2="1338" y2="650" class="dim"/>
+<line x1="1333" y1="710" x2="1343" y2="710" class="dim"/>
+<line x1="1333" y1="650" x2="1343" y2="650" class="dim"/>
+<text x="1345" y="684" class="d" text-anchor="start">15.0</text>
+<line x1="748" y1="786" x2="1156" y2="786" class="dim"/>
+<line x1="748" y1="781" x2="748" y2="791" class="dim"/>
+<line x1="1156" y1="781" x2="1156" y2="791" class="dim"/>
+<text x="952" y="782" class="d" text-anchor="middle">4 cells of 24.75 + 3 dividers of 1.0 = 102.0</text>
+<text x="60" y="880" class="h">E. Cross section E-E at x = 40, closed</text>
+<text x="60" y="896" class="s">Lid is a channel: 2.0 plate, two 13 mm skirts with hooks under the body flanges.</text>
+<rect x="60" y="1045.2" width="360" height="4.8" class="cut"/>
+<polygon points="60,1045.2 60,990 73,990 73,985.4 68.2,980.6 68.2,974.8 73,974.8 73,943.2 80.2,943.2 80.2,990 66.4,1003.8 66.4,1045.2" class="cut"/>
+<polygon points="420,1045.2 420,990 407,990 407,985.4 411.8,980.6 411.8,974.8 407,974.8 407,943.2 399.8,943.2 399.8,990 413.6,1003.8 413.6,1045.2" class="cut"/>
+<rect x="182.8" y="947.2" width="4" height="98" class="cut"/>
+<rect x="293.2" y="947.2" width="4" height="98" class="cut"/>
+<polygon points="186.8,978.4 192,973.2 186.8,973.2" class="cut"/>
+<polygon points="293.2,978.4 288,973.2 293.2,973.2" class="cut"/>
+<rect x="182.8" y="943.2" width="5.2" height="4" class="cut"/>
+<rect x="292" y="943.2" width="5.2" height="4" class="cut"/>
+<rect x="188" y="947.2" width="104" height="20.72" class="glass"/>
+<rect x="189" y="967.92" width="102" height="4.8" class="pcb"/>
+<rect x="200" y="972.72" width="80" height="14.08" class="comp"/>
+<rect x="92" y="981.2" width="76" height="64" class="die"/>
+<rect x="312" y="971.2" width="76" height="74" class="die"/>
+<text x="130" y="1018" class="s2" text-anchor="middle">d6</text>
+<text x="350" y="1014" class="s2" text-anchor="middle">d12</text>
+<rect x="60" y="930" width="360" height="8" class="lid"/>
+<polygon points="60,938 60,990 72,990 72,985.2 67.2,980.4 67.2,938" class="lid"/>
+<polygon points="420,938 420,990 408,990 408,985.2 412.8,980.4 412.8,938" class="lid"/>
+<rect x="67.2" y="938" width="345.6" height="4" class="liner"/>
+<line x1="38" y1="1050" x2="38" y2="930" class="dim"/>
+<line x1="33" y1="1050" x2="43" y2="1050" class="dim"/>
+<line x1="33" y1="930" x2="43" y2="930" class="dim"/>
+<text x="31" y="994" class="d" text-anchor="end">30.0</text>
+<line x1="60" y1="1068" x2="420" y2="1068" class="dim"/>
+<line x1="60" y1="1063" x2="60" y2="1073" class="dim"/>
+<line x1="420" y1="1063" x2="420" y2="1073" class="dim"/>
+<text x="240" y="1064" class="d" text-anchor="middle">90.0</text>
+<line x1="80.2" y1="1086" x2="399.8" y2="1086" class="dim"/>
+<line x1="80.2" y1="1081" x2="80.2" y2="1091" class="dim"/>
+<line x1="399.8" y1="1081" x2="399.8" y2="1091" class="dim"/>
+<text x="240" y="1082" class="d" text-anchor="middle">cavity at top 79.9</text>
+<line x1="440" y1="990" x2="440" y2="930" class="dim"/>
+<line x1="435" y1="990" x2="445" y2="990" class="dim"/>
+<line x1="435" y1="930" x2="445" y2="930" class="dim"/>
+<text x="447" y="964" class="d" text-anchor="start">lid 15.0</text>
+<text x="240" y="1022" class="s2" text-anchor="middle">void</text>
+<text x="520" y="880" class="h">Rail detail (16 px = 1 mm)</text>
+<text x="520" y="896" class="s">Left rail, closed. Bare plastic on plastic.</text>
+<polygon points="540,1261 540,1173 592,1173 592,1154.6 572.8,1135.4 572.8,1112.2 592,1112.2 592,985.8 620.8,985.8 620.8,1173 565.6,1228.2 565.6,1261" class="cut"/>
+<polygon points="540,933 540,1173 588,1173 588,1153.8 568.8,1134.6 568.8,965 684,965 684,933" class="lid"/>
+<rect x="568.8" y="965" width="115.2" height="16" class="liner"/>
+<text x="629.6" y="1065" class="s2" text-anchor="start">body upper wall 1.8</text>
+<text x="629.6" y="1145" class="s2" text-anchor="start">hook 1.2, 45 deg</text>
+<text x="629.6" y="1162.6" class="s2" text-anchor="start">under flange 1.2</text>
+<text x="629.6" y="1217" class="s2" text-anchor="start">joggle 45 deg, wall 1.6 below</text>
+<text x="690.4" y="977" class="s2" text-anchor="start">liner 1.0</text>
+<text x="690.4" y="953" class="s2" text-anchor="start">lid plate 2.0</text>
+<text x="629.6" y="1103.4" class="s2" text-anchor="start">side gap 0.25</text>
+<text x="629.6" y="1122.6" class="s2" text-anchor="start">lift gap 0.20</text>
+<text x="629.6" y="1183.4" class="s2" text-anchor="start">skirt rests on shelf, Z 15.0</text>
+<line x1="526" y1="1173" x2="526" y2="965" class="dim"/>
+<line x1="521" y1="1173" x2="531" y2="1173" class="dim"/>
+<line x1="521" y1="965" x2="531" y2="965" class="dim"/>
+<text x="519" y="1073" class="d" text-anchor="end">skirt 13.0</text>
+<line x1="540" y1="925" x2="568.8" y2="925" class="dim"/>
+<line x1="540" y1="920" x2="540" y2="930" class="dim"/>
+<line x1="568.8" y1="920" x2="568.8" y2="930" class="dim"/>
+<text x="554.4" y="921" class="d" text-anchor="middle">1.8</text>
+<text x="900" y="890" class="h">Legend</text>
+<rect x="900" y="904" width="26" height="12" class="cut"/>
+<text x="936" y="915" class="t">body and deck, cut (PETG)</text>
+<rect x="900" y="923" width="26" height="12" class="lid"/>
+<text x="936" y="934" class="t">lid, cut (PETG-CF)</text>
+<rect x="900" y="942" width="26" height="12" class="liner"/>
+<text x="936" y="953" class="t">liner or foam, 1.0</text>
+<rect x="900" y="961" width="26" height="12" class="glass"/>
+<text x="936" y="972" class="t">LCD module and glass</text>
+<rect x="900" y="980" width="26" height="12" class="pcb"/>
+<text x="936" y="991" class="t">PCB 1.2</text>
+<rect x="900" y="999" width="26" height="12" class="batt"/>
+<text x="936" y="1010" class="t">Li-Po cell 602535</text>
+<rect x="900" y="1018" width="26" height="12" class="usb"/>
+<text x="936" y="1029" class="t">USB-C port or opening</text>
+<rect x="900" y="1037" width="26" height="12" class="rst"/>
+<text x="936" y="1048" class="t">reset window in strip wall</text>
+<rect x="900" y="1056" width="26" height="12" class="pad"/>
+<text x="936" y="1067" class="t">flexure button paddle or detent tongue</text>
+<rect x="900" y="1075" width="26" height="12" class="die"/>
+<text x="936" y="1086" class="t">die</text>
+<line x1="900" y1="1100" x2="926" y2="1100" class="hidl"/><text x="936" y="1105" class="t">hidden edge or contents outline</text>
+<line x1="900" y1="1119" x2="926" y2="1119" class="dim"/><text x="936" y="1124" class="t">dimension line, mm</text>
+<text x="1140" y="890" class="h">Z stack, mm</text>
+<text x="1140" y="910" class="t">Mini zone (sets 30.0)</text>
+<text x="1140" y="925" class="s2">floor 1.2</text>
+<text x="1140" y="940" class="s2">mini on its side 25.0</text>
+<text x="1140" y="955" class="s2">air 0.8</text>
+<text x="1140" y="970" class="s2">liner 1.0</text>
+<text x="1140" y="985" class="s2">lid plate 2.0</text>
+<text x="1140" y="1000" class="s2"></text>
+<text x="1140" y="1015" class="t">Dice zone</text>
+<text x="1140" y="1030" class="s2">floor 1.2 + die 20.5</text>
+<text x="1140" y="1045" class="s2">spare 5.3</text>
+<text x="1140" y="1060" class="s2">liner 1.0 + lid 2.0</text>
+<text x="1140" y="1075" class="s2"></text>
+<text x="1140" y="1090" class="t">Electronics zone</text>
+<text x="1140" y="1105" class="s2">floor 1.2 + void 14.6</text>
+<text x="1140" y="1120" class="s2">board 9.9 + deck 1.0</text>
+<text x="1140" y="1135" class="s2">air 0.3 + liner 1.0 + lid 2.0</text>
+<text x="60" y="1300" class="h">F. In play, top view: flipped lid docked on the USB end as the rolling tray</text>
+<text x="60" y="1316" class="s">Player sits at the left. Tray tongue slides 8 mm under the body; the 30 mm USB end wall is the backstop. Overall 279.75 x 90.</text>
+<rect x="60" y="1380" width="539" height="360" class="lidtop"/>
+<rect x="67.2" y="1387.2" width="531.8" height="345.6" class="liner"/>
+<line x1="67.2" y1="1392" x2="599" y2="1392" class="thin"/>
+<line x1="67.2" y1="1728" x2="599" y2="1728" class="thin"/>
+<text x="300" y="1428" class="t" text-anchor="middle">tray floor: liner 132.95 x 86.4, walls 12 high</text>
+<circle cx="200" cy="1540" r="40.8" class="die"/>
+<text x="200" y="1544" class="t" text-anchor="middle">d20</text>
+<circle cx="308" cy="1612" r="34.4" class="die"/>
+<text x="308" y="1616" class="t" text-anchor="middle">d6</text>
+<circle cx="412" cy="1516" r="34.4" class="die"/>
+<text x="412" y="1520" class="t" text-anchor="middle">d8</text>
+<circle cx="476" cy="1644" r="34.4" class="die"/>
+<text x="476" y="1648" class="t" text-anchor="middle">d10</text>
+<text x="80" y="1564" class="t" text-anchor="start">PLAYER SIDE</text>
+<text x="140" y="1700" class="s2" text-anchor="middle">closed end wall</text>
+<rect x="599" y="1380" width="580" height="360" class="body"/>
+<rect x="639" y="1388.2" width="531.8" height="343.6" class="ln"/>
+<rect x="639" y="1393" width="527" height="334" class="thin"/>
+<rect x="607" y="1400.2" width="551.8" height="319.6" class="cav"/>
+<line x1="615" y1="1380" x2="615" y2="1740" class="thin"/>
+<line x1="639" y1="1380" x2="639" y2="1400.2" class="ln"/>
+<line x1="639" y1="1719.8" x2="639" y2="1740" class="ln"/>
+<rect x="607" y="1502.8" width="408" height="4" class="wall"/>
+<rect x="607" y="1613.2" width="408" height="4" class="wall"/>
+<rect x="1015" y="1400.2" width="4" height="319.6" class="wall"/>
+<rect x="706" y="1400.2" width="4" height="102.6" class="wall"/>
+<rect x="706" y="1617.2" width="4" height="102.6" class="wall"/>
+<rect x="809" y="1400.2" width="4" height="102.6" class="wall"/>
+<rect x="809" y="1617.2" width="4" height="102.6" class="wall"/>
+<rect x="912" y="1400.2" width="4" height="102.6" class="wall"/>
+<rect x="912" y="1617.2" width="4" height="102.6" class="wall"/>
+<rect x="1019" y="1568.2" width="139.8" height="4" class="wall"/>
+<polygon points="607,1502.8 699,1502.8 699,1487.6 717,1487.6 717,1502.8 905,1502.8 905,1487.6 923,1487.6 923,1502.8 1015,1502.8 1015,1617.2 923,1617.2 923,1632.4 905,1632.4 905,1617.2 717,1617.2 717,1632.4 699,1632.4 699,1617.2 607,1617.2" class="deck"/>
+<rect x="647.8" y="1508" width="199.6" height="104" class="glass"/>
+<rect x="662.2" y="1514.8" width="170.4" height="90.4" class="active"/>
+<rect x="611" y="1510" width="32" height="47.6" class="pad"/>
+<rect x="611" y="1562.4" width="32" height="47.6" class="pad"/>
+<rect x="860.6" y="1510" width="148" height="100" class="hid"/>
+<circle cx="708" cy="1496.8" r="4.4" class="screw"/>
+<circle cx="708" cy="1623.2" r="4.4" class="screw"/>
+<circle cx="914" cy="1496.8" r="4.4" class="screw"/>
+<circle cx="914" cy="1623.2" r="4.4" class="screw"/>
+<rect x="599" y="1534" width="8" height="52" class="usb"/>
+<rect x="643.8" y="1502.8" width="18.4" height="4" class="rst"/>
+<rect x="643.8" y="1613.2" width="18.4" height="4" class="rst"/>
+<rect x="1158.8" y="1536" width="7.2" height="48" class="pad"/>
+<line x1="632" y1="1391.2" x2="632" y2="1728.8" class="hidl"/>
+<rect x="1023" y="1406" width="132" height="156" class="hid"/>
+<text x="747" y="1557" class="t" text-anchor="middle">170 x 320</text>
+<text x="747" y="1570" class="s2" text-anchor="middle">active 22.6 x 42.6</text>
+<text x="627" y="1538" class="t" text-anchor="middle">-</text>
+<text x="627" y="1590" class="t" text-anchor="middle">+</text>
+<text x="935" y="1558" class="s2" text-anchor="middle">602535 cell</text>
+<text x="935" y="1570" class="s2" text-anchor="middle">under deck</text>
+<text x="1089" y="1484" class="s2" text-anchor="middle">mini, lying</text>
+<text x="1089" y="1496" class="s2" text-anchor="middle">39 x 33 x 25</text>
+<text x="1089" y="1646" class="s2" text-anchor="middle">kit pocket</text>
+<text x="1089" y="1658" class="s2" text-anchor="middle">36.9 x 35</text>
+<rect x="600.2" y="1392.2" width="31.8" height="335.6" class="hidl"/>
+<text x="663" y="1452" class="s2" text-anchor="start">empty cells</text>
+<text x="615.4" y="1368" class="s2" text-anchor="middle">tongue under body</text>
+<line x1="60" y1="1780" x2="1179" y2="1780" class="dim"/>
+<line x1="60" y1="1775" x2="60" y2="1785" class="dim"/>
+<line x1="1179" y1="1775" x2="1179" y2="1785" class="dim"/>
+<text x="619.5" y="1776" class="d" text-anchor="middle">279.75 in play</text>
+<line x1="60" y1="1760" x2="599" y2="1760" class="dim"/>
+<line x1="60" y1="1755" x2="60" y2="1765" class="dim"/>
+<line x1="599" y1="1755" x2="599" y2="1765" class="dim"/>
+<text x="329.5" y="1756" class="d" text-anchor="middle">tray visible 134.75</text>
+<line x1="599" y1="1760" x2="1179" y2="1760" class="dim"/>
+<line x1="599" y1="1755" x2="599" y2="1765" class="dim"/>
+<line x1="1179" y1="1755" x2="1179" y2="1765" class="dim"/>
+<text x="889" y="1756" class="d" text-anchor="middle">body 145.0</text>
+<line x1="40" y1="1380" x2="40" y2="1740" class="dim"/>
+<line x1="35" y1="1380" x2="45" y2="1380" class="dim"/>
+<line x1="35" y1="1740" x2="45" y2="1740" class="dim"/>
+<text x="33" y="1564" class="d" text-anchor="end">90.0</text>
+<circle cx="1089" cy="1292" r="50" class="die"/>
+<text x="1089" y="1296" class="s2" text-anchor="middle">mini</text>
+<text x="1199" y="1296" class="s2" text-anchor="start">mini stands on the table (25 mm base)</text>
+<text x="60" y="1830" class="h">G. In play, side elevation and dock section</text>
+<text x="60" y="1846" class="s">Tray: plate 2.0 on the table, liner 1.0, skirts up to 15.0. Body rests on the tongue; a 0.4 ridge gives a gravity click.</text>
+<polygon points="60,2000 631,2000 623,1992 60,1992" class="lid"/>
+<rect x="60" y="1940" width="7.2" height="52" class="lid"/>
+<rect x="67.2" y="1988" width="531.8" height="4" class="liner"/>
+<polygon points="67.2,1949.6 599,1949.6 599,1940 67.2,1940" class="thin"/>
+<line x1="60" y1="1940" x2="599" y2="1940" class="ln"/>
+<line x1="599" y1="1940" x2="599" y2="1988" class="ln"/>
+<polygon points="599,1990.8 599,1880 1179,1880 1179,2000 632,2000 632,1990.8" class="body"/>
+<line x1="615" y1="1880" x2="615" y2="1888" class="thin"/>
+<line x1="599" y1="1940" x2="1179" y2="1940" class="thin"/>
+<rect x="598.96" y="1897.6" width="2.4" height="28" class="usb"/>
+<text x="887" y="1916" class="s2" text-anchor="middle">body, open, lid removed (seam line at Z 15.0)</text>
+<text x="621" y="1916" class="s2" text-anchor="start">USB-C</text>
+<line x1="38" y1="2000" x2="38" y2="1940" class="dim"/>
+<line x1="33" y1="2000" x2="43" y2="2000" class="dim"/>
+<line x1="33" y1="1940" x2="43" y2="1940" class="dim"/>
+<text x="31" y="1974" class="d" text-anchor="end">15.0</text>
+<line x1="1201" y1="2000" x2="1201" y2="1880" class="dim"/>
+<line x1="1196" y1="2000" x2="1206" y2="2000" class="dim"/>
+<line x1="1196" y1="1880" x2="1206" y2="1880" class="dim"/>
+<text x="1208" y="1944" class="d" text-anchor="start">30.0</text>
+<line x1="599" y1="2016" x2="631" y2="2016" class="dim"/>
+<line x1="599" y1="2011" x2="599" y2="2021" class="dim"/>
+<line x1="631" y1="2011" x2="631" y2="2021" class="dim"/>
+<text x="615" y="2012" class="d" text-anchor="middle">8.0 overlap</text>
+<text x="300" y="1972" class="s2" text-anchor="middle">rolling area, 12 mm walls</text>
+</svg>

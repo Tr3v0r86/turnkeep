@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1630 960" width="1630" height="960" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Turnkeep v2 Ledger interface: 16 screen frames at 170 x 320</title>
+  <desc>Design round 1, 2026-12-24. Each black rectangle is exactly 170 x 320 px, the T-Display-S3 panel in portrait. Circles under each frame are the two physical buttons with their meaning in that state. Synthetic character Mara Vale. Device fonts will be IBM Plex; this sheet uses system sans-serif.</desc>
+
+  <defs>
+    <!-- frame outline, black panel, two physical buttons -->
+    <g id="base">
+      <rect x="-1" y="-1" width="172" height="322" fill="none" stroke="#5a5a60" stroke-width="1"/>
+      <rect x="0" y="0" width="170" height="320" fill="#000000"/>
+      <circle cx="17" cy="344" r="10" fill="#2a2a2e" stroke="#77777d" stroke-width="1"/>
+      <circle cx="153" cy="344" r="10" fill="#2a2a2e" stroke="#77777d" stroke-width="1"/>
+    </g>
+    <!-- minus and plus glyphs in the hint bar, above the buttons -->
+    <g id="pm" fill="#E8E6E0">
+      <rect x="6" y="305" width="16" height="4"/>
+      <rect x="148" y="305" width="16" height="4"/>
+      <rect x="154" y="299" width="4" height="16"/>
+    </g>
+    <!-- battery glyph, about 70 percent -->
+    <g id="batt">
+      <rect x="142" y="8" width="20" height="11" rx="2" fill="none" stroke="#8A8A85" stroke-width="1.5"/>
+      <rect x="163" y="11" width="2" height="5" fill="#8A8A85"/>
+      <rect x="144.5" y="10.5" width="11" height="6" fill="#8A8A85"/>
+    </g>
+    <!-- battery glyph, low -->
+    <g id="battlow">
+      <rect x="142" y="8" width="20" height="11" rx="2" fill="none" stroke="#FFB020" stroke-width="1.5"/>
+      <rect x="163" y="11" width="2" height="5" fill="#FFB020"/>
+      <rect x="144.5" y="10.5" width="3" height="6" fill="#FFB020"/>
+    </g>
+    <!-- stat row AC 18 / DC 12 and divider -->
+    <g id="stat">
+      <text x="8" y="190" font-size="20" fill="#8A8A85">AC</text>
+      <text x="40" y="190" font-size="28" font-weight="700" fill="#E8E6E0">18</text>
+      <text x="92" y="190" font-size="20" fill="#8A8A85">DC</text>
+      <text x="126" y="190" font-size="28" font-weight="700" fill="#E8E6E0">12</text>
+      <rect x="8" y="200" width="154" height="1" fill="#2c2c30"/>
+    </g>
+    <!-- tray, everything available: slot 3/3, wind 1/1, surge 1/1 -->
+    <g id="trayA">
+      <text x="8" y="226" font-size="20" fill="#B8B6B0">SLOT 1</text>
+      <circle cx="156" cy="219" r="6" fill="#E8E6E0"/>
+      <circle cx="140" cy="219" r="6" fill="#E8E6E0"/>
+      <circle cx="124" cy="219" r="6" fill="#E8E6E0"/>
+      <text x="8" y="255" font-size="20" fill="#B8B6B0">WIND</text>
+      <circle cx="156" cy="248" r="6" fill="#E8E6E0"/>
+      <text x="8" y="284" font-size="20" fill="#B8B6B0">SURGE</text>
+      <circle cx="156" cy="277" r="6" fill="#E8E6E0"/>
+    </g>
+    <!-- tray, mid fight: slot 2/3, wind 1/1, surge 0/1 -->
+    <g id="trayB">
+      <text x="8" y="226" font-size="20" fill="#B8B6B0">SLOT 1</text>
+      <circle cx="156" cy="219" r="6" fill="#E8E6E0"/>
+      <circle cx="140" cy="219" r="6" fill="#E8E6E0"/>
+      <circle cx="124" cy="219" r="5.25" fill="none" stroke="#6a6a70" stroke-width="1.5"/>
+      <text x="8" y="255" font-size="20" fill="#B8B6B0">WIND</text>
+      <circle cx="156" cy="248" r="6" fill="#E8E6E0"/>
+      <text x="8" y="284" font-size="20" fill="#B8B6B0">SURGE</text>
+      <circle cx="156" cy="277" r="5.25" fill="none" stroke="#6a6a70" stroke-width="1.5"/>
+    </g>
+    <!-- HP bar track -->
+    <rect id="track" x="8" y="150" width="154" height="8" rx="2" fill="#26262a"/>
+  </defs>
+
+  <rect x="0" y="0" width="1630" height="960" fill="#1b1b1d"/>
+  <text x="30" y="34" font-size="20" font-weight="700" fill="#E8E6E0">Turnkeep v2 device interface: LEDGER</text>
+  <text x="30" y="54" font-size="12" fill="#a0a0a6">16 frames, each exactly 170 x 320 px (portrait panel, true black). Left button is always minus, right is always plus. Design only, not built or tested. Synthetic character Mara Vale, 2014 rules.</text>
+
+  <!-- ============ ROW 1 ============ -->
+
+  <!-- 1 main, healthy -->
+  <g transform="translate(30,70)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#E8E6E0">MARA VALE</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#E8E6E0">40</text>
+    <text x="8" y="141" font-size="22" fill="#8A8A85">of 40</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="154" height="8" rx="2" fill="#4CD97B"/>
+    <use xlink:href="#stat"/>
+    <use xlink:href="#trayA"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">undo · rest</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">-1 damage</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">+1 heal</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: tap undo</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">1. Main, HP above 50%</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Off-white digits, green bar.</text>
+  </g>
+
+  <!-- 2 main, amber -->
+  <g transform="translate(230,70)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#E8E6E0">MARA VALE</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#FFB020">17</text>
+    <text x="8" y="141" font-size="22" fill="#8A8A85">of 40</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="65" height="8" rx="2" fill="#FFB020"/>
+    <use xlink:href="#stat"/>
+    <use xlink:href="#trayB"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">undo · rest</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">-1 damage</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">+1 heal</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: tap undo</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">2. Main, HP 26 to 50%</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Amber digits and bar.</text>
+  </g>
+
+  <!-- 3 main, red, with temp HP -->
+  <g transform="translate(430,70)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#E8E6E0">MARA VALE</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#FF5A4F">6</text>
+    <text x="8" y="141" font-size="22" fill="#8A8A85">of 40</text>
+    <text x="162" y="141" font-size="22" text-anchor="end" fill="#4FC3F7">+5 temp</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="23" height="8" rx="2" fill="#FF5A4F"/>
+    <rect x="32" y="150" width="19" height="8" fill="#4FC3F7"/>
+    <use xlink:href="#stat"/>
+    <use xlink:href="#trayB"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">undo · rest</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">-1 damage</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">+1 heal</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: tap undo</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">3. Main, HP 25% or less, temp</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Red digits. Temp HP in cyan.</text>
+  </g>
+
+  <!-- 4 pending damage -7 -->
+  <g transform="translate(630,70)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#FF5A4F">DAMAGE</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#FF5A4F">−7</text>
+    <rect x="8" y="118" width="96" height="3" fill="#FF5A4F"/>
+    <text x="85" y="142" font-size="22" text-anchor="middle" fill="#E8E6E0">40 → 33</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="127" height="8" rx="2" fill="#4CD97B"/>
+    <rect x="135" y="150" width="27" height="8" fill="#7a2a26"/>
+    <use xlink:href="#stat"/>
+    <use xlink:href="#trayA"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">→ SLOT 1</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">one more (-8)</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">step back (-6)</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: next target</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">4. Damage in progress</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Applies itself after 1.2 s idle.</text>
+  </g>
+
+  <!-- 5 pending moved to a spell slot -->
+  <g transform="translate(830,70)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#E8E6E0">SLOT 1</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#E8E6E0">−1</text>
+    <rect x="8" y="118" width="140" height="3" fill="#E8E6E0"/>
+    <text x="85" y="142" font-size="22" text-anchor="middle" fill="#E8E6E0">3 → 2</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="154" height="8" rx="2" fill="#4CD97B"/>
+    <use xlink:href="#stat"/>
+    <rect x="3.5" y="205.5" width="163" height="27" rx="3" fill="none" stroke="#E8E6E0" stroke-width="1"/>
+    <text x="8" y="226" font-size="20" fill="#E8E6E0">SLOT 1</text>
+    <circle cx="156" cy="219" r="6" fill="#E8E6E0"/>
+    <circle cx="140" cy="219" r="6" fill="#E8E6E0"/>
+    <circle cx="124" cy="219" r="5.25" fill="none" stroke="#E8E6E0" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="8" y="255" font-size="20" fill="#B8B6B0">WIND</text>
+    <circle cx="156" cy="248" r="6" fill="#E8E6E0"/>
+    <text x="8" y="284" font-size="20" fill="#B8B6B0">SURGE</text>
+    <circle cx="156" cy="277" r="6" fill="#E8E6E0"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">→ WIND</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">one more (-2)</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">step back (0)</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: next target</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">5. Spend a spell slot (2 presses)</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Minus, then both buttons.</text>
+  </g>
+
+  <!-- 6 hold repeat, -25 -->
+  <g transform="translate(1030,70)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#FF5A4F">DAMAGE</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="108" font-size="90" font-weight="700" text-anchor="middle" fill="#FF5A4F">−25</text>
+    <rect x="8" y="118" width="154" height="3" fill="#FF5A4F"/>
+    <text x="85" y="142" font-size="22" text-anchor="middle" fill="#E8E6E0">40 → 15</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="58" height="8" rx="2" fill="#FFB020"/>
+    <rect x="66" y="150" width="96" height="8" fill="#7a2a26"/>
+    <use xlink:href="#stat"/>
+    <use xlink:href="#trayA"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">→ SLOT 1</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">held 2.5 s</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">step back (-24)</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: next target</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">6. Hold to repeat (23 damage)</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Hold to 25, then plus twice.</text>
+  </g>
+
+  <!-- 7 temp HP +5 -->
+  <g transform="translate(1230,70)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#4FC3F7">TEMP HP</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#4FC3F7">+5</text>
+    <rect x="8" y="118" width="120" height="3" fill="#4FC3F7"/>
+    <text x="85" y="142" font-size="22" text-anchor="middle" fill="#E8E6E0">temp 0 → 5</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="127" height="8" rx="2" fill="#4CD97B"/>
+    <rect x="136" y="150" width="19" height="8" fill="#4FC3F7" fill-opacity="0.55"/>
+    <use xlink:href="#stat"/>
+    <use xlink:href="#trayB"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">→ SLOT 1</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">step back (+4)</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">one more (+6)</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: next target</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">7. Add 5 temp HP</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Plus five times, then both.</text>
+  </g>
+
+  <!-- 8 rest ring while both held -->
+  <g transform="translate(1430,70)">
+    <use xlink:href="#base"/>
+    <g opacity="0.3">
+      <text x="6" y="21" font-size="20" font-weight="700" fill="#E8E6E0">MARA VALE</text>
+      <use xlink:href="#batt"/>
+      <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#E8E6E0">33</text>
+      <use xlink:href="#track"/>
+      <rect x="8" y="150" width="127" height="8" rx="2" fill="#4CD97B"/>
+      <use xlink:href="#stat"/>
+      <use xlink:href="#trayB"/>
+    </g>
+    <circle cx="85" cy="232" r="44" fill="#000000" stroke="#333338" stroke-width="6"/>
+    <circle cx="85" cy="232" r="44" fill="none" stroke="#E8E6E0" stroke-width="6" stroke-dasharray="180 277" transform="rotate(-90 85 232)"/>
+    <text x="85" y="240" font-size="22" font-weight="700" text-anchor="middle" fill="#E8E6E0">REST</text>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">keep holding</text>
+    <circle cx="17" cy="344" r="10" fill="#E8E6E0"/>
+    <circle cx="153" cy="344" r="10" fill="#E8E6E0"/>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">held</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">held</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both held 0.8 s</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">8. Rest gesture in progress</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Opens at 1.2 s. Let go: no change.</text>
+  </g>
+
+  <!-- ============ ROW 2 ============ -->
+
+  <!-- 9 rest sheet -->
+  <g transform="translate(30,520)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#E8E6E0">REST</text>
+    <text x="164" y="21" font-size="20" text-anchor="end" fill="#8A8A85">2014</text>
+    <rect x="4.5" y="32.5" width="161" height="112" rx="4" fill="#0d0d0f" stroke="#3a3a40" stroke-width="1"/>
+    <text x="12" y="62" font-size="28" font-weight="700" fill="#E8E6E0">SHORT</text>
+    <text x="12" y="88" font-size="20" fill="#B8B6B0">SURGE → 1</text>
+    <text x="12" y="112" font-size="20" fill="#B8B6B0">then hit dice</text>
+    <text x="12" y="136" font-size="20" fill="#8A8A85">3 d10 left</text>
+    <rect x="4.5" y="150.5" width="161" height="112" rx="4" fill="#0d0d0f" stroke="#3a3a40" stroke-width="1"/>
+    <text x="12" y="180" font-size="28" font-weight="700" fill="#E8E6E0">LONG</text>
+    <text x="12" y="206" font-size="20" fill="#B8B6B0">HP → 40</text>
+    <text x="12" y="230" font-size="20" fill="#B8B6B0">SLOT 1 → 3</text>
+    <text x="12" y="254" font-size="20" fill="#8A8A85">+2 more</text>
+    <rect x="8" y="274" width="110" height="3" fill="#8A8A85"/>
+    <text x="6" y="313" font-size="20" font-weight="700" fill="#E8E6E0">SHORT</text>
+    <text x="164" y="313" font-size="20" font-weight="700" text-anchor="end" fill="#E8E6E0">LONG</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">short rest</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">long rest</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: tap cancel</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">9. Rest confirm sheet</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Lists what changes. 6 s timeout.</text>
+  </g>
+
+  <!-- 10 short rest: hit dice -->
+  <g transform="translate(230,520)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#4CD97B">HIT DICE</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#E8E6E0">2</text>
+    <rect x="8" y="118" width="130" height="3" fill="#4CD97B"/>
+    <text x="85" y="142" font-size="22" text-anchor="middle" fill="#E8E6E0">of 3 · d10+3</text>
+    <text x="85" y="188" font-size="20" text-anchor="middle" fill="#B8B6B0">heals 8 to 26</text>
+    <rect x="8" y="200" width="154" height="1" fill="#2c2c30"/>
+    <text x="8" y="232" font-size="20" fill="#8A8A85">roll the dice,</text>
+    <text x="8" y="258" font-size="20" fill="#8A8A85">then enter the</text>
+    <text x="8" y="284" font-size="20" fill="#8A8A85">total with plus</text>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">skip</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">one die fewer</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">one die more</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: no dice</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">10. Short rest: hit dice</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Pause 2 s, then enter the roll.</text>
+  </g>
+
+  <!-- 11 down, death saves -->
+  <g transform="translate(430,520)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#FF5A4F">DOWN</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#FF5A4F">0</text>
+    <text x="8" y="141" font-size="22" fill="#8A8A85">of 40</text>
+    <text x="162" y="141" font-size="22" text-anchor="end" fill="#FFB020">12 over</text>
+    <rect x="8.5" y="150.5" width="153" height="7" rx="2" fill="none" stroke="#FF5A4F" stroke-width="1"/>
+    <text x="8" y="190" font-size="20" fill="#E8E6E0">SAVE</text>
+    <circle cx="119" cy="183" r="7" fill="#4CD97B"/>
+    <circle cx="137" cy="183" r="6.25" fill="none" stroke="#6a6a70" stroke-width="1.5"/>
+    <circle cx="155" cy="183" r="6.25" fill="none" stroke="#6a6a70" stroke-width="1.5"/>
+    <text x="8" y="226" font-size="20" fill="#E8E6E0">FAIL</text>
+    <circle cx="119" cy="219" r="7" fill="#FF5A4F"/>
+    <circle cx="137" cy="219" r="6.25" fill="none" stroke="#6a6a70" stroke-width="1.5"/>
+    <circle cx="155" cy="219" r="6.25" fill="none" stroke="#6a6a70" stroke-width="1.5"/>
+    <rect x="8" y="236" width="154" height="1" fill="#2c2c30"/>
+    <text x="8" y="262" font-size="20" fill="#B8B6B0">SLOT 1</text>
+    <circle cx="156" cy="255" r="6" fill="#E8E6E0"/>
+    <circle cx="140" cy="255" r="6" fill="#E8E6E0"/>
+    <circle cx="124" cy="255" r="5.25" fill="none" stroke="#6a6a70" stroke-width="1.5"/>
+    <text x="8" y="288" font-size="20" fill="#B8B6B0">WIND</text>
+    <circle cx="156" cy="281" r="6" fill="#E8E6E0"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">undo · rest</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">failed save</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">heal</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">plus, then both: save</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">11. 0 HP and death saves</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Buttons locked 1.5 s on entry.</text>
+  </g>
+
+  <!-- 12 transfer in progress -->
+  <g transform="translate(630,520)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#4FC3F7">BLUETOOTH</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#E8E6E0">62</text>
+    <text x="85" y="142" font-size="22" text-anchor="middle" fill="#8A8A85">% received</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="95" height="8" rx="2" fill="#4FC3F7"/>
+    <text x="8" y="194" font-size="22" font-weight="700" fill="#E8E6E0">Mara Vale</text>
+    <text x="8" y="228" font-size="20" fill="#8A8A85">Elf Eldritch</text>
+    <text x="8" y="254" font-size="20" fill="#8A8A85">Knight 4</text>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">hold both: stop</text>
+    <text x="0" y="370" font-size="11" fill="#77777d">ignored</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#77777d">ignored</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both held 0.7 s: abort</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">12. Transfer in progress</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Old character stays until accepted.</text>
+  </g>
+
+  <!-- 13 offer: accept the pushed character -->
+  <g transform="translate(830,520)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#4FC3F7">NEW SHEET</text>
+    <use xlink:href="#batt"/>
+    <text x="8" y="66" font-size="28" font-weight="700" fill="#E8E6E0">Mara Vale</text>
+    <text x="8" y="96" font-size="22" fill="#E8E6E0">Level 4</text>
+    <text x="8" y="124" font-size="20" fill="#8A8A85">40 HP · AC 18</text>
+    <rect x="8" y="140" width="154" height="1" fill="#2c2c30"/>
+    <text x="8" y="170" font-size="20" fill="#8A8A85">replaces</text>
+    <text x="8" y="198" font-size="22" fill="#E8E6E0">Mara Vale</text>
+    <text x="8" y="226" font-size="20" fill="#4CD97B">play state kept</text>
+    <text x="8" y="252" font-size="20" fill="#8A8A85">HP 33, slots 2</text>
+    <rect x="8" y="274" width="120" height="3" fill="#8A8A85"/>
+    <text x="6" y="313" font-size="20" font-weight="700" fill="#E8E6E0">NO</text>
+    <text x="164" y="313" font-size="20" font-weight="700" text-anchor="end" fill="#E8E6E0">LOAD</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">keep current</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">load new</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: keep current</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">13. Transfer done: accept?</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Needs a press. 30 s idle: no.</text>
+  </g>
+
+  <!-- 14 undo toast and low battery -->
+  <g transform="translate(1030,520)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#FFB020">BATT 12%</text>
+    <use xlink:href="#battlow"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#E8E6E0">40</text>
+    <text x="8" y="141" font-size="22" fill="#8A8A85">of 40</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="154" height="8" rx="2" fill="#4CD97B"/>
+    <use xlink:href="#stat"/>
+    <rect x="4.5" y="204.5" width="161" height="86" rx="4" fill="#141416" stroke="#3a3a40" stroke-width="1"/>
+    <text x="12" y="228" font-size="20" fill="#8A8A85">UNDONE</text>
+    <text x="12" y="255" font-size="22" font-weight="700" fill="#E8E6E0">−7 damage</text>
+    <text x="12" y="281" font-size="20" fill="#B8B6B0">HP 33 → 40</text>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">undo · rest</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">-1 damage</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">+1 heal</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: undo one more</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">14. Undo toast, low battery</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">One both-tap undid the 7.</text>
+  </g>
+
+  <!-- 15 grid tray for a character with 5 pools -->
+  <g transform="translate(1230,520)">
+    <use xlink:href="#base"/>
+    <text x="6" y="21" font-size="20" font-weight="700" fill="#E8E6E0">NILA ROE</text>
+    <use xlink:href="#batt"/>
+    <text x="85" y="112" font-size="104" font-weight="700" text-anchor="middle" fill="#E8E6E0">31</text>
+    <text x="8" y="141" font-size="22" fill="#8A8A85">of 38</text>
+    <use xlink:href="#track"/>
+    <rect x="8" y="150" width="126" height="8" rx="2" fill="#4CD97B"/>
+    <text x="8" y="190" font-size="20" fill="#8A8A85">AC</text>
+    <text x="40" y="190" font-size="28" font-weight="700" fill="#E8E6E0">13</text>
+    <text x="92" y="190" font-size="20" fill="#8A8A85">DC</text>
+    <text x="126" y="190" font-size="28" font-weight="700" fill="#E8E6E0">15</text>
+    <rect x="8" y="200" width="154" height="1" fill="#2c2c30"/>
+    <text x="8" y="225" font-size="20" fill="#8A8A85">S1</text>
+    <text x="44" y="225" font-size="22" font-weight="700" fill="#E8E6E0">4</text>
+    <rect x="8" y="229" width="64" height="3" fill="#E8E6E0"/>
+    <text x="92" y="225" font-size="20" fill="#8A8A85">S2</text>
+    <text x="128" y="225" font-size="22" font-weight="700" fill="#E8E6E0">2</text>
+    <rect x="92" y="229" width="64" height="3" fill="#26262a"/>
+    <rect x="92" y="229" width="43" height="3" fill="#E8E6E0"/>
+    <text x="8" y="254" font-size="20" fill="#8A8A85">S3</text>
+    <text x="44" y="254" font-size="22" font-weight="700" fill="#6a6a70">0</text>
+    <rect x="8" y="258" width="64" height="3" fill="#26262a"/>
+    <text x="92" y="254" font-size="20" fill="#8A8A85">AR</text>
+    <text x="128" y="254" font-size="22" font-weight="700" fill="#E8E6E0">1</text>
+    <rect x="92" y="258" width="64" height="3" fill="#E8E6E0"/>
+    <text x="8" y="283" font-size="20" fill="#8A8A85">CO</text>
+    <text x="44" y="283" font-size="22" font-weight="700" fill="#E8E6E0">1</text>
+    <rect x="8" y="287" width="64" height="3" fill="#E8E6E0"/>
+    <use xlink:href="#pm"/>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">undo · rest</text>
+    <text x="0" y="370" font-size="11" fill="#c8c8cc">-1 damage</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#c8c8cc">+1 heal</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both: tap undo</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">15. Grid tray, 4 to 6 pools</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">Synthetic caster. Counts, not pips.</text>
+  </g>
+
+  <!-- 16 no character loaded -->
+  <g transform="translate(1430,520)">
+    <use xlink:href="#base"/>
+    <use xlink:href="#batt"/>
+    <text x="85" y="86" font-size="24" font-weight="700" text-anchor="middle" fill="#E8E6E0">TURNKEEP</text>
+    <text x="85" y="140" font-size="20" text-anchor="middle" fill="#B8B6B0">no character</text>
+    <text x="85" y="188" font-size="20" text-anchor="middle" fill="#8A8A85">open the web</text>
+    <text x="85" y="214" font-size="20" text-anchor="middle" fill="#8A8A85">app and tap</text>
+    <text x="85" y="240" font-size="20" text-anchor="middle" fill="#8A8A85">connect</text>
+    <circle cx="26" cy="279" r="5" fill="#4FC3F7"/>
+    <text x="40" y="286" font-size="20" fill="#4FC3F7">Bluetooth on</text>
+    <text x="85" y="313" font-size="20" text-anchor="middle" fill="#8A8A85">hold: sleep</text>
+    <text x="0" y="370" font-size="11" fill="#77777d">no action</text>
+    <text x="170" y="370" font-size="11" text-anchor="end" fill="#77777d">no action</text>
+    <text x="85" y="348" font-size="11" text-anchor="middle" fill="#a0a0a6">both held 3.5 s: sleep</text>
+    <text x="0" y="394" font-size="12" font-weight="700" fill="#E8E6E0">16. No character</text>
+    <text x="0" y="410" font-size="11" fill="#a0a0a6">First boot. Advertising stays on.</text>
+  </g>
+</svg>

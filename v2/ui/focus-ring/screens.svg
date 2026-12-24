@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1030 1040" width="1030" height="1040" font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Turnkeep v2 Focus Ring: screen frames at 170 x 320</title>
+  <desc>Ten screen frames, each exactly 170 x 320 px, 30 px gutters. Synthetic character Mara Vale. Design drawing only; nothing here is built.</desc>
+  <style>
+    .t  { fill: #EDE7DA; }
+    .m  { fill: #8A8378; }
+    .g  { fill: #7FB069; }
+    .a  { fill: #E0A24E; }
+    .r  { fill: #E94F35; }
+    .b  { fill: #8FB4D9; }
+    .s22 { font-size: 22px; font-weight: 700; }
+    .s20 { font-size: 20px; font-weight: 400; }
+    .s28 { font-size: 28px; font-weight: 700; }
+    .hero { font-size: 104px; font-weight: 700; text-anchor: middle; }
+    .glyph { font-size: 26px; font-weight: 700; text-anchor: middle; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .track { fill: #2A2824; }
+    .rule { stroke: #2A2824; stroke-width: 1; }
+    .pipoff { fill: none; stroke: #5A554C; stroke-width: 1.5; }
+    .ring { fill: none; stroke: #EDE7DA; stroke-width: 2; }
+    .cap { font-size: 11.5px; fill: #1C1B19; }
+    .capb { font-size: 12.5px; font-weight: 700; fill: #1C1B19; }
+    .btn { font-size: 11px; fill: #1C1B19; }
+    .chord { font-size: 10px; fill: #5A5953; text-anchor: middle; }
+  </style>
+  <defs>
+    <g id="glass">
+      <rect x="-3" y="-3" width="176" height="326" rx="5" fill="#3F3C36"/>
+      <rect x="0" y="0" width="170" height="320" fill="#000000"/>
+    </g>
+    <g id="status">
+      <text x="8" y="21" class="m s22">Mara Vale</text>
+      <rect x="136" y="8" width="24" height="13" rx="2" fill="none" stroke="#8A8378" stroke-width="1.5"/>
+      <rect x="160.5" y="12" width="2.5" height="5" fill="#8A8378"/>
+      <rect x="138.5" y="10.5" width="14" height="8" fill="#8A8378"/>
+    </g>
+    <g id="glance">
+      <text x="8" y="201" class="m s22">AC</text>
+      <text x="42" y="202" class="t s28">18</text>
+      <text x="96" y="201" class="m s22">DC</text>
+      <text x="130" y="202" class="t s28">13</text>
+      <line x1="0" y1="210.5" x2="170" y2="210.5" class="rule"/>
+    </g>
+    <g id="rowlabels">
+      <text x="8" y="230" class="t s22">Slots 1</text>
+      <text x="8" y="256" class="t s22">Surge</text>
+      <text x="8" y="282" class="t s22">2nd Wind</text>
+    </g>
+    <g id="hintpm">
+      <line x1="0" y1="290.5" x2="170" y2="290.5" class="rule"/>
+      <text x="17" y="314" class="t glyph">&#8722;</text>
+      <text x="153" y="314" class="t glyph">+</text>
+    </g>
+    <g id="buttons">
+      <rect x="0" y="328" width="170" height="28" rx="6" fill="#D8D3C6"/>
+      <circle cx="17" cy="342" r="8" fill="#3F3C36"/>
+      <circle cx="153" cy="342" r="8" fill="#3F3C36"/>
+    </g>
+  </defs>
+
+  <rect x="0" y="0" width="1030" height="1040" fill="#F2EFE6"/>
+  <text x="30" y="30" font-size="18" font-weight="700" fill="#1C1B19">Turnkeep v2 device interface: Focus Ring. Frames 170 x 320 px at 1:1. Synthetic character Mara Vale.</text>
+  <text x="30" y="50" class="cap">Below each frame: the two board buttons with their meaning in that state, and what pressing both does. Design drawing only, not rendered by firmware.</text>
+
+  <!-- ============ ROW 1 ============ -->
+
+  <!-- Frame 1: main, healthy -->
+  <g transform="translate(30,70)">
+    <use xlink:href="#glass" href="#glass"/>
+    <use xlink:href="#status" href="#status"/>
+    <text x="85" y="122" class="t hero">33</text>
+    <text x="8" y="156" class="m s22">/ 40</text>
+    <rect x="8" y="166" width="154" height="8" rx="4" class="track"/>
+    <rect x="8" y="166" width="127" height="8" rx="4" class="g"/>
+    <use xlink:href="#glance" href="#glance"/>
+    <use xlink:href="#rowlabels" href="#rowlabels"/>
+    <circle cx="154" cy="223" r="6" class="a"/><circle cx="138" cy="223" r="6" class="a"/><circle cx="122" cy="223" r="6" class="a"/>
+    <circle cx="154" cy="249" r="6" class="a"/>
+    <circle cx="154" cy="275" r="6" class="a"/>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <text x="85" y="313" class="m s22 mid">HP</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">both: next / hold: menu</text>
+    <text x="0" y="372" class="btn">damage</text>
+    <text x="170" y="372" class="btn end">heal</text>
+    <text x="0" y="398" class="capb">1. Main, healthy (33 of 40)</text>
+    <text x="0" y="414" class="cap">Above 50 percent: green bar.</text>
+    <text x="0" y="430" class="cap">Focus on HP, so no ring is drawn.</text>
+  </g>
+
+  <!-- Frame 2: main, bloodied, temp HP -->
+  <g transform="translate(230,70)">
+    <use xlink:href="#glass" href="#glass"/>
+    <use xlink:href="#status" href="#status"/>
+    <text x="85" y="122" class="a hero">17</text>
+    <text x="8" y="156" class="m s22">/ 40</text>
+    <text x="162" y="156" class="b s22 end">TEMP 5</text>
+    <rect x="8" y="166" width="154" height="8" rx="4" class="track"/>
+    <rect x="8" y="166" width="65" height="8" rx="4" class="a"/>
+    <use xlink:href="#glance" href="#glance"/>
+    <use xlink:href="#rowlabels" href="#rowlabels"/>
+    <circle cx="154" cy="223" r="6" class="pipoff"/><circle cx="138" cy="223" r="6" class="a"/><circle cx="122" cy="223" r="6" class="a"/>
+    <circle cx="154" cy="249" r="6" class="a"/>
+    <circle cx="154" cy="275" r="6" class="a"/>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <text x="85" y="313" class="m s22 mid">HP</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">both: next / hold: menu</text>
+    <text x="0" y="372" class="btn">damage</text>
+    <text x="170" y="372" class="btn end">heal</text>
+    <text x="0" y="398" class="capb">2. Main, bloodied (17 of 40)</text>
+    <text x="0" y="414" class="cap">25 to 50 percent: amber.</text>
+    <text x="0" y="430" class="cap">Temp HP badge. One slot spent.</text>
+  </g>
+
+  <!-- Frame 3: main, critical -->
+  <g transform="translate(430,70)">
+    <use xlink:href="#glass" href="#glass"/>
+    <use xlink:href="#status" href="#status"/>
+    <text x="85" y="122" class="r hero">8</text>
+    <text x="8" y="156" class="m s22">/ 40</text>
+    <rect x="8" y="166" width="154" height="8" rx="4" class="track"/>
+    <rect x="8" y="166" width="31" height="8" rx="4" class="r"/>
+    <use xlink:href="#glance" href="#glance"/>
+    <use xlink:href="#rowlabels" href="#rowlabels"/>
+    <circle cx="154" cy="223" r="6" class="pipoff"/><circle cx="138" cy="223" r="6" class="pipoff"/><circle cx="122" cy="223" r="6" class="a"/>
+    <circle cx="154" cy="249" r="6" class="pipoff"/>
+    <circle cx="154" cy="275" r="6" class="a"/>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <text x="85" y="313" class="m s22 mid">HP</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">both: next / hold: menu</text>
+    <text x="0" y="372" class="btn">damage</text>
+    <text x="170" y="372" class="btn end">heal</text>
+    <text x="0" y="398" class="capb">3. Main, critical (8 of 40)</text>
+    <text x="0" y="414" class="cap">25 percent or less: red number,</text>
+    <text x="0" y="430" class="cap">short red bar. Surge spent.</text>
+  </g>
+
+  <!-- Frame 4: damage in progress -->
+  <g transform="translate(630,70)">
+    <use xlink:href="#glass" href="#glass"/>
+    <use xlink:href="#status" href="#status"/>
+    <text x="85" y="122" class="r hero">&#8722;7</text>
+    <text x="85" y="156" class="t s22 mid">33 &#8594; 26</text>
+    <rect x="8" y="166" width="154" height="8" rx="4" class="track"/>
+    <rect x="8" y="166" width="100" height="8" rx="4" class="g"/>
+    <rect x="109" y="166.75" width="26" height="6.5" rx="3" fill="none" stroke="#E94F35" stroke-width="1.5"/>
+    <use xlink:href="#glance" href="#glance"/>
+    <use xlink:href="#rowlabels" href="#rowlabels"/>
+    <circle cx="154" cy="223" r="6" class="a"/><circle cx="138" cy="223" r="6" class="a"/><circle cx="122" cy="223" r="6" class="a"/>
+    <circle cx="154" cy="249" r="6" class="a"/>
+    <circle cx="154" cy="275" r="6" class="a"/>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <rect x="0" y="289" width="96" height="2" class="a"/>
+    <text x="85" y="313" class="t s22 mid">HP</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">both: commit now</text>
+    <text x="0" y="372" class="btn">more (hold: repeat)</text>
+    <text x="170" y="372" class="btn end">step back</text>
+    <text x="0" y="398" class="capb">4. Damage in progress</text>
+    <text x="0" y="414" class="cap">Pending change is the hero.</text>
+    <text x="0" y="430" class="cap">Amber line drains, then commits.</text>
+  </g>
+
+  <!-- Frame 5: focus on a resource row -->
+  <g transform="translate(830,70)">
+    <use xlink:href="#glass" href="#glass"/>
+    <use xlink:href="#status" href="#status"/>
+    <text x="85" y="122" class="t hero">33</text>
+    <text x="8" y="156" class="m s22">/ 40</text>
+    <rect x="8" y="166" width="154" height="8" rx="4" class="track"/>
+    <rect x="8" y="166" width="127" height="8" rx="4" class="g"/>
+    <use xlink:href="#glance" href="#glance"/>
+    <rect x="2" y="212" width="166" height="23" rx="5" class="ring"/>
+    <use xlink:href="#rowlabels" href="#rowlabels"/>
+    <circle cx="154" cy="223" r="6" class="pipoff"/><circle cx="138" cy="223" r="6" class="a"/><circle cx="122" cy="223" r="6" class="a"/>
+    <circle cx="154" cy="249" r="6" class="a"/>
+    <circle cx="154" cy="275" r="6" class="a"/>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <rect x="0" y="289" width="130" height="2" class="a"/>
+    <text x="85" y="313" class="t s22 mid">Slots 1</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">both: next row</text>
+    <text x="0" y="372" class="btn">spend one</text>
+    <text x="170" y="372" class="btn end">restore one</text>
+    <text x="0" y="398" class="capb">5. Resources: Slots 1 focus</text>
+    <text x="0" y="414" class="cap">One both-tap from home.</text>
+    <text x="0" y="430" class="cap">Ring and hint name it. Home in 4 s.</text>
+  </g>
+
+  <!-- ============ ROW 2 ============ -->
+
+  <!-- Frame 6: hold menu -->
+  <g transform="translate(30,570)">
+    <use xlink:href="#glass" href="#glass"/>
+    <text x="8" y="36" class="t s28">Rest</text>
+    <line x1="0" y1="50.5" x2="170" y2="50.5" class="rule"/>
+    <text x="17" y="87" class="a glyph">&#8722;</text>
+    <text x="36" y="86" class="t s22">Short rest</text>
+    <text x="17" y="127" class="a glyph">+</text>
+    <text x="36" y="126" class="t s22">Long rest</text>
+    <line x1="0" y1="146.5" x2="170" y2="146.5" class="rule"/>
+    <text x="8" y="174" class="m s20">tap both</text>
+    <text x="8" y="200" class="t s22">Undo &#8722;7 HP</text>
+    <text x="8" y="236" class="m s20">hold both</text>
+    <text x="8" y="262" class="t s22">Sleep</text>
+    <rect x="8" y="280" width="154" height="4" rx="2" class="track"/>
+    <rect x="8" y="280" width="92" height="4" rx="2" class="a"/>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <text x="85" y="313" class="m s22 mid">closes</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">tap: undo / hold: sleep</text>
+    <text x="0" y="372" class="btn">short rest</text>
+    <text x="170" y="372" class="btn end">long rest</text>
+    <text x="0" y="398" class="capb">6. Hold menu (both, 1200 ms)</text>
+    <text x="0" y="414" class="cap">Everything rare lives here.</text>
+    <text x="0" y="430" class="cap">Closes itself after 4 s.</text>
+  </g>
+
+  <!-- Frame 7: short rest confirm -->
+  <g transform="translate(230,570)">
+    <use xlink:href="#glass" href="#glass"/>
+    <text x="8" y="34" class="t s28">Short rest</text>
+    <text x="8" y="62" class="m s20">Hit dice to spend</text>
+    <text x="85" y="130" class="t mid" font-size="72" font-weight="700">2</text>
+    <text x="85" y="158" class="m s22 mid">of 4 d10</text>
+    <text x="85" y="190" class="a s22 mid">Roll 2d10+6</text>
+    <text x="8" y="220" class="m s20">Resets:</text>
+    <text x="8" y="244" class="t s20">Surge, 2nd Wind</text>
+    <text x="8" y="276" class="m s20">tap both: back</text>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <text x="85" y="312" class="a mid" font-size="20" font-weight="700">hold both</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">hold: confirm / tap: back</text>
+    <text x="0" y="372" class="btn">fewer dice</text>
+    <text x="170" y="372" class="btn end">more dice</text>
+    <text x="0" y="398" class="capb">7. Short rest confirm</text>
+    <text x="0" y="414" class="cap">Stepper starts at 0. Roll real dice,</text>
+    <text x="0" y="430" class="cap">then enter the heal with plus.</text>
+  </g>
+
+  <!-- Frame 8: long rest confirm -->
+  <g transform="translate(430,570)">
+    <use xlink:href="#glass" href="#glass"/>
+    <text x="8" y="34" class="t s28">Long rest</text>
+    <line x1="0" y1="50.5" x2="170" y2="50.5" class="rule"/>
+    <text x="8" y="84" class="t s22">HP 17 &#8594; 40</text>
+    <text x="8" y="116" class="t s22">Slots full</text>
+    <text x="8" y="148" class="t s22">Surge</text>
+    <text x="8" y="180" class="t s22">2nd Wind</text>
+    <text x="8" y="212" class="t s22">Hit dice +2</text>
+    <text x="8" y="244" class="b s22">Temp cleared</text>
+    <text x="8" y="276" class="m s20">tap both: back</text>
+    <line x1="0" y1="290.5" x2="170" y2="290.5" class="rule"/>
+    <text x="17" y="314" class="glyph" fill="#3A3833">&#8722;</text>
+    <text x="153" y="314" class="glyph" fill="#3A3833">+</text>
+    <text x="85" y="312" class="a mid" font-size="20" font-weight="700">hold both</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">hold: confirm / tap: back</text>
+    <text x="0" y="372" class="btn">(unused)</text>
+    <text x="170" y="372" class="btn end">(unused)</text>
+    <text x="0" y="398" class="capb">8. Long rest confirm</text>
+    <text x="0" y="414" class="cap">Built from pack data. Here a 2014</text>
+    <text x="0" y="430" class="cap">style pack: half the hit dice back.</text>
+  </g>
+
+  <!-- Frame 9: 0 HP, death saves -->
+  <g transform="translate(630,570)">
+    <use xlink:href="#glass" href="#glass"/>
+    <use xlink:href="#status" href="#status"/>
+    <text x="85" y="122" class="r hero">0</text>
+    <text x="8" y="156" class="m s22">/ 40</text>
+    <rect x="8" y="166" width="154" height="8" rx="4" class="track"/>
+    <text x="85" y="201" class="r s22 mid">DEATH SAVES</text>
+    <rect x="2" y="212" width="166" height="74" rx="6" class="ring"/>
+    <text x="10" y="241" class="t s22">Pass</text>
+    <circle cx="100" cy="233" r="10" class="g"/>
+    <circle cx="126" cy="233" r="10" class="pipoff"/>
+    <circle cx="152" cy="233" r="10" class="pipoff"/>
+    <text x="10" y="275" class="t s22">Fail</text>
+    <circle cx="100" cy="267" r="10" class="r"/>
+    <circle cx="126" cy="267" r="10" class="r"/>
+    <circle cx="152" cy="267" r="10" class="pipoff"/>
+    <use xlink:href="#hintpm" href="#hintpm"/>
+    <text x="32" y="313" class="r s22">fail</text>
+    <text x="138" y="313" class="g s22 end">pass</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">both: to HP, then + heals</text>
+    <text x="0" y="372" class="btn">mark a failure</text>
+    <text x="170" y="372" class="btn end">mark a success</text>
+    <text x="0" y="398" class="capb">9. 0 HP: death-save mode</text>
+    <text x="0" y="414" class="cap">One pass, two fails marked.</text>
+    <text x="0" y="430" class="cap">Any heal above 0 ends the mode.</text>
+  </g>
+
+  <!-- Frame 10: transfer in progress -->
+  <g transform="translate(830,570)">
+    <use xlink:href="#glass" href="#glass"/>
+    <text x="85" y="52" class="m s22 mid">Receiving</text>
+    <text x="85" y="92" class="t s28 mid">Mara Vale</text>
+    <rect x="8" y="118" width="154" height="12" rx="6" class="track"/>
+    <rect x="8" y="118" width="95" height="12" rx="6" class="b"/>
+    <text x="85" y="192" class="t mid" font-size="48" font-weight="700">62%</text>
+    <text x="85" y="238" class="m s20 mid">Old sheet stays</text>
+    <text x="85" y="262" class="m s20 mid">until verified</text>
+    <line x1="0" y1="290.5" x2="170" y2="290.5" class="rule"/>
+    <text x="17" y="314" class="t glyph">&#8722;</text>
+    <text x="32" y="313" class="t s22">cancel</text>
+    <text x="153" y="314" class="glyph" fill="#3A3833">+</text>
+    <use xlink:href="#buttons" href="#buttons"/>
+    <text x="85" y="346" class="chord">both: ignored</text>
+    <text x="0" y="372" class="btn">cancel transfer</text>
+    <text x="170" y="372" class="btn end">(unused)</text>
+    <text x="0" y="398" class="capb">10. Transfer in progress</text>
+    <text x="0" y="414" class="cap">Shown after accepting with plus.</text>
+    <text x="0" y="430" class="cap">Failure keeps the old character.</text>
+  </g>
+</svg>
