@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnkeep v2: Ledger against Glance</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #17171a; color: #e8e6e0; font: 14px/1.4 system-ui, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+  h2 { font-size: 14px; margin: 16px 0 6px; color: #b8b6b0; }
+  button, select { font: inherit; background: #2b2b31; color: #e8e6e0; border: 1px solid #55555e; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button.on { background: #4FC3F7; color: #000; border-color: #4FC3F7; }
+  #wrap { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  #device { background: #2a2a2f; border-radius: 18px; padding: 16px 16px 14px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #screen { display: block; background: #000; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #screen { image-rendering: pixelated; }
+  #keys { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 0 6px; }
+  .hw { width: 76px; height: 76px; border-radius: 50%; font-size: 30px; font-weight: 700; touch-action: none; }
+  .hw.down, #both.down { background: #e8e6e0; color: #000; }
+  #both { touch-action: none; font-size: 12px; }
+  .keyhint { text-align: center; color: #8a8a85; font-size: 12px; margin-top: 6px; }
+  #panel { flex: 1; min-width: 320px; max-width: 640px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { border: 1px solid #3a3a42; padding: 3px 6px; text-align: left; }
+  #log { height: 220px; overflow: auto; background: #0e0e10; border: 1px solid #3a3a42; padding: 6px; font: 12px/1.45 Consolas, monospace; white-space: pre; }
+  #checks { font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; }
+  #status { color: #FFB020; min-height: 20px; }
+  p.cheat { margin: 0 0 8px; color: #c8c8cc; }
+</style>
+</head>
+<body>
+<h1>Turnkeep v2 prototype: two button grammars</h1>
+<div class="row">
+  <button id="g-ledger">Ledger</button>
+  <button id="g-glance">Glance</button>
+  <span>Throwaway design tooling. Synthetic characters. Switching keeps the character and drops pending input.</span>
+</div>
+<div id="wrap">
+  <div>
+    <div id="device">
+      <canvas id="screen" width="170" height="320"></canvas>
+      <div id="keys">
+        <button class="hw" id="btnL" aria-label="minus">-</button>
+        <button id="both" aria-label="both buttons">Both</button>
+        <button class="hw" id="btnR" aria-label="plus">+</button>
+      </div>
+    </div>
+    <div class="keyhint">Keys: F or Left = minus, J or Right = plus</div>
+  </div>
+  <div id="panel">
+    <div class="row">
+      <label>Character <select id="selChar" autocomplete="off"><option value="mara">Mara Vale</option><option value="bram">Bram Thorn</option></select></label>
+      <label>Scale <select id="selScale" autocomplete="off"><option value="auto">auto</option><option value="2">2x</option><option value="3">3x</option></select></label>
+      <label>Undo window (Ledger) <select id="selUndo" autocomplete="off"><option value="0">0 s</option><option value="3000">3 s</option><option value="5000" selected>5 s</option><option value="8000">8 s</option></select></label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="chkWake" autocomplete="off" checked> First press only wakes</label>
+      <button id="btnDim">Dim now</button>
+      <button id="btnReset">Reset</button>
+      <button id="btnCheck">Self-check</button>
+    </div>
+    <h2>Tasks (timer starts at first button-down)</h2>
+    <div class="row" id="tasks"></div>
+    <div id="status"></div>
+    <table>
+      <thead><tr><th>Task</th><th>Grammar</th><th>Gestures</th><th>Downs</th><th>Last input s</th><th>Saved s</th><th>Misses</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    <h2>Gesture log</h2>
+    <div id="log"></div>
+    <h2>Ledger cheat sheet</h2>
+    <p class="cheat">Minus hurts, plus heals (temp HP at full). Tap counts 1; hold counts 1 then jumps to fives; while holding, tap or hold the other button to add ones. The number applies itself 1.2 s after you let go. The opposite button steps it back. Tap both: drop a pending number (heal moves to temp, a passed save moves to heal), undo if you just committed, otherwise open pools, then step down the rows. On pools, minus spends and plus restores; the last row undoes older entries. Hold both for the rest sheet, let go, then minus for short or plus for long.</p>
+    <h2>Glance cheat sheet</h2>
+    <p class="cheat">Minus is less, plus is more. A tap opens a 4 s burst; inside it, holding jumps by fives and the opposite hold walks back to zero. With no burst open, holding minus is a short rest and holding plus is a long rest: hold until the ring closes, let go, then hold plus again to apply. Tap both is always next: save, then each row of page B, then back. Hold both to undo the last change, at any age; with a number still unsaved it only drops that number. At 0 HP tap plus for a pass, minus for a fail; hold plus to get up with 1 HP.</p>
+    <div id="checks"></div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ===================== CHARS ===================== */
+function deepFreeze(o) {
+  if (o && typeof o === 'object') { Object.keys(o).forEach(function (k) { deepFreeze(o[k]); }); Object.freeze(o); }
+  return o;
+}
+var RULES = { flags: 0x37, lrHpPct: 100, lrHdPct: 100, lrHdMin: 1 };
+var CHARS = deepFreeze({
+  mara: { name: 'MARA VALE', hpMax: 40, ac: 18, dc: 13, hdDie: 10, hdMax: 4, hdMod: 3, slots: [3],
+    res: [{ id: 1, label: '2nd Wind', short: '2W', max: 3, sr: 1, lr: 255 }, { id: 2, label: 'Surge', short: 'Surge', max: 1, sr: 255, lr: 255 }], rules: RULES },
+  bram: { name: 'BRAM THORN', hpMax: 24, ac: 18, dc: 13, hdDie: 8, hdMax: 3, hdMod: 2, slots: [4, 2],
+    res: [{ id: 1, label: 'Channel', short: 'Chan', max: 2, sr: 1, lr: 255 }, { id: 2, label: 'Flare', short: 'Flare', max: 3, sr: 0, lr: 255 }], rules: RULES }
+});
+
+/* ===================== core ===================== */
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+var core = (function () {
+  var KEYS = ['hp', 'temp', 'slots', 'res', 'hd', 'death', 'marks'];
+  function fresh(id) {
+    var d = CHARS[id], res = {};
+    d.res.forEach(function (r) { res[r.id] = r.max; });
+    return { id: id, hp: d.hpMax, temp: 0, slots: d.slots.slice(), res: res, hd: d.hdMax, death: [0, 0], marks: '', hist: [] };
+  }
+  function snap(c) { var o = {}; KEYS.forEach(function (k) { o[k] = c[k]; }); return clone(o); }
+  function same(a, b) { return JSON.stringify(snap(a)) === JSON.stringify(snap(b)); }
+  function damage(c, n) {
+    var o = clone(c), t = Math.min(o.temp, n);
+    o.temp -= t; o.hp = Math.max(0, o.hp - (n - t));
+    return o;
+  }
+  function heal(c, n) {
+    var o = clone(c);
+    o.hp = Math.min(CHARS[o.id].hpMax, o.hp + n);
+    if (o.hp > 0) { o.death = [0, 0]; o.marks = ''; }
+    return o;
+  }
+  function setTemp(c, n) { var o = clone(c); o.temp = Math.max(0, Math.min(999, n)); return o; }
+  function between(v, max) { return Math.max(0, Math.min(max, v)); }
+  function step(c, row, dir) {
+    var o = clone(c), d = CHARS[o.id];
+    if (row.kind === 'slot') o.slots[row.i] = between(o.slots[row.i] + dir, d.slots[row.i]);
+    else if (row.kind === 'res') o.res[row.id] = between(o.res[row.id] + dir, row.max);
+    else if (row.kind === 'hd') o.hd = between(o.hd + dir, d.hdMax);
+    else if (row.kind === 'temp') o.temp = between(o.temp + dir, 999);
+    return o;
+  }
+  function mark(c, kind) {
+    var o = clone(c), i = kind === 'P' ? 0 : 1;
+    if (o.death[i] < 3) { o.death[i] += 1; o.marks += kind; }
+    return o;
+  }
+  function unmark(c) {
+    var o = clone(c);
+    if (!o.marks.length) return o;
+    var k = o.marks.slice(-1), i = k === 'P' ? 0 : 1;
+    o.marks = o.marks.slice(0, -1); o.death[i] = Math.max(0, o.death[i] - 1);
+    return o;
+  }
+  /* A pass after stable, or a fail while stable, restarts the saves. */
+  function failFromStable(c) { var o = clone(c); o.death = [0, 1]; o.marks = 'F'; return o; }
+  function status(c) {
+    if (c.hp > 0) return 'up';
+    if (c.death[1] >= 3) return 'dead';
+    if (c.death[0] >= 3) return 'stable';
+    return 'dying';
+  }
+  function rest(c, kind) {
+    var o = clone(c), d = CHARS[o.id], f = d.rules.flags;
+    d.res.forEach(function (r) {
+      var n = kind === 'long' ? r.lr : r.sr;
+      o.res[r.id] = n === 255 ? r.max : Math.min(r.max, o.res[r.id] + n);
+    });
+    if (kind === 'short') {
+      if (f & 8) o.slots = d.slots.slice();
+      return o;
+    }
+    o.hp = Math.max(o.hp, Math.floor(d.hpMax * d.rules.lrHpPct / 100));
+    if (f & 16) o.temp = 0;
+    if (f & 1) o.slots = d.slots.slice();
+    var back = Math.max(d.rules.lrHdMin, Math.floor(d.hdMax * d.rules.lrHdPct / 100));
+    o.hd += Math.min(back, d.hdMax - o.hd);
+    o.death = [0, 0]; o.marks = '';
+    return o;
+  }
+  function diff(a, b) {
+    var d = CHARS[a.id], out = [];
+    function add(label, x, y) { if (x !== y) out.push(label + ' ' + x + '\u2192' + y); }
+    add('HP', a.hp, b.hp);
+    add('Temp', a.temp, b.temp);
+    a.slots.forEach(function (v, i) { add('Slot ' + (i + 1), v, b.slots[i]); });
+    d.res.forEach(function (r) { add(r.label, a.res[r.id], b.res[r.id]); });
+    add('Dice', a.hd, b.hd);
+    return out;
+  }
+  function sgn(n) { return (n > 0 ? '+' : '') + n; }
+  function labelFor(target, a, b) {
+    if (target === 'damage' || target === 'heal') return sgn((b.hp + b.temp) - (a.hp + a.temp));
+    if (target === 'temp') return 'TMP';
+    if (target === 'short') return 'SHORT';
+    if (target === 'long') return 'LONG';
+    if (target === 'death') return 'save';
+    if (target.indexOf('slot') === 0) { var i = +target.slice(4); return 'SL' + (i + 1) + ' ' + sgn(b.slots[i] - a.slots[i]); }
+    if (target.indexOf('res') === 0) {
+      var id = +target.slice(3), r = CHARS[a.id].res.filter(function (x) { return x.id === id; })[0];
+      return r.short + ' ' + sgn(b.res[id] - a.res[id]);
+    }
+    if (target === 'hd') return 'HD ' + sgn(b.hd - a.hd);
+    return target;
+  }
+  /* Returns c with the values of `next` and one (possibly coalesced) undo entry. */
+  function commit(c, next, target, t) {
+    var o = clone(next);
+    if (o.hp > 0) { o.death = [0, 0]; o.marks = ''; }
+    var hist = clone(c.hist);
+    if (same(c, o)) { o.hist = hist; return o; }
+    var last = hist[hist.length - 1];
+    var join = last && last.target === target && target !== 'short' && target !== 'long' && t - last.at <= 3000;
+    var before = join ? last.before : snap(c);
+    if (join) hist.pop();
+    if (JSON.stringify(before) !== JSON.stringify(snap(o))) {
+      var full = clone(before); full.id = c.id;
+      hist.push({ target: target, label: labelFor(target, full, o), before: before, at: t });
+    }
+    while (hist.length > 8) hist.shift();
+    o.hist = hist;
+    return o;
+  }
+  function undo(c) {
+    var o = clone(c), e = o.hist.pop();
+    if (!e) return o;
+    KEYS.forEach(function (k) { o[k] = e.before[k]; });
+    return o;
+  }
+  function lastEntry(c) { return c.hist.length ? c.hist[c.hist.length - 1] : null; }
+  function rows(id, grammar) {
+    var d = CHARS[id], out = [];
+    d.slots.forEach(function (m, i) { out.push({ kind: 'slot', i: i, label: 'Slot ' + (i + 1), max: m, target: 'slot' + i }); });
+    d.res.forEach(function (r) { out.push({ kind: 'res', id: r.id, label: r.label, max: r.max, target: 'res' + r.id }); });
+    if (grammar === 'glance') out.push({ kind: 'temp', label: 'Temp HP', max: 999, target: 'temp' });
+    out.push({ kind: 'hd', label: 'Hit dice', max: d.hdMax, target: 'hd' });
+    if (grammar === 'ledger') out.push({ kind: 'undo', label: 'UNDO' });
+    return out;
+  }
+  function value(c, row) {
+    if (row.kind === 'slot') return c.slots[row.i];
+    if (row.kind === 'res') return c.res[row.id];
+    if (row.kind === 'hd') return c.hd;
+    if (row.kind === 'temp') return c.temp;
+    return 0;
+  }
+  return { fresh: fresh, snap: snap, same: same, damage: damage, heal: heal, setTemp: setTemp, step: step, mark: mark, unmark: unmark,
+    failFromStable: failFromStable, status: status, rest: rest, diff: diff, commit: commit, undo: undo, lastEntry: lastEntry, rows: rows, value: value, sgn: sgn };
+})();
+
+/* ===================== filter ===================== */
+var FILTER = deepFreeze({
+  POLL: 20, PAIR: 100, GUARD: 100, CHORD_TAP_MAX: 500, CHORD_HOLD: 1200, SQUEEZE: 360,
+  ledger: { hold: 400, fourth: 2100, squeeze: true },
+  glance: { hold: 500, fourth: 1980, squeeze: false }
+});
+function filterInit() { return { mode: 'idle' }; }
+/* Pure: (filter state, raw levels, time, grammar) -> { f, events }. events[0] is always the tick. */
+function filterStep(prev, lv, t, grammar) {
+  var cfg = FILTER[grammar], f = clone(prev), out = [];
+  function emit(type, btn, at, extra) {
+    var e = { type: type, btn: btn, pressAt: at, t: t };
+    if (extra) Object.keys(extra).forEach(function (k) { e[k] = extra[k]; });
+    out.push(e);
+  }
+  function single(btn) { f = { mode: 'single', btn: btn, at: t, held: false, next: 900 }; }
+  function guard() { f = { mode: 'guard', at: f.at, upSince: (lv.L || lv.R) ? null : t }; }
+  if (f.mode === 'guard') {
+    if (lv.L || lv.R) f.upSince = null;
+    else if (f.upSince === null) f.upSince = t;
+    else if (t - f.upSince >= FILTER.GUARD) f = { mode: 'idle' };
+  } else if (f.mode === 'idle') {
+    if (lv.L && lv.R) f = { mode: 'chord', at: t, upAt: null };
+    else if (lv.L) single('L');
+    else if (lv.R) single('R');
+  } else if (f.mode === 'single') {
+    var p = f.btn, o = p === 'L' ? 'R' : 'L';
+    if (!lv[p]) {
+      emit(f.held ? 'release' : 'tap', p, f.at);
+      f = { mode: 'idle' };
+      if (lv[o]) single(o);
+    } else if (lv[o]) {
+      var dt = t - f.at;
+      if (!f.held && dt <= FILTER.PAIR) f = { mode: 'chord', at: f.at, upAt: null };
+      else if (!f.held && dt < cfg.hold) { emit('cancel', 'B', f.at); guard(); }
+      else {
+        if (!f.held) emit('holdStart', p, f.at);
+        if (cfg.squeeze) {
+          emit('squeeze', p, f.at, { auto: false });
+          f = { mode: 'squeeze', btn: p, at: f.at, next: t + FILTER.SQUEEZE, other: true };
+        } else { emit('cancel', 'B', f.at); guard(); }
+      }
+    } else {
+      var age = t - f.at;
+      if (!f.held && age >= cfg.hold) { f.held = true; emit('holdStart', p, f.at); }
+      else if (f.held && age >= f.next) {
+        emit('repeat', p, f.at);
+        f.next = f.next < 1700 ? f.next + 400 : (f.next === 1700 ? cfg.fourth : f.next + 280);
+      }
+    }
+  } else if (f.mode === 'squeeze') {
+    var q = f.btn === 'L' ? 'R' : 'L';
+    if (!lv[f.btn]) { emit('release', f.btn, f.at); guard(); }
+    else {
+      if (lv[q] && !f.other) { emit('squeeze', f.btn, f.at, { auto: false }); f.next = t + FILTER.SQUEEZE; }
+      else if (lv[q] && t >= f.next) { emit('squeeze', f.btn, f.at, { auto: true }); f.next += FILTER.SQUEEZE; }
+      f.other = lv[q];
+    }
+  } else if (f.mode === 'chord') {
+    var both = lv.L && lv.R, none = !lv.L && !lv.R;
+    if (f.upAt === null && both) {
+      if (t - f.at >= FILTER.CHORD_HOLD) { emit('chordHold', 'B', f.at); guard(); }
+    } else {
+      if (f.upAt === null) f.upAt = t;
+      if (f.upAt - f.at > FILTER.CHORD_TAP_MAX) { emit('cancel', 'B', f.at); guard(); }
+      else if (none) { emit('chordTap', 'B', f.at); guard(); }
+    }
+  }
+  var tick = { type: 'tick', down: !!(lv.L || lv.R), t: t, pressAt: f.at === undefined ? t : f.at,
+    chord: (f.mode === 'chord' && f.upAt === null) ? { since: f.at } : null };
+  out.unshift(tick);
+  return { f: f, events: out };
+}
+
+/* ===================== ledger ===================== */
+var ledger = (function () {
+  function init(c, cfg) {
+    return { c: clone(c), undoMs: cfg.undoMs, view: 'hp', pend: null, hold: null, row: 0, poolsAt: 0, sheet: null,
+      fresh: null, lockUntil: 0, noRestBefore: 0, ring: null, toast: null, note: '' };
+  }
+  function dirOf(btn) { return btn === 'L' ? -1 : 1; }
+  function sign(target) { return (target === 'DAMAGE' || target === 'FAIL') ? -1 : 1; }
+  function startTarget(c, btn) {
+    var st = core.status(c);
+    if (st === 'dead') return btn === 'L' ? null : 'HEAL';
+    if (btn === 'L') return st === 'up' ? 'DAMAGE' : 'FAIL';
+    if (st === 'dying') return 'PASS';
+    if (st === 'stable') return 'HEAL';
+    return c.hp >= CHARS[c.id].hpMax ? 'TEMP' : 'HEAL';
+  }
+  function wall(c, target, held) {
+    if (target === 'DAMAGE') return held ? c.hp + c.temp : 999;
+    if (target === 'HEAL') return CHARS[c.id].hpMax - c.hp;
+    if (target === 'TEMP') return 999;
+    var st = core.status(c);
+    if (target === 'FAIL') return st === 'stable' ? 1 : 3 - c.death[1];
+    return 3 - c.death[0];
+  }
+  function isMark(target) { return target === 'PASS' || target === 'FAIL'; }
+  function applyPending(c, p) {
+    if (!p || p.n === 0) return clone(c);
+    if (p.target === 'DAMAGE') return core.damage(c, p.n);
+    if (p.target === 'HEAL') return core.heal(c, p.n);
+    if (p.target === 'TEMP') return core.setTemp(c, Math.max(c.temp, p.n));
+    var o = clone(c);
+    if (p.target === 'FAIL' && core.status(c) === 'stable') return core.failFromStable(c);
+    for (var i = 0; i < p.n; i++) o = core.mark(o, p.target === 'PASS' ? 'P' : 'F');
+    return o;
+  }
+  function commitPending(s, t) {
+    var p = s.pend;
+    if (!p) return;
+    s.pend = null; s.hold = null;
+    var next = applyPending(s.c, p);
+    if (core.same(s.c, next)) { s.note = 'nothing to apply'; return; }
+    var wasUp = s.c.hp > 0;
+    var target = isMark(p.target) ? 'death' : p.target.toLowerCase();
+    s.c = core.commit(s.c, next, target, t);
+    s.fresh = t;
+    if (wasUp && s.c.hp === 0) s.lockUntil = t + 1500;
+    if (p.target === 'TEMP') s.toast = { text: 'TEMP ' + s.c.temp, until: t + 2500 };
+    s.note = 'committed ' + p.target + ' ' + p.n;
+  }
+  function freshUndo(s, t) {
+    return s.view === 'hp' && s.fresh !== null && t - s.fresh <= s.undoMs && s.undoMs > 0 && s.c.hist.length > 0;
+  }
+  function doUndo(s, t) {
+    var e = core.lastEntry(s.c);
+    s.c = core.undo(s.c);
+    if (s.c.hp > 0) s.lockUntil = 0;
+    s.fresh = t;
+    s.toast = { text: 'UNDID ' + e.label, until: t + 2500 };
+    s.note = 'undo ' + e.label;
+  }
+  function setN(s, n, held) {
+    var p = s.pend;
+    if (n > p.n) n = Math.max(p.n, Math.min(n, wall(s.c, p.target, held)));
+    p.n = Math.max(0, n);
+  }
+  function describe(p) { return p.target + ' ' + core.sgn(sign(p.target) * p.n); }
+
+  function count(s, g) {
+    var dir = dirOf(g.btn), p = s.pend;
+    if (g.type === 'tap' || g.type === 'holdStart') {
+      var held = g.type === 'holdStart';
+      var back = !!p && sign(p.target) !== dir;
+      if (back && p.n === 0 && !held) { s.pend = p = null; back = false; }
+      if (!p) {
+        var target = startTarget(s.c, g.btn);
+        if (!target) { s.note = 'nothing (dead)'; return; }
+        s.pend = p = { target: target, n: 0, idleSince: g.t };
+      }
+      if (held) s.hold = { btn: g.btn, back: back };
+      setN(s, p.n + (back ? -1 : 1), held);
+    } else if (g.type === 'repeat') {
+      if (!p || !s.hold || isMark(p.target)) return;
+      setN(s, s.hold.back ? Math.ceil(p.n / 5) * 5 - 5 : Math.floor(p.n / 5) * 5 + 5, true);
+    } else if (g.type === 'squeeze') {
+      if (!p || !s.hold || isMark(p.target)) return;
+      var next = p.n + (s.hold.back ? -1 : 1);
+      if (g.auto && next % 5 === 0) return;
+      setN(s, next, true);
+    }
+    p.idleSince = g.t;
+    s.note = describe(p);
+  }
+
+  function poolStep(s, g) {
+    if (g.type !== 'tap' && g.type !== 'holdStart') return;
+    var row = core.rows(s.c.id, 'ledger')[s.row];
+    s.poolsAt = g.t;
+    if (row.kind === 'undo') {
+      if (g.btn === 'L' && s.c.hist.length) doUndo(s, g.t);
+      else s.note = 'nothing';
+      return;
+    }
+    var next = core.step(s.c, row, dirOf(g.btn));
+    if (core.same(s.c, next)) { s.note = row.label + ' at limit'; return; }
+    s.c = core.commit(s.c, next, row.target, g.t);
+    s.fresh = g.t;
+    s.note = row.label + ' ' + core.value(s.c, row) + '/' + row.max;
+  }
+
+  function chordTap(s, t) {
+    if (s.view === 'rest') { s.view = 'hp'; s.sheet = null; s.fresh = null; s.note = 'sheet closed'; return; }
+    var p = s.pend;
+    if (p) {
+      if (p.target === 'HEAL') { p.target = 'TEMP'; p.idleSince = t; s.note = 'retarget: ' + describe(p); }
+      else if (p.target === 'PASS') {
+        p.target = 'HEAL'; p.n = Math.min(p.n, wall(s.c, 'HEAL', false)); p.idleSince = t; s.note = 'retarget: ' + describe(p);
+      } else { s.note = 'dropped ' + describe(p); s.pend = null; s.hold = null; }
+      return;
+    }
+    if (s.view === 'pools') {
+      s.row += 1; s.poolsAt = t;
+      if (s.row >= core.rows(s.c.id, 'ledger').length) { s.view = 'hp'; s.row = 0; s.fresh = null; s.note = 'HP page'; }
+      else s.note = 'row ' + (s.row + 1);
+      return;
+    }
+    if (freshUndo(s, t)) { doUndo(s, t); return; }
+    s.view = 'pools'; s.row = 0; s.poolsAt = t; s.fresh = null; s.note = 'pools';
+  }
+
+  function tick(s, g) {
+    var t = g.t;
+    s.ring = null;
+    if (g.chord && s.view !== 'rest' && g.chord.since >= s.noRestBefore && t - g.chord.since >= 500)
+      s.ring = { label: 'REST', frac: Math.min(1, (t - g.chord.since - 500) / 700) };
+    if (g.down) {
+      if (s.pend) s.pend.idleSince = t;
+      s.poolsAt = t;
+    }
+    if (s.view === 'rest') {
+      var h = s.sheet;
+      if (g.down) h.upSince = null;
+      else if (h.upSince === null) h.upSince = t;
+      else if (h.armedAt === null && t - h.upSince >= 300) h.armedAt = t;
+      if (!g.down && t - h.openedAt >= 6000) { s.view = 'hp'; s.sheet = null; s.note = 'sheet timed out'; }
+    }
+    if (s.pend && !g.down && t - s.pend.idleSince >= (s.pend.target === 'TEMP' ? 2500 : 1200)) commitPending(s, t);
+    if (s.view === 'pools' && !g.down && t - s.poolsAt >= 10000) { s.view = 'hp'; s.row = 0; s.fresh = null; s.note = 'pools timed out'; }
+    if (s.toast && t >= s.toast.until) s.toast = null;
+  }
+
+  function reduce(state, g, t) {
+    var s = clone(state);
+    s.note = '';
+    if (g.type === 'tick') { tick(s, g); return s; }
+    if (g.type === 'cancel') { s.hold = null; s.ring = null; s.note = 'cancelled'; return s; }
+    if (g.type === 'chordTap') { chordTap(s, t); return s; }
+    if (g.type === 'chordHold') {
+      s.ring = null;
+      if (s.view === 'rest') return s;
+      if (g.pressAt < s.noRestBefore) { s.note = 'too soon after wake'; return s; }
+      commitPending(s, t);
+      s.view = 'rest'; s.fresh = null; s.row = 0;
+      s.sheet = { openedAt: t, upSince: null, armedAt: null };
+      s.note = 'rest sheet';
+      return s;
+    }
+    if (g.pressAt < s.lockUntil) { s.note = 'locked out (just dropped)'; return s; }
+    if (g.type === 'release') { s.hold = null; if (s.pend) s.pend.idleSince = t; return s; }
+    if (s.view === 'rest') {
+      if ((g.type === 'tap' || g.type === 'holdStart') && s.sheet.armedAt !== null && g.pressAt >= s.sheet.armedAt) {
+        var kind = g.btn === 'L' ? 'short' : 'long';
+        s.c = core.commit(s.c, core.rest(s.c, kind), kind, t);
+        s.view = 'hp'; s.sheet = null; s.fresh = t;
+        s.toast = { text: kind.toUpperCase() + ' REST', until: t + 2500 };
+        s.note = kind + ' rest applied';
+      } else s.note = 'sheet not ready';
+      return s;
+    }
+    if (s.view === 'pools') { poolStep(s, g); return s; }
+    count(s, g);
+    return s;
+  }
+  function busy(s) { return !!s.pend || s.view !== 'hp'; }
+  function settled(s) { return !s.pend && s.view !== 'rest'; }
+  return { init: init, reduce: reduce, busy: busy, settled: settled, applyPending: applyPending, sign: sign, freshUndo: freshUndo };
+})();
+
+/* ===================== glance ===================== */
+var glance = (function () {
+  function init(c) {
+    return { c: clone(c), view: 'A', burst: null, hold: null, row: 0, bAt: 0, confirm: null, arm: null, ignoreRepeat: false,
+      lockUntil: 0, noRestBefore: 0, ring: null, chordRing: null, toast: null, note: '' };
+  }
+  function dirOf(btn) { return btn === 'L' ? -1 : 1; }
+  function project(c, d) { return d < 0 ? core.damage(c, -d) : (d > 0 ? core.heal(c, d) : clone(c)); }
+  function commitBurst(s, t) {
+    var b = s.burst;
+    if (!b) return;
+    s.burst = null; s.hold = null;
+    var next = project(s.c, b.delta);
+    if (core.same(s.c, next)) return;
+    var wasUp = s.c.hp > 0;
+    s.c = core.commit(s.c, next, b.delta < 0 ? 'damage' : 'heal', t);
+    if (s.c.hp === 0 && (wasUp || b.delta < 0)) s.lockUntil = t + 1500;
+    s.note = 'saved ' + core.sgn(b.delta);
+  }
+  function clampDelta(s, next, held) {
+    var cur = s.burst.delta;
+    if (next > 0) next = Math.min(next, CHARS[s.c.id].hpMax - s.c.hp);
+    else if (next < 0 && held) next = -Math.min(-next, Math.max(s.c.hp + s.c.temp, -cur));
+    return next;
+  }
+  function jump(s, dir, mode) {
+    var d = s.burst.delta, a = Math.abs(d), next;
+    if (mode === 'back') next = Math.sign(d) * Math.max(0, Math.ceil(a / 5) * 5 - 5);
+    else next = dir * (Math.floor(a / 5) * 5 + 5);
+    s.burst.delta = clampDelta(s, next, true);
+  }
+  function burstInput(s, g) {
+    var dir = dirOf(g.btn);
+    if (!s.burst) s.burst = { delta: 0, lastAt: g.t };
+    s.burst.lastAt = g.t;
+    if (g.type === 'tap') s.burst.delta = clampDelta(s, s.burst.delta + dir, false);
+    else if (g.type === 'holdStart') {
+      var mode = (s.burst.delta !== 0 && Math.sign(s.burst.delta) !== dir) ? 'back' : 'fwd';
+      s.hold = { mode: mode };
+      jump(s, dir, mode);
+    } else if (g.type === 'repeat') {
+      if (!s.hold) return;
+      jump(s, dir, s.hold.mode);
+    }
+    s.note = 'burst ' + core.sgn(s.burst.delta);
+  }
+  function saveMarks(s, next, t, note) {
+    s.c = core.commit(s.c, next, 'death', t);
+    s.note = note + ' (' + s.c.death[0] + ' pass, ' + s.c.death[1] + ' fail)';
+  }
+  function downInput(s, g) {
+    var st = core.status(s.c);
+    if (g.type === 'tap') {
+      if (st === 'dead') { s.note = 'nothing (dead)'; return; }
+      if (g.btn === 'L') saveMarks(s, st === 'stable' ? core.failFromStable(s.c) : core.mark(s.c, 'F'), g.t, 'fail');
+      else if (st === 'dying') saveMarks(s, core.mark(s.c, 'P'), g.t, 'pass');
+      else s.note = 'nothing (stable)';
+    } else if (g.type === 'holdStart') {
+      if (g.btn === 'L') saveMarks(s, core.unmark(s.c), g.t, 'removed mark');
+      else if (st === 'dead') s.arm = { kind: 'revive', pressAt: g.pressAt };
+      else {
+        s.burst = { delta: 1, lastAt: g.t };
+        s.ignoreRepeat = true;
+        s.note = 'up with 1 HP';
+      }
+    }
+  }
+  function pageB(s, g) {
+    if (g.type !== 'tap' && g.type !== 'holdStart' && g.type !== 'repeat') return;
+    var row = core.rows(s.c.id, 'glance')[s.row], dir = dirOf(g.btn);
+    s.bAt = g.t;
+    var next;
+    if (row.kind === 'temp' && g.type !== 'tap') {
+      var v = s.c.temp;
+      next = core.setTemp(s.c, dir > 0 ? Math.floor(v / 5) * 5 + 5 : Math.ceil(v / 5) * 5 - 5);
+    } else next = core.step(s.c, row, dir);
+    if (core.same(s.c, next)) { s.note = row.label + ' at limit'; return; }
+    s.c = core.commit(s.c, next, row.target, g.t);
+    s.note = row.label + ' ' + core.value(s.c, row);
+  }
+  function chordTap(s, t) {
+    if (s.view === 'confirm') { s.note = 'ignored on confirm'; return; }
+    if (s.burst) { commitBurst(s, t); s.view = 'B'; s.row = 0; s.bAt = t; s.note = 'saved, page B'; return; }
+    if (s.view === 'A') { s.view = 'B'; s.row = 0; s.bAt = t; s.note = 'page B'; return; }
+    s.row += 1; s.bAt = t;
+    if (s.row >= core.rows(s.c.id, 'glance').length) { s.view = 'A'; s.row = 0; s.note = 'page A'; }
+    else s.note = 'row ' + (s.row + 1);
+  }
+  function undoLabel(s) {
+    if (s.burst && s.burst.delta !== 0) return 'UNDO ' + core.sgn(s.burst.delta);
+    var e = core.lastEntry(s.c);
+    return e ? 'UNDO ' + e.label : 'NO UNDO';
+  }
+  function chordHold(s, t) {
+    if (s.view === 'confirm') { s.note = 'ignored on confirm'; return; }
+    /* "UNDO -1" on the ring means the unsaved number only: drop it and leave history alone */
+    var open = s.burst ? s.burst.delta : 0;
+    s.burst = null; s.hold = null;
+    if (open !== 0) {
+      s.toast = { text: 'UNDID ' + core.sgn(open), until: t + 2500 };
+      s.note = 'dropped unsaved ' + core.sgn(open);
+      return;
+    }
+    var e = core.lastEntry(s.c);
+    if (!e) { s.note = 'nothing to undo'; return; }
+    s.c = core.undo(s.c);
+    /* 5: back above 0 HP, so the just-dropped lockout no longer applies */
+    if (s.c.hp > 0) s.lockUntil = 0;
+    s.toast = { text: 'UNDID ' + e.label, until: t + 2500 };
+    s.note = 'undo ' + e.label;
+  }
+  function tick(s, g) {
+    var t = g.t;
+    s.ring = null; s.chordRing = null;
+    if (g.down) {
+      if (s.burst) s.burst.lastAt = t;
+      s.bAt = t;
+    }
+    if (s.arm && g.down) {
+      var held = t - s.arm.pressAt;
+      if (held >= 1500) {
+        if (s.arm.kind === 'revive') {
+          s.c = core.commit(s.c, core.heal(s.c, 1), 'heal', t);
+          s.note = 'revived';
+        } else {
+          s.view = 'confirm';
+          s.confirm = { kind: s.arm.kind, openedAt: t, upSince: null, armedAt: null, flash: 0 };
+          s.note = 'confirm ' + s.arm.kind + ' rest';
+        }
+        s.arm = null;
+      } else if (held >= 500) s.ring = { label: s.arm.kind.toUpperCase(), frac: (held - 500) / 1000, kind: s.arm.kind };
+    }
+    if (g.chord && s.view !== 'confirm' && t - g.chord.since >= 500)
+      s.chordRing = { label: undoLabel(s), frac: Math.min(1, (t - g.chord.since - 500) / 700) };
+    if (s.view === 'confirm') {
+      var c = s.confirm;
+      if (g.down) c.upSince = null;
+      else if (c.upSince === null) c.upSince = t;
+      else if (c.armedAt === null && t - c.upSince >= 300) c.armedAt = t;
+      if (!g.down && t - c.openedAt >= 6000) { s.view = 'A'; s.confirm = null; s.note = 'confirm timed out'; }
+    }
+    if (s.burst && !g.down && t - s.burst.lastAt >= 4000) commitBurst(s, t);
+    if (s.view === 'B' && !g.down && t - s.bAt >= 10000) { s.view = 'A'; s.row = 0; s.note = 'page B timed out'; }
+    if (s.toast && t >= s.toast.until) s.toast = null;
+  }
+  function reduce(state, g, t) {
+    var s = clone(state);
+    s.note = '';
+    if (g.type === 'tick') { tick(s, g); return s; }
+    if (g.type === 'chordTap') { chordTap(s, t); return s; }
+    if (g.type === 'chordHold') { s.chordRing = null; chordHold(s, t); return s; }
+    if (g.type === 'cancel') { s.arm = null; s.hold = null; s.ignoreRepeat = false; s.ring = null; s.chordRing = null; s.note = 'cancelled'; return s; }
+    if (g.type === 'release') {
+      if (s.arm) { s.note = 'released: no ' + s.arm.kind; s.arm = null; s.ring = null; }
+      s.hold = null; s.ignoreRepeat = false;
+      if (s.burst) s.burst.lastAt = t;
+      return s;
+    }
+    if (g.type === 'squeeze') return s;
+    if (g.pressAt < s.lockUntil) { s.note = 'locked out (just dropped)'; return s; }
+    if (s.view === 'confirm') {
+      var c = s.confirm;
+      if (g.type === 'repeat') return s;
+      if (c.armedAt === null || g.pressAt < c.armedAt) { s.note = 'confirm not ready'; return s; }
+      if (g.btn === 'L') { s.view = 'A'; s.confirm = null; s.note = 'rest cancelled'; }
+      else if (g.type === 'tap') { c.flash = t + 800; s.note = 'tap: hold to apply'; }
+      else {
+        s.c = core.commit(s.c, core.rest(s.c, c.kind), c.kind, t);
+        s.toast = { text: c.kind.toUpperCase() + ' REST', until: t + 2500 };
+        s.note = c.kind + ' rest applied';
+        s.view = 'A'; s.confirm = null;
+      }
+      return s;
+    }
+    if (s.view === 'B') { pageB(s, g); return s; }
+    if (g.type === 'repeat' && s.ignoreRepeat) return s;
+    if (s.burst) { burstInput(s, g); return s; }
+    if (s.c.hp === 0) { downInput(s, g); return s; }
+    if (g.type === 'tap') burstInput(s, g);
+    else if (g.type === 'holdStart') {
+      if (g.pressAt < s.noRestBefore) s.note = 'too soon after wake';
+      else {
+        s.arm = { kind: g.btn === 'L' ? 'short' : 'long', pressAt: g.pressAt };
+        s.note = 'rest ring';
+      }
+    }
+    return s;
+  }
+  function busy(s) { return !!s.burst || s.view !== 'A' || !!s.arm; }
+  function settled(s) { return !s.burst && s.view !== 'confirm' && !s.arm; }
+  return { init: init, reduce: reduce, busy: busy, settled: settled, project: project };
+})();
+
+/* ===================== app: dim and wake, pure ===================== */
+var GRAMMARS = { ledger: ledger, glance: glance };
+function appInit(g, c, cfg) {
+  return { g: g, s: GRAMMARS[g].init(c, cfg), wake: cfg.wake, dim: !!cfg.dim, noDim: !!cfg.noDim, lastAt: cfg.now || 0, swallowAt: null, awakeUntil: 0, note: '' };
+}
+/* Never dim over anything pending or open, nor while a task waits for its first press. */
+function canDim(a) { return !a.noDim && !GRAMMARS[a.g].busy(a.s); }
+function appReduce(state, ev, t) {
+  var a = clone(state), G = GRAMMARS[a.g];
+  a.note = '';
+  if (ev.type === 'tick') {
+    var tick = ev;
+    if (ev.down) {
+      a.lastAt = t;
+      a.noDim = false;
+      if (a.dim) {
+        a.dim = false;
+        a.s.noRestBefore = t + 1000;
+        if (a.wake) { a.swallowAt = t; a.awakeUntil = t + 1000; a.note = 'woke: press consumed'; }
+        else a.note = 'woke: press counts';
+      }
+    }
+    if (a.swallowAt !== null && ev.chord && ev.chord.since <= a.swallowAt) {
+      tick = clone(ev); tick.chord = null;
+    }
+    a.s = G.reduce(a.s, tick, t);
+    if (a.s.note) a.note = a.s.note;
+    if (!ev.down && !a.dim && canDim(a) && t - a.lastAt >= 20000) a.dim = true;
+    return a;
+  }
+  if (a.swallowAt !== null && ev.pressAt <= a.swallowAt) { a.note = 'consumed'; return a; }
+  a.s = G.reduce(a.s, ev, t);
+  a.note = a.s.note;
+  return a;
+}
+
+/* ===================== runner: queued edges sampled every 20 ms ===================== */
+function makeRunner(app) {
+  var r = { app: app, f: filterInit(), levels: { L: false, R: false }, queue: [] };
+  r.edge = function (t, side, down) { r.queue.push([t, side, !!down]); };
+  r.releaseAll = function () { r.queue = []; r.levels = { L: false, R: false }; };
+  /* The page stalled and edges may be lost: forget the buttons and cancel whatever a hold had armed. */
+  r.stall = function (t) {
+    r.releaseAll(); r.f = filterInit();
+    r.app = appReduce(r.app, { type: 'cancel', btn: 'B', pressAt: t, t: t }, t);
+  };
+  r.step = function (t) {
+    var changed = { L: false, R: false }, keep = [];
+    r.queue.forEach(function (e) {
+      var side = e[1];
+      /* at most one level change per side per poll, so a very short press still lasts one poll */
+      if (e[0] <= t && !changed[side]) {
+        if (r.levels[side] !== e[2]) { r.levels[side] = e[2]; changed[side] = true; }
+      } else {
+        if (e[0] <= t) changed[side] = true;
+        keep.push(e);
+      }
+    });
+    r.queue = keep;
+    var res = filterStep(r.f, r.levels, t, r.app.g), out = [];
+    r.f = res.f;
+    res.events.forEach(function (ev) {
+      r.app = appReduce(r.app, ev, t);
+      out.push({ ev: ev, note: r.app.note });
+    });
+    return out;
+  };
+  return r;
+}
+
+/* ===================== draw ===================== */
+var draw = (function () {
+  var SANS = '"Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif';
+  var MONO = 'Consolas,"IBM Plex Mono","DejaVu Sans Mono",monospace';
+  var WHITE = '#E8E6E0', MUTED = '#8A8A85', AMBER = '#FFB020', RED = '#FF5A4F', GREEN = '#4CD97B', CYAN = '#4FC3F7';
+  function band(c) {
+    var max = CHARS[c.id].hpMax;
+    if (c.hp === 0) return { colour: RED, word: 'DOWN' };
+    if (c.hp * 4 <= max) return { colour: RED, word: 'LOW' };
+    if (c.hp * 2 <= max) return { colour: AMBER, word: 'HURT' };
+    return { colour: WHITE, word: '' };
+  }
+  function painter(ctx) {
+    var over = [];
+    function text(str, x, y, size, o) {
+      o = o || {};
+      if (size < 20) throw new Error('text below 20 px: ' + str);
+      str = String(str);
+      ctx.font = (o.bold ? 'bold ' : '') + size + 'px ' + (o.mono ? MONO : SANS);
+      if (o.max) while (str.length > 1 && ctx.measureText(str).width * 0.8 > o.max) str = str.slice(0, -1);
+      var w = ctx.measureText(str).width, squeeze = o.max && w > o.max, align = o.align || 'left';
+      if (squeeze) w = o.max;
+      var left = align === 'center' ? x - w / 2 : (align === 'right' ? x - w : x);
+      if (left < 3.5 || left + w > 166.5) over.push(str + ' [' + Math.round(left) + ' to ' + Math.round(left + w) + ']');
+      ctx.fillStyle = o.colour || WHITE; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      if (squeeze) ctx.fillText(str, left, y, o.max); else ctx.fillText(str, left, y);
+      return w;
+    }
+    function rect(x, y, w, h, colour) { ctx.fillStyle = colour; ctx.fillRect(x, y, w, h); }
+    function pip(x, y, full, colour, square) {
+      ctx.lineWidth = 2; ctx.strokeStyle = full ? colour : '#6a6a70'; ctx.fillStyle = colour;
+      ctx.beginPath();
+      if (square) ctx.rect(x - 6, y - 6, 12, 12);
+      else ctx.arc(x, y, 6, 0, Math.PI * 2);
+      if (full) ctx.fill();
+      ctx.stroke();
+    }
+    function ring(label, frac, colour) {
+      rect(0, 30, 170, 244, 'rgba(0,0,0,0.88)');
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#33333a'; ctx.beginPath(); ctx.arc(85, 110, 62, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = colour; ctx.beginPath(); ctx.arc(85, 110, 62, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, frac))); ctx.stroke();
+      text(label, 85, 118, 22, { align: 'center', bold: true, max: 108 });
+    }
+    /* the longer hint if it fits the panel, else the short one */
+    function fit(long, short) { ctx.font = '20px ' + SANS; return ctx.measureText(long).width <= 160 ? long : short; }
+    function holdHint(left, right) {
+      text(left, 6, 316, 20, { colour: MUTED });
+      text(right, 164, 316, 20, { colour: MUTED, align: 'right' });
+      ctx.lineWidth = 2; ctx.strokeStyle = MUTED; ctx.beginPath(); ctx.arc(88, 309, 6, -Math.PI / 3, Math.PI * 1.4); ctx.stroke();
+    }
+    return { text: text, rect: rect, pip: pip, ring: ring, fit: fit, holdHint: holdHint, over: over };
+  }
+  /* toast: used by the pool pages, where it takes the second hint line and covers no row */
+  function hints(P, a, b, toast) {
+    P.rect(0, 274, 170, 46, '#000');
+    P.rect(4, 275, 162, 1, '#2c2c30');
+    P.text(a, 85, 295, 20, { align: 'center', colour: WHITE });
+    if (toast) {
+      P.rect(4, 297, 162, 23, '#1f3a4a');
+      P.text(toast, 85, 316, 20, { align: 'center', bold: true, max: 160 });
+    } else P.text(b, 85, 316, 20, { align: 'center', colour: MUTED });
+  }
+  /* The main screen. o: {title, titleColour, shown (projected core), base, delta (string or null), deltaColour, subWas, drain, pendingMarks} */
+  function main(P, o) {
+    var c = o.shown, d = CHARS[c.id], b = band(c), st = core.status(c);
+    P.text(o.title || d.name, 6, 21, 20, { bold: true, colour: o.titleColour || WHITE, max: 110 });
+    if (b.word) P.text(b.word, 165, 21, 20, { bold: true, align: 'right', colour: b.colour });
+    var hero = String(c.hp);
+    P.text(hero, 85, 110, hero.length > 2 ? 90 : 104, { align: 'center', bold: true, mono: true, colour: b.colour });
+    if (o.delta !== null) {
+      P.text(o.delta, 8, 145, 28, { bold: true, colour: o.deltaColour });
+      P.text(o.was, 162, 144, 20, { align: 'right', colour: MUTED });
+    } else {
+      var left = st === 'dead' ? 'DEAD' : (st === 'stable' ? 'STABLE' : 'of ' + d.hpMax);
+      P.text(left, 8, 142, 22, { colour: MUTED });
+      if (c.temp) P.text('+' + c.temp + ' temp', 162, 142, 22, { align: 'right', colour: CYAN });
+    }
+    var W = 154, max = d.hpMax;
+    P.rect(8, 152, W, 10, '#26262a');
+    var fill = Math.round(W * c.hp / max);
+    var baseFill = Math.round(W * o.base.hp / max);
+    if (baseFill > fill) P.rect(8 + fill, 152, baseFill - fill, 10, '#7a2a26');
+    P.rect(8, 152, fill, 10, b.colour === WHITE ? GREEN : b.colour);
+    if (c.temp) P.rect(8 + fill, 152, Math.min(W - fill, Math.round(W * c.temp / max)), 10, CYAN);
+    if (c.temp && fill >= W) P.rect(8, 159, Math.min(W, Math.round(W * c.temp / max)), 3, CYAN);
+    P.rect(8 + Math.round(W / 4), 152, 1, 10, '#000'); P.rect(8 + W / 2, 152, 1, 10, '#000');
+    P.text('AC', 8, 192, 20, { colour: MUTED }); P.text(d.ac, 38, 193, 28, { bold: true });
+    P.text('DC', 92, 192, 20, { colour: MUTED }); P.text(d.dc, 122, 193, 28, { bold: true });
+    P.rect(8, 200, 154, 1, '#2c2c30');
+    if (c.hp === 0) {
+      [['PASS', 0, 228, false], ['FAIL', 1, 258, true]].forEach(function (r) {
+        P.text(r[0], 8, r[2], 20, { colour: MUTED });
+        for (var i = 0; i < 3; i++) {
+          var full = i < c.death[r[1]], pending = full && i >= o.base.death[r[1]];
+          P.pip(100 + i * 24, r[2] - 7, full, pending ? AMBER : (r[1] ? RED : GREEN), r[3]);
+        }
+      });
+    } else {
+      var pools = core.rows(c.id, 'glance').filter(function (r) { return r.kind === 'slot' || r.kind === 'res'; }).slice(0, 2);
+      pools.forEach(function (r, k) {
+        if (k === 1 && o.toast) return;
+        var y = 226 + k * 28, v = core.value(c, r);
+        P.text(r.label, 8, y, 20, { colour: '#B8B6B0', max: 140 - r.max * 16 + 2 });
+        for (var i = 0; i < r.max; i++) P.pip(156 - (r.max - 1 - i) * 16, y - 7, i < v, WHITE, false);
+      });
+    }
+    if (o.toast) {
+      /* at 0 HP the save rows own the lower half, so the toast sits over AC and DC */
+      var ty = c.hp === 0 ? 171 : 246;
+      P.rect(4, ty, 162, 28, '#1f3a4a');
+      P.text(o.toast, 85, ty + 21, 20, { align: 'center', bold: true });
+    }
+    if (o.drain !== null && o.drain !== undefined) P.rect(8, 268, Math.round(154 * Math.max(0, o.drain)), 4, o.deltaColour || AMBER);
+  }
+  function poolsPage(P, c, rows, sel) {
+    var b = band(c), d = CHARS[c.id];
+    P.text('HP ' + c.hp + '/' + d.hpMax, 6, 23, 22, { bold: true, colour: b.colour });
+    if (b.word) P.text(b.word, 165, 23, 20, { bold: true, align: 'right', colour: b.colour });
+    var first = Math.max(0, Math.min(sel - 4, rows.length - 5));
+    rows.slice(first, first + 5).forEach(function (r, k) {
+      var y = 32 + k * 48, i0 = first + k;
+      if (i0 === sel) { P.rect(0, y, 170, 47, '#242428'); P.rect(0, y, 4, 47, WHITE); }
+      P.text(r.label, 8, y + 21, 20, { bold: true, max: 108 });
+      if (r.kind === 'undo') {
+        var e = core.lastEntry(c);
+        P.text(e ? 'last: ' + e.label : 'nothing', 8, y + 43, 20, { colour: MUTED });
+        return;
+      }
+      var v = core.value(c, r);
+      P.text(r.kind === 'temp' ? v : v + '/' + r.max, 162, y + 21, 20, { bold: true, align: 'right' });
+      if (r.kind !== 'temp' && r.max <= 8) for (var i = 0; i < r.max; i++) P.pip(16 + i * 18, y + 35, i < v, WHITE, false);
+    });
+    if (first + 5 < rows.length) P.rect(160, 270, 6, 3, MUTED);
+  }
+  function dice(c) {
+    var d = CHARS[c.id];
+    return c.hd ? c.hd + 'd' + d.hdDie + '+' + c.hd * d.hdMod : 'no dice';
+  }
+  function changes(P, c, kind, y, limit) {
+    var lines = core.diff(c, core.rest(c, kind));
+    if (!lines.length) lines = ['no change'];
+    var show = lines.length > limit ? lines.slice(0, limit - 1).concat(['+' + (lines.length - limit + 1) + ' more']) : lines;
+    show.forEach(function (l, i) { P.text(l, 14, y + i * 21, 20, { max: 150 }); });
+    return y + show.length * 21;
+  }
+
+  function drawLedger(P, s, t) {
+    var c = s.c;
+    if (s.view === 'rest') {
+      P.text('SHORT  -', 8, 23, 22, { bold: true, colour: AMBER });
+      var y = changes(P, c, 'short', 45, 3);
+      P.text('LONG  +', 8, y + 8, 22, { bold: true, colour: GREEN });
+      changes(P, c, 'long', y + 30, 5);
+      P.text('dice ' + dice(c), 8, 268, 20, { colour: MUTED });
+      hints(P, s.sheet.armedAt === null ? 'let go first' : '- short  + long', 'both: close');
+    } else if (s.view === 'pools') {
+      poolsPage(P, c, core.rows(c.id, 'ledger'), s.row);
+      var row = core.rows(c.id, 'ledger')[s.row];
+      hints(P, row.kind === 'undo' ? '- undo it' : '- spend  + back', 'both: next', s.toast && s.toast.text);
+    } else {
+      var p = s.pend;
+      var shown = ledger.applyPending(c, p);
+      var o = { shown: shown, base: c, delta: null, drain: null, toast: s.toast && !p ? s.toast.text : null };
+      var line1, line2;
+      if (p) {
+        var colour = p.target === 'TEMP' ? CYAN : (ledger.sign(p.target) < 0 ? RED : GREEN);
+        o.title = p.target === 'TEMP' ? 'TEMP HP' : p.target;
+        o.titleColour = o.deltaColour = colour;
+        o.delta = core.sgn(ledger.sign(p.target) * p.n);
+        o.was = p.target === 'TEMP' ? 'temp ' + c.temp : (p.target === 'PASS' || p.target === 'FAIL' ? 'save' : 'was ' + c.hp);
+        var wait = p.target === 'TEMP' ? 2500 : 1200;
+        o.drain = 1 - (t - p.idleSince) / wait;
+        line1 = p.target === 'HEAL' ? 'both: to temp' : (p.target === 'PASS' ? 'both: to heal' : 'both: drop');
+        line2 = s.hold ? 'other: add ones' : (ledger.sign(p.target) < 0 ? '+ steps back' : '- steps back');
+      } else {
+        var st = core.status(c);
+        if (ledger.freshUndo(s, t)) {
+          line1 = P.fit('both: undo ' + core.lastEntry(c).label, 'both: undo');
+          o.drain = 1 - (t - s.fresh) / s.undoMs; o.deltaColour = AMBER;
+        } else line1 = 'both: pools';
+        line2 = st === 'dying' ? '- fail  + pass' : 'hold both: rest';
+      }
+      main(P, o);
+      hints(P, line1, line2);
+    }
+    if (s.ring) P.ring(s.ring.label, s.ring.frac, AMBER);
+  }
+
+  function drawGlance(P, s, t) {
+    var c = s.c;
+    if (s.view === 'confirm') {
+      var k = s.confirm.kind;
+      P.text(k.toUpperCase() + ' REST?', 85, 26, 22, { align: 'center', bold: true, colour: AMBER });
+      changes(P, c, k, 62, 6);
+      P.text('dice ' + dice(c), 8, 208, 20, { colour: MUTED });
+      var flash = t < s.confirm.flash;
+      if (flash) { P.rect(4, 228, 162, 30, AMBER); P.text('HOLD +', 85, 251, 22, { align: 'center', bold: true, colour: '#000' }); }
+      P.rect(8, 268, Math.round(154 * Math.max(0, 1 - (t - s.confirm.openedAt) / 6000)), 4, MUTED);
+      hints(P, s.confirm.armedAt === null ? 'let go first' : 'hold +: apply', '-: cancel');
+    } else if (s.view === 'B') {
+      var rows = core.rows(c.id, 'glance');
+      poolsPage(P, c, rows, s.row);
+      hints(P, rows[s.row].kind === 'temp' ? '-/+ temp HP' : '- spend  + back', 'both: next', s.toast && s.toast.text);
+    } else {
+      var b = s.burst, shown = glance.project(c, b ? b.delta : 0);
+      var o = { shown: shown, base: c, delta: null, drain: null, toast: s.toast && !b ? s.toast.text : null };
+      var line1, line2;
+      if (b) {
+        o.deltaColour = b.delta < 0 ? RED : GREEN;
+        o.title = b.delta < 0 ? 'DAMAGE' : (b.delta > 0 ? 'HEAL' : null);
+        o.titleColour = o.deltaColour;
+        o.delta = core.sgn(b.delta); o.was = 'was ' + c.hp;
+        o.drain = 1 - (t - b.lastAt) / 4000;
+        var a = Math.abs(b.delta), away = Math.floor(a / 5) * 5 + 5, toward = Math.max(0, Math.ceil(a / 5) * 5 - 5);
+        line1 = 'tap -1  +1';
+        if (b.delta < 0) line2 = 'hold -' + away + ' / ' + (toward ? '-' + toward : '0');
+        else if (b.delta > 0) line2 = 'hold ' + (toward ? '+' + toward : '0') + ' / +' + away;
+        else line2 = 'hold -5 / +5';
+      } else {
+        var st = core.status(c);
+        if (st === 'dying') { line1 = '- fail  + pass'; line2 = 'hold undo / up'; }
+        else if (st === 'stable') { line1 = '- took damage'; line2 = 'hold +: 1 HP'; }
+        else if (st === 'dead') { line1 = 'hold -: undo'; line2 = 'hold +: revive'; }
+        else { line1 = 'tap -1  +1'; line2 = null; }
+      }
+      main(P, o);
+      hints(P, line1, line2 || '');
+      if (line2 === null) P.holdHint('SHORT', 'LONG');
+      if (s.ring) {
+        P.ring(s.ring.label, s.ring.frac, s.ring.kind === 'short' ? AMBER : GREEN);
+        if (s.ring.kind !== 'revive') {
+          core.diff(c, core.rest(c, s.ring.kind)).slice(0, 3).forEach(function (l, i) {
+            P.text(l, 85, 200 + i * 21, 20, { align: 'center', max: 150 });
+          });
+        }
+        P.text('release: cancel', 85, 268, 20, { align: 'center', colour: MUTED });
+      }
+    }
+    if (s.chordRing) P.ring(s.chordRing.label, s.chordRing.frac, CYAN);
+  }
+
+  function screen(ctx, app, t) {
+    var P = painter(ctx);
+    ctx.clearRect(0, 0, 170, 320);
+    P.rect(0, 0, 170, 320, '#000');
+    if (app.g === 'ledger') drawLedger(P, app.s, t);
+    else drawGlance(P, app.s, t);
+    if (app.dim) P.rect(0, 0, 170, 320, 'rgba(0,0,0,0.85)');
+    if (t < app.awakeUntil) {
+      P.rect(20, 120, 130, 50, '#1f3a4a');
+      P.text('AWAKE', 85, 154, 28, { align: 'center', bold: true });
+    }
+    return P.over;
+  }
+  return { screen: screen, band: band };
+})();
+
+/* ===================== headless replay, tasks, self-check ===================== */
+var TK = (function () {
+  /* opts: { start: coreState, undoMs, wake, dim, onStep(runner, t) } */
+  function run(grammar, charId, edges, untilMs, opts) {
+    opts = opts || {};
+    var c = opts.start || core.fresh(charId);
+    var r = makeRunner(appInit(grammar, c, {
+      undoMs: opts.undoMs === undefined ? 5000 : opts.undoMs, wake: opts.wake === undefined ? true : opts.wake, dim: !!opts.dim
+    }));
+    edges.slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e) { r.edge(e[0], e[1], e[2]); });
+    var events = [];
+    for (var t = 0; t <= untilMs; t += FILTER.POLL) {
+      r.step(t).forEach(function (x) {
+        if (x.ev.type !== 'tick' || x.note) events.push({ t: t, type: x.ev.type, btn: x.ev.btn, auto: x.ev.auto, note: x.note });
+      });
+      if (opts.onStep) opts.onStep(r, t);
+    }
+    return { events: events, state: r.app };
+  }
+  var TASKS = [
+    { id: 't1', label: 'Take 7 damage', start: 'full', target: function (c) { return core.damage(c, 7); } },
+    { id: 't2', label: 'Take 23 damage', start: 'full', target: function (c) { return core.damage(c, 23); } },
+    { id: 't3', label: 'Heal 5', start: 'hurt', target: function (c) { return core.heal(c, 5); } },
+    { id: 't4', label: 'Spend a level 1 slot', start: 'full', target: function (c) { return core.step(c, { kind: 'slot', i: 0 }, -1); } },
+    { id: 't5', label: 'Short rest', start: 'spent', target: function (c) { return core.rest(c, 'short'); } },
+    { id: 't6', label: 'Long rest', start: 'spent', target: function (c) { return core.rest(c, 'long'); } }
+  ];
+  function startState(charId, kind) {
+    var c = core.fresh(charId), d = CHARS[charId];
+    if (kind === 'hurt') c.hp = d.hpMax - 20;
+    if (kind === 'spent') {
+      c.hp = d.hpMax - 23; c.temp = 5; c.slots[0] -= 2; c.hd -= 2;
+      d.res.forEach(function (r) { c.res[r.id] = Math.max(0, c.res[r.id] - (r.max > 1 ? 2 : 1)); });
+    }
+    return c;
+  }
+
+  /* edge builders */
+  function press(side, at, len) { return [[at, side, true], [at + len, side, false]]; }
+  function tap(side, at) { return press(side, at, 100); }
+  function chord(at, len) { return press('L', at, len).concat(press('R', at, len)); }
+  function types(res, type) { return res.events.filter(function (e) { return e.type === type; }).length; }
+  function selfCheck() {
+    var out = [];
+    function check(id, name, fn) {
+      var fails = [];
+      function eq(label, got, want) { if (got !== want) fails.push(label + ': got ' + got + ', want ' + want); }
+      try { fn(eq); } catch (e) { fails.push('threw ' + e.message); }
+      out.push({ id: id, name: name, pass: !fails.length, detail: fails.join('; ') });
+    }
+    function both(fn) { ['ledger', 'glance'].forEach(fn); }
+    function mara(mod) { var c = core.fresh('mara'); mod(c); return c; }
+
+    check(4, 'second button 0 to 80 is one chordTap, 120 to 380 cancels', function (eq) {
+      both(function (g) {
+        for (var off = 0; off <= 80; off += 20) {
+          var r = run(g, 'mara', press('L', 0, 200).concat(press('R', off, 200 - off)), 1000);
+          eq(g + ' ' + off + ' chordTaps', types(r, 'chordTap'), 1);
+          eq(g + ' ' + off + ' taps', types(r, 'tap'), 0);
+        }
+        for (var late = 120; late <= 380; late += 20) {
+          var r2 = run(g, 'mara', press('L', 0, 450).concat(press('R', late, 60)), 6000);
+          eq(g + ' ' + late + ' cancels', types(r2, 'cancel'), 1);
+          eq(g + ' ' + late + ' taps', types(r2, 'tap') + types(r2, 'chordTap'), 0);
+          eq(g + ' ' + late + ' unchanged', core.same(r2.state.s.c, core.fresh('mara')), true);
+        }
+      });
+    });
+    check(5, 'chord released 150 apart: no extra event', function (eq) {
+      both(function (g) {
+        var r = run(g, 'mara', [[0, 'L', true], [0, 'R', true], [200, 'L', false], [350, 'R', false]], 6000);
+        var list = r.events.filter(function (e) { return e.type !== 'tick'; }).map(function (e) { return e.type; }).join(',');
+        eq(g + ' events', list, 'chordTap');
+      });
+    });
+    check(6, 'Ledger hold and squeeze', function (eq) {
+      var a = run('ledger', 'mara', press('L', 0, 1300).concat(press('R', 1000, 60), press('R', 1140, 60)), 4000);
+      eq('two squeezes HP', a.state.s.c.hp, 33);
+      eq('one entry', a.state.s.c.hist.length, 1);
+      var b = run('ledger', 'mara', press('L', 0, 2600).concat(press('R', 2200, 40), press('R', 2300, 40), press('R', 2400, 40)), 6000);
+      eq('three squeezes HP', b.state.s.c.hp, 17);
+    });
+    check(7, 'Ledger damage hold stops at HP plus temp', function (eq) {
+      var max = 0;
+      var r = run('ledger', 'mara', press('L', 0, 5000), 8000, {
+        start: mara(function (c) { c.hp = 12; c.temp = 5; }),
+        onStep: function (rn) { if (rn.app.s.pend) max = Math.max(max, rn.app.s.pend.n); }
+      });
+      eq('pending stops at', max, 17);
+      eq('HP', r.state.s.c.hp, 0);
+    });
+    check(8, 'Ledger chord: undo at 2 s, pools at 6 s', function (eq) {
+      /* tap released at 100, commit at about 1300 */
+      var a = run('ledger', 'mara', tap('L', 0).concat(chord(3300, 100)), 5000);
+      eq('2 s HP', a.state.s.c.hp, 40);
+      eq('2 s view', a.state.s.view, 'hp');
+      var b = run('ledger', 'mara', tap('L', 0).concat(chord(7300, 100)), 9000);
+      eq('6 s HP', b.state.s.c.hp, 39);
+      eq('6 s view', b.state.s.view, 'pools');
+    });
+    check(9, 'Ledger ten spaced commits, exactly eight undo', function (eq) {
+      var edges = [], i;
+      for (i = 0; i < 10; i++) edges = edges.concat(tap('L', i * 4000));
+      for (i = 0; i < 9; i++) edges = edges.concat(chord(38000 + i * 500, 100));
+      var r = run('ledger', 'mara', edges, 44000);
+      eq('undos', r.events.filter(function (e) { return /^undo /.test(e.note); }).length, 8);
+      eq('HP', r.state.s.c.hp, 38);
+      eq('ninth chord view', r.state.s.view, 'pools');
+    });
+    check(10, 'Ledger chord hold commits the pending delta, opens the sheet, no rest', function (eq) {
+      var r = run('ledger', 'mara', press('L', 0, 1300).concat(press('R', 1000, 60), press('R', 1140, 60), chord(1600, 1300)), 3400);
+      eq('HP', r.state.s.c.hp, 33);
+      eq('view', r.state.s.view, 'rest');
+      eq('entries', r.state.s.c.hist.length, 1);
+    });
+    check(11, 'both: a tap inside the lockout marks nothing', function (eq) {
+      var a = run('ledger', 'mara', tap('L', 0).concat(tap('L', 1700)), 6000, { start: mara(function (c) { c.hp = 1; }) });
+      eq('ledger HP', a.state.s.c.hp, 0);
+      eq('ledger fails', a.state.s.c.death[1], 0);
+      var b = run('glance', 'mara', tap('L', 0).concat(tap('L', 4600)), 8000, { start: mara(function (c) { c.hp = 1; }) });
+      eq('glance HP', b.state.s.c.hp, 0);
+      eq('glance fails', b.state.s.c.death[1], 0);
+    });
+    check(12, 'Glance rest needs ring, release, then a second hold', function (eq) {
+      var st = function () { return startState('mara', 'spent'); };
+      var a = run('glance', 'mara', press('R', 0, 1400), 10000, { start: st() });
+      eq('1400 unchanged', core.same(a.state.s.c, st()), true);
+      eq('1400 view', a.state.s.view, 'A');
+      var b = run('glance', 'mara', press('R', 0, 1600), 10000, { start: st() });
+      eq('silence unchanged', core.same(b.state.s.c, st()), true);
+      var c = run('glance', 'mara', press('R', 0, 1600).concat(press('R', 2200, 800)), 5000, { start: st() });
+      eq('long rest', core.same(c.state.s.c, core.rest(st(), 'long')), true);
+    });
+    check(13, 'Glance tap then hold 4 s: no rest', function (eq) {
+      var seen = false;
+      var r = run('glance', 'mara', tap('L', 0).concat(press('L', 300, 4000)), 12000, {
+        start: startState('mara', 'spent'),
+        onStep: function (rn) { if (rn.app.s.view === 'confirm' || rn.app.s.arm) seen = true; }
+      });
+      eq('rest seen', seen, false);
+      eq('slots untouched', r.state.s.c.slots[0], 1);
+      eq('HP', r.state.s.c.hp, 0);
+    });
+    check(14, 'Glance undo works 60 s later', function (eq) {
+      /* the screen has dimmed by then, so the wake toggle is off: the hold itself counts */
+      var r = run('glance', 'mara', tap('L', 0).concat(chord(60000, 1300)), 62000, { wake: false });
+      eq('HP', r.state.s.c.hp, 40);
+    });
+    check(15, 'Mara short rest', function (eq) {
+      var c = mara(function (x) { x.res[1] = 1; x.res[2] = 0; x.hp = 17; x.slots[0] = 1; });
+      var o = core.rest(c, 'short');
+      eq('2nd Wind', o.res[1], 2); eq('Surge', o.res[2], 1); eq('HP', o.hp, 17); eq('slots', o.slots[0], 1);
+    });
+    check(16, 'wake press consumed with toggle on, counts with it off', function (eq) {
+      both(function (g) {
+        var a = run(g, 'mara', tap('L', 0), 6000, { dim: true, wake: true });
+        eq(g + ' on HP', a.state.s.c.hp, 40);
+        var b = run(g, 'mara', tap('L', 0), 6000, { dim: true, wake: false });
+        eq(g + ' off HP', b.state.s.c.hp, 39);
+      });
+    });
+    return out;
+  }
+  return { run: run, selfCheck: selfCheck, TASKS: TASKS, startState: startState };
+})();
+
+var KEYMAP = { f: 'L', F: 'L', ArrowLeft: 'L', j: 'R', J: 'R', ArrowRight: 'R' };
+/* e.code covers layouts where the F and J keys type something else (Thai, for one). */
+function keySide(e) { return KEYMAP[e.key] || (e.code === 'KeyF' ? 'L' : (e.code === 'KeyJ' ? 'R' : null)); }
+
+/* ===================== shell: the only part that touches the DOM and the clock ===================== */
+if (typeof document !== 'undefined') (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('screen'), ctx = canvas.getContext('2d');
+  var cfg = { undoMs: 5000, wake: true };
+  var origin = performance.now(), vt = 0;
+  var runner = makeRunner(appInit('ledger', core.fresh('mara'), cfg));
+  var sources = { L: new Set(), R: new Set() }, sent = { L: false, R: false };
+  var log = [], results = {}, task = null;
+  var overflowSeen = new Set();
+
+  function now() { return performance.now() - origin; }
+  function restart(grammar, c) {
+    runner = makeRunner(appInit(grammar, c, { undoMs: cfg.undoMs, wake: cfg.wake, now: vt }));
+    ['L', 'R'].forEach(function (s) { sources[s].clear(); sent[s] = false; });
+    paintButtons();
+    $('g-ledger').className = grammar === 'ledger' ? 'on' : '';
+    $('g-glance').className = grammar === 'glance' ? 'on' : '';
+  }
+  function paintButtons() {
+    $('btnL').classList.toggle('down', sent.L);
+    $('btnR').classList.toggle('down', sent.R);
+  }
+  function sync(side) {
+    var down = sources[side].size > 0;
+    if (down === sent[side]) return;
+    sent[side] = down;
+    var ts = now();
+    runner.edge(ts, side, down);
+    if (task && !task.done) {
+      if (down) { if (task.t0 === null) task.t0 = ts; task.downs += 1; }
+      else task.lastUp = ts;
+    }
+    paintButtons();
+  }
+  function setSource(side, key, on) {
+    if (on) sources[side].add(key); else sources[side].delete(key);
+    sync(side);
+  }
+  function wire(el, sides) {
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      sides.forEach(function (s) { setSource(s, el.id + e.pointerId, true); });
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (name) {
+      el.addEventListener(name, function (e) { sides.forEach(function (s) { setSource(s, el.id + e.pointerId, false); }); });
+    });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  wire($('btnL'), ['L']); wire($('btnR'), ['R']); wire($('both'), ['L', 'R']);
+  window.addEventListener('keydown', function (e) {
+    var side = keySide(e);
+    if (!side || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (!e.repeat) setSource(side, 'key' + e.code, true);
+  });
+  window.addEventListener('keyup', function (e) {
+    var side = keySide(e);
+    if (side) setSource(side, 'key' + e.code, false);
+  });
+  window.addEventListener('blur', function () {
+    ['L', 'R'].forEach(function (s) { sources[s].clear(); sync(s); });
+  });
+
+  function addLog(t, ev, effect) {
+    var last = log[log.length - 1];
+    if (last && last.ev === ev && last.effect === effect) { last.n += 1; last.t = t; }
+    else log.push({ t: t, ev: ev, effect: effect, n: 1 });
+    while (log.length > 60) log.shift();
+    var el = $('log');
+    el.textContent = log.map(function (l) {
+      return (l.t / 1000).toFixed(2) + 's  ' + l.ev + (l.n > 1 ? ' x' + l.n : '') + (l.effect ? '  ' + l.effect : '');
+    }).join('\n');
+    el.scrollTop = el.scrollHeight;
+  }
+  var COUNTED = { tap: 1, holdStart: 1, chordTap: 1, chordHold: 1, cancel: 1, squeeze: 1 };
+  function handle(out, t) {
+    out.forEach(function (x) {
+      var ev = x.ev;
+      if (ev.type === 'tick') { if (x.note) addLog(t, 'timer', x.note); return; }
+      addLog(t, ev.type + ' ' + ev.btn + (ev.auto ? ' auto' : ''), x.note);
+      if (task && !task.done && task.t0 !== null && COUNTED[ev.type] && !(ev.type === 'squeeze' && ev.auto)) task.gestures += 1;
+    });
+    checkTask(t);
+  }
+  function checkTask(t) {
+    if (!task || task.done || task.t0 === null) return;
+    var app = runner.app;
+    if (sent.L || sent.R || runner.queue.length || runner.f.mode === 'single' || runner.f.mode === 'chord') return;
+    if (!GRAMMARS[app.g].settled(app.s)) return;
+    var c = app.s.c;
+    if (core.same(c, task.target)) {
+      task.done = true;
+      results[task.def.id + ' ' + app.g] = { task: task.def.label, g: app.g, gestures: task.gestures, downs: task.downs,
+        input: ((task.lastUp - task.t0) / 1000).toFixed(2), saved: ((t - task.t0) / 1000).toFixed(2), misses: task.misses };
+      $('status').textContent = 'Done: ' + task.def.label + ' in ' + ((t - task.t0) / 1000).toFixed(2) + ' s.';
+      renderResults();
+    } else {
+      var key = JSON.stringify(core.snap(c));
+      if (key !== task.lastWrong) {
+        task.lastWrong = key; task.misses += 1;
+        $('status').textContent = 'Miss: saved value is wrong. Correct it; the timer is still running.';
+      }
+    }
+  }
+  function renderResults() {
+    var body = $('results');
+    body.textContent = '';
+    Object.keys(results).sort().forEach(function (k) {
+      var r = results[k], tr = document.createElement('tr');
+      [r.task, r.g, r.gestures, r.downs, r.input, r.saved, r.misses].forEach(function (v) {
+        var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+  function loadTask(def) {
+    var id = $('selChar').value, start = TK.startState(id, def.start);
+    restart(runner.app.g, start);
+    runner.app.noDim = true;
+    task = { def: def, start: start, target: def.target(start), t0: null, lastUp: 0, downs: 0, gestures: 0, misses: 0,
+      lastWrong: JSON.stringify(core.snap(start)), done: false };
+    $('status').textContent = 'Task armed: ' + def.label + '. Timer starts at your first button-down.';
+  }
+  TK.TASKS.forEach(function (def) {
+    var b = document.createElement('button');
+    b.textContent = def.label;
+    b.addEventListener('click', function () { b.blur(); loadTask(def); });
+    $('tasks').appendChild(b);
+  });
+  function switchTo(g) {
+    var c = runner.app.s.c;
+    restart(g, c);
+    if (task && !task.done) { task = null; $('status').textContent = 'Task dropped on grammar switch.'; }
+  }
+  $('g-ledger').addEventListener('click', function () { this.blur(); switchTo('ledger'); });
+  $('g-glance').addEventListener('click', function () { this.blur(); switchTo('glance'); });
+  $('selChar').addEventListener('change', function () { this.blur(); task = null; $('status').textContent = ''; restart(runner.app.g, core.fresh(this.value)); });
+  $('selUndo').addEventListener('change', function () {
+    this.blur(); cfg.undoMs = +this.value;
+    if (runner.app.g === 'ledger') runner.app.s.undoMs = cfg.undoMs;
+  });
+  $('chkWake').addEventListener('change', function () { this.blur(); cfg.wake = this.checked; runner.app.wake = cfg.wake; });
+  $('btnDim').addEventListener('click', function () { this.blur(); if (canDim(runner.app)) runner.app.dim = true; });
+  $('btnReset').addEventListener('click', function () {
+    this.blur(); task = null; log = []; $('log').textContent = ''; $('status').textContent = '';
+    restart(runner.app.g, core.fresh($('selChar').value));
+  });
+  $('btnCheck').addEventListener('click', function () {
+    this.blur();
+    var list = TK.selfCheck();
+    $('checks').textContent = list.map(function (r) {
+      return (r.pass ? 'PASS ' : 'FAIL ') + r.id + '  ' + r.name + (r.detail ? '  [' + r.detail + ']' : '');
+    }).join('\n');
+    $('checks').scrollIntoView({ block: 'nearest' });
+  });
+  function rescale() {
+    var v = $('selScale').value;
+    var k = v === 'auto' ? (window.innerHeight >= 320 * 3 + 220 && window.innerWidth >= 170 * 3 + 60 ? 3 : 2) : +v;
+    canvas.style.width = 170 * k + 'px';
+    canvas.style.height = 320 * k + 'px';
+  }
+  $('selScale').addEventListener('change', function () { this.blur(); rescale(); });
+  window.addEventListener('resize', rescale);
+
+  function pump() {
+    var n = now();
+    if (n - vt > 250) {
+      /* stall: release everything rather than count a phantom hold */
+      ['L', 'R'].forEach(function (s) { sources[s].clear(); sent[s] = false; });
+      runner.stall(n); paintButtons();
+      vt = n - FILTER.POLL;
+    }
+    while (vt + FILTER.POLL <= n) { vt += FILTER.POLL; handle(runner.step(vt), vt); }
+  }
+  function frame() {
+    pump();
+    draw.screen(ctx, runner.app, vt).forEach(function (o) {
+      if (!overflowSeen.has(o)) { overflowSeen.add(o); console.warn('text overflow: ' + o); }
+    });
+    requestAnimationFrame(frame);
+  }
+  /* a browser may restore form values on reload: make the panel agree with the device */
+  $('selChar').value = 'mara'; $('selUndo').value = String(cfg.undoMs); $('chkWake').checked = cfg.wake;
+  setInterval(pump, FILTER.POLL);
+  restart('ledger', core.fresh('mara'));
+  rescale();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
