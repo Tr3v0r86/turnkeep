@@ -44,6 +44,12 @@ v1 works as a prototype and fails as an object. Trevor's verdict after living wi
 - **Compact electronics.** The battery plugs straight into the board. No wiring bay or void behind the board is needed. The cell may sit directly against the board or beside it, whichever makes the smaller module.
 - Working defaults until he says otherwise: keep the mini's base (30 mm class) with a bay that also suits a detached base; rest gesture as in the Ledger interface; a box-hosted Wi-Fi page stays in scope for iPhone.
 
+## Round 3 steer and print target (Trevor, 2026-12-24)
+
+- Smallest possible box, thin walls, no hinge, magnets snap the lid on. Result: Strip-Box Compact, `v2/case/r3-compact/`, CAD in `v2/cad/`.
+- Printer: Bambu Lab A1 mini, open frame, 180 mm bed. Filament: PLA Matte. ASA is out; PETG stays possible on the same files if heat becomes a problem.
+- Dice are plastic.
+
 ## Fixed hardware facts (nominal, to be measured)
 
 - T-Display-S3 PCB 60.8 x 25.5 x 1.2 mm. Glass 49.9 x 26.0 mm. Glass face to rear components 9.9 mm. No headers fitted.
