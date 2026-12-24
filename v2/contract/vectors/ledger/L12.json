@@ -1,0 +1,216 @@
+{
+  "id": "L12",
+  "title": "A tap inside the drop lockout marks nothing",
+  "source": "prototype self-check 11",
+  "pack": "mara-vale",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 1,
+    "temp": 0,
+    "slots_spent": [
+      0
+    ],
+    "res_spent": {
+      "1": 0,
+      "2": 0
+    },
+    "hd_spent": {
+      "10": 0
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "L",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 1,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 100,
+      "edges": [
+        [
+          "L",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 1
+        },
+        "hp": 1,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1320,
+      "edges": [],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 0,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    },
+    {
+      "t": 1700,
+      "edges": [
+        [
+          "L",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 0,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    },
+    {
+      "t": 1800,
+      "edges": [
+        [
+          "L",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 0,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    },
+    {
+      "t": 6000,
+      "edges": [],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 0,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    }
+  ]
+}

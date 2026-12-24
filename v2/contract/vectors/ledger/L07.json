@@ -1,0 +1,125 @@
+{
+  "id": "L07",
+  "title": "Damage hold stops at HP plus temporary HP",
+  "source": "prototype self-check 7",
+  "pack": "mara-vale",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 12,
+    "temp": 5,
+    "slots_spent": [
+      0
+    ],
+    "res_spent": {
+      "1": 0,
+      "2": 0
+    },
+    "hd_spent": {
+      "10": 0
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "L",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 12,
+        "temp": 5,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 5000,
+      "edges": [
+        [
+          "L",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 17
+        },
+        "hp": 12,
+        "temp": 5,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 8000,
+      "edges": [],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 0,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    }
+  ]
+}

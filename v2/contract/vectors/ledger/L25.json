@@ -1,0 +1,172 @@
+{
+  "id": "L25",
+  "title": "Short rest",
+  "source": "task 5, Bram",
+  "pack": "bram-thorn",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 1,
+    "temp": 5,
+    "slots_spent": [
+      2,
+      0
+    ],
+    "res_spent": {
+      "1": 2,
+      "2": 2
+    },
+    "hd_spent": {
+      "8": 2
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 1,
+        "temp": 5,
+        "slots_spent": [
+          2,
+          0
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 2
+        },
+        "hd_spent": {
+          "8": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1300,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 1,
+        "temp": 5,
+        "slots_spent": [
+          2,
+          0
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 2
+        },
+        "hd_spent": {
+          "8": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1900,
+      "edges": [
+        [
+          "L",
+          1
+        ]
+      ],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 1,
+        "temp": 5,
+        "slots_spent": [
+          2,
+          0
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 2
+        },
+        "hd_spent": {
+          "8": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 2000,
+      "edges": [
+        [
+          "L",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 1,
+        "temp": 5,
+        "slots_spent": [
+          2,
+          0
+        ],
+        "res_spent": {
+          "1": 1,
+          "2": 2
+        },
+        "hd_spent": {
+          "8": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    }
+  ]
+}

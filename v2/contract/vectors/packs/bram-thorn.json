@@ -1,0 +1,106 @@
+{
+  "v": [
+    2,
+    0
+  ],
+  "cid": "4252414d5448524e",
+  "rev": 1,
+  "ident": {
+    "name": "Bram Thorn",
+    "ancestry": "Human",
+    "cls": "Cleric",
+    "level": 3
+  },
+  "rules": {
+    "set": 2024,
+    "flags": 55,
+    "lr_hp_pct": 100,
+    "lr_hd_pct": 100,
+    "lr_hd_min": 1,
+    "lr_exh": 1,
+    "exh_max": 6
+  },
+  "core": {
+    "hp_max": 24,
+    "ac": 18,
+    "speed": 30,
+    "init": 0,
+    "prof": 2,
+    "pp": 13,
+    "hd_mod": 2
+  },
+  "abil": [
+    14,
+    10,
+    14,
+    10,
+    16,
+    12
+  ],
+  "saves": [
+    2,
+    0,
+    2,
+    0,
+    5,
+    3
+  ],
+  "save_prof": 48,
+  "cast": {
+    "dc": 13,
+    "atk": 5,
+    "slots": [
+      4,
+      2
+    ]
+  },
+  "res": [
+    [
+      1,
+      "Channel",
+      2,
+      1,
+      255
+    ],
+    [
+      2,
+      "Flare",
+      3,
+      0,
+      255
+    ]
+  ],
+  "hd": [
+    [
+      8,
+      3
+    ]
+  ],
+  "quick": [
+    [
+      1,
+      0,
+      "Mace",
+      "+4 · 1d6+2 blunt · 5 ft"
+    ],
+    [
+      2,
+      1,
+      "Sacred Flame",
+      "60 ft · DEX DC 13 · 1d8"
+    ],
+    [
+      3,
+      1,
+      "Cure Wounds",
+      "Touch · heal 1d8+3"
+    ],
+    [
+      4,
+      1,
+      "Bless",
+      "30 ft · 3 allies · +1d4",
+      1
+    ]
+  ]
+}

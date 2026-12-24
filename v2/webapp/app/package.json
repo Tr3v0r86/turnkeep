@@ -1,0 +1,11 @@
+{
+  "name": "turnkeep-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stamp": "node tools/stamp.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node --test \"test/*.test.js\"",
+    "icons": "node tools/make-icons.mjs"
+  }
+}

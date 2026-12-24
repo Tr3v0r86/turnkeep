@@ -1,0 +1,483 @@
+{
+  "id": "L20",
+  "title": "Both retargets a pending heal to temporary HP",
+  "source": "plan, chord rule 2",
+  "pack": "mara-vale",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 20,
+    "temp": 0,
+    "slots_spent": [
+      0
+    ],
+    "res_spent": {
+      "1": 0,
+      "2": 0
+    },
+    "hd_spent": {
+      "10": 0
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 100,
+      "edges": [
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 1
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 300,
+      "edges": [
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 1
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 400,
+      "edges": [
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 2
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 600,
+      "edges": [
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 2
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 700,
+      "edges": [
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 3
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 900,
+      "edges": [
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 3
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1000,
+      "edges": [
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 4
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1200,
+      "edges": [
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 4
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1300,
+      "edges": [
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 5
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1600,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "HEAL",
+          "n": 5
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1700,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "TEMP",
+          "n": 5
+        },
+        "hp": 20,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 4200,
+      "edges": [],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 20,
+        "temp": 5,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    }
+  ]
+}

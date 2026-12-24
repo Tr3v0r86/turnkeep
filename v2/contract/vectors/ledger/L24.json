@@ -1,0 +1,246 @@
+{
+  "id": "L24",
+  "title": "Spend a level 2 slot",
+  "source": "task 4, Bram",
+  "pack": "bram-thorn",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 24,
+    "temp": 0,
+    "slots_spent": [
+      0,
+      0
+    ],
+    "res_spent": {
+      "1": 0,
+      "2": 0
+    },
+    "hd_spent": {
+      "8": 0
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 24,
+        "temp": 0,
+        "slots_spent": [
+          0,
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "8": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 100,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "pools",
+        "row": 0,
+        "pending": null,
+        "hp": 24,
+        "temp": 0,
+        "slots_spent": [
+          0,
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "8": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 500,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "pools",
+        "row": 0,
+        "pending": null,
+        "hp": 24,
+        "temp": 0,
+        "slots_spent": [
+          0,
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "8": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 600,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "pools",
+        "row": 1,
+        "pending": null,
+        "hp": 24,
+        "temp": 0,
+        "slots_spent": [
+          0,
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "8": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1000,
+      "edges": [
+        [
+          "L",
+          1
+        ]
+      ],
+      "after": {
+        "view": "pools",
+        "row": 1,
+        "pending": null,
+        "hp": 24,
+        "temp": 0,
+        "slots_spent": [
+          0,
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "8": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1100,
+      "edges": [
+        [
+          "L",
+          0
+        ]
+      ],
+      "after": {
+        "view": "pools",
+        "row": 1,
+        "pending": null,
+        "hp": 24,
+        "temp": 0,
+        "slots_spent": [
+          0,
+          1
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "8": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    }
+  ]
+}

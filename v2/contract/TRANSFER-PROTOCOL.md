@@ -1,219 +1,362 @@
 # Turnkeep transfer protocol v2
 
-Status: design round 1, 2026-12-24. Specification only. Nothing here is built or tested on a radio. Object formats are in `CHARACTER-PACK-V2.md`. Hex vectors were computed with a scratch encoder and must be reproduced by an independent implementation before they are trusted.
+Status: contract round 2, 2026-12-24. This file is the implementation contract; it applies the web app review (C1 to C14) and the interface review (A2, G9). Nothing here has run on a radio or a board. Object formats are in `CHARACTER-PACK-V2.md` ("the pack document"); golden files are in `VECTORS.md`. Words like "ACK" are frame names from section 2.
 
-Thesis: one small frame protocol carries objects to and from the device. Bluetooth LE and USB serial are just two carriers for the same frames. A transfer is staged, checked and then activated in one atomic step, so a failed push always leaves the last good character running.
+Thesis: one small frame protocol carries objects to and from the device. Bluetooth LE and USB serial are two carriers for the same frames. A transfer is staged, checked and then activated in one atomic step, so a failed push always leaves the last good character running.
+
+"Host" is the web app. "Device" is the box. All multi-byte integers are little-endian. "Must" is binding on both sides.
 
 ## 1. Carriers
 
-### 1.1 Bluetooth LE service
+### 1.1 Bluetooth LE GATT
 
-One custom primary service with a 128-bit UUID (to be generated once and frozen; not invented here). The web app must name this UUID in its device request, and the device must include it in its advertisement so the browser's chooser can filter on it.
+One custom primary service. These UUIDs are generated once and frozen.
 
-| Characteristic | Properties | Role |
+| Item | UUID | Properties | Role |
+|---|---|---|---|
+| Service | `73410001-7f06-4b82-8176-12364f21eb6f` | primary | |
+| RX | `73410002-7f06-4b82-8176-12364f21eb6f` | Write (with response) only | Host to device. One frame per write |
+| TX | `73410003-7f06-4b82-8176-12364f21eb6f` | Notify only, with the standard 0x2902 descriptor | Device to host. One frame per notification |
+| INFO | `73410004-7f06-4b82-8176-12364f21eb6f` | Read only | The 14-byte body of HELLO_ACK (2.3) |
+
+No characteristic needs encryption or pairing. RX accepts a value of 1 to 244 bytes, long (prepared) writes are refused, and a valid write always gets a normal write response; protocol errors travel only as ERROR frames on TX.
+
+Host order after connecting: discover the service, start notifications on TX, then send HELLO as the first write. The host must take `frame_max` from HELLO_ACK. INFO is for diagnostics; it may have been read before the link size was settled.
+
+Advertising:
+
+| Packet | Bytes | Content |
 |---|---|---|
-| RX | Write (with response) | Host to device frames. One frame per write |
-| TX | Notify | Device to host frames. One frame per notification |
-| INFO | Read | The 14-byte HELLO_ACK body (section 2.3) as a snapshot. Lets a host learn the frame size and link state before it sends anything |
+| Advertisement | 21 of 31 | Flags `02 01 06`; complete 128-bit service list `11 07 6f eb 21 4f 36 12 76 81 82 4b 06 7f 01 00 41 73` |
+| Scan response | 15 of 31 | Complete local name, `0e 09` then `Turnkeep-XXXX` |
 
-Why one pipe and not separate control, data and status characteristics: control and data are frame types, not characteristics. That keeps ordering trivial (one write queue), and it is what lets the identical frames run over a serial port, which has only one pipe.
-
-Rules:
-
-- The radio is off except while a link window is open (section 4). No background advertising, so no idle radio cost and nothing to find in a bag.
-- Advertised name `Turnkeep-XXXX`, where XXXX is four hex digits from the device address. The same four digits are on the screen during the window, so two boxes at one table can be told apart.
-- One central at a time. Advertising stops on connect.
-- Version 2.0 uses write with response on RX. It is the slowest option and the only one that needs no flow-control guesswork in a browser. Write without response is reserved behind a capability bit.
+- `XXXX` is the last two bytes of the device's Bluetooth address as four uppercase hex digits. The same digits are on the screen while the link window is open.
+- The identifier and the name do not fit in one packet (3 + 18 + 15 = 36 bytes), hence the split. That each browser's chooser shows the scan response name is a bench check.
+- The host requests devices filtered on the service UUID.
+- The device advertises only while the link window is open and no central is connected. One central at a time.
+- The device asks for an ATT MTU of 247.
 
 ### 1.2 Frame size
 
-A browser page cannot read the negotiated ATT MTU (Web Bluetooth exposes no such value; lead from the research notes, consistent with my understanding of the API). So the device, which does know it, tells the host.
+A browser page cannot read the negotiated MTU, so the device tells the host.
 
-- `frame_max` = min(ATT_MTU - 3, 244) on Bluetooth. The minimum is 20 (ATT_MTU 23). 244 is one link-layer packet when data length extension is active (251 - 4 - 3); larger frames would only fragment.
-- `frame_max` = 244 on USB serial.
-- Every frame a host sends before it has read `frame_max` must be 20 bytes or less. All handshake frames are.
-- A DATA frame has a 4-byte header, so it carries `frame_max` - 4 bytes: 16 at the minimum, 240 at the maximum.
+- Bluetooth: `frame_max` = min(ATT_MTU - 3, 244), at least 20. The device computes it when it answers HELLO, and it stays fixed until the next HELLO.
+- USB serial: `frame_max` = 244.
+- Every frame except DATA is 20 bytes or less, so the host can send them before it knows `frame_max`.
+- A DATA frame has a 4-byte header and carries up to `chunk` = `frame_max` - 4 bytes: 16 at the minimum, 240 at the maximum.
+- The sender must fill every DATA frame to `chunk` bytes except the last one of the object. The receiver accepts any length from 1 to `chunk`.
 
-| Object | Size | Chunks at `frame_max` 20 | Chunks at 244 |
+| Object | Size | DATA frames at 20 | DATA frames at 244 |
 |---|---|---|---|
 | Mara Vale PACK | 392 | 25 (24 x 16 + 8) | 2 (240 + 152) |
 | Worst-case ASCII PACK | 1242 | 78 | 6 |
 | Hard-cap PACK | 4096 | 256 | 18 |
 
-Time estimate, not measured: a write with response costs about two connection intervals. At a 30 ms interval the Mara Vale pack takes roughly 25 x 60 ms = 1.5 s at the minimum frame and well under 0.5 s at 244. A hard-cap pack at the minimum frame is roughly 256 x 60 ms = 15 s. Real phone connection intervals are unknown to me and must be measured.
+Time estimate, not measured: at 60 ms per acknowledged write the Mara Vale pack takes about 1.5 s at the minimum frame and well under 0.5 s at 244.
 
 ### 1.3 USB serial
 
 The same frames, wrapped for a byte stream:
 
-- On the wire: COBS( frame followed by CRC32 of the frame, little-endian ), then one 0x00 delimiter byte.
-- A receiver resynchronises on 0x00 and silently drops anything that fails COBS decoding or CRC. Stray log text therefore cannot be mistaken for a frame. Release firmware should still keep logs off this port.
-- Baud rate is irrelevant on a native USB CDC port. Lead, unverified: the T-Display-S3 USB-C socket is the chip's native USB with no bridge chip; confirm on the bench.
-- Bluetooth frames need no per-frame CRC because the link layer already carries one. The whole-object CRC32 applies on both carriers.
+- On the wire: COBS(frame, then CRC32 of the frame as 4 little-endian bytes), then one 0x00 byte. The longest wrapped frame is 250 bytes.
+- The receiver splits on 0x00 and silently drops an empty block, a block over 249 bytes, one that fails COBS decoding, one shorter than 6 bytes decoded, or one that fails its CRC. Stray log text therefore cannot be taken for a frame. Release firmware still keeps logs off this port.
+- The host ignores baud rate and opens the port without toggling DTR or RTS where the browser allows it. Whether opening the port resets the board is a bench check.
+- Bluetooth frames carry no per-frame CRC; the link layer has one. The whole-object CRC32 applies on both carriers.
 
 ### 1.4 Other carriers
 
-The frame layer assumes only an ordered pipe. A device-hosted Wi-Fi page or a native app can carry the same frames or post a whole object with the same BEGIN fields. Neither is specified in this round. The `.tkpack` file (raw PACK bytes) is the zero-radio fallback between people.
+The frame layer needs only an ordered pipe. A box-hosted Wi-Fi page is not part of version 2.0. If it is added it posts a whole object with the BEGIN fields, and the section 3 checks apply unchanged. The `.tkpack` file (raw PACK bytes) is the no-radio fallback between people.
 
 ## 2. Frames
 
-### 2.1 Layout
+### 2.1 Header
 
-Every frame is `[type: 1 byte][txn: 1 byte][body]`. Multi-byte integers are little-endian. A reply has the request's type with bit 7 set. `txn` is a transfer id chosen by the host, 1 to 255, different from the one it used last; it is 0 on frames that belong to no transfer. The device discards transfer frames whose `txn` is not the current one.
+| Offset | Field | Size | Notes |
+|---|---|---|---|
+| 0 | `type` | u8 | See 2.2 |
+| 1 | `txn` | u8 | Transfer number, 1 to 255; 0 on frames outside a transfer |
+| 2 | body | 0 or more | See 2.2 |
+
+A reply has the request's type with bit 7 set. PROMPT and ERROR are the two device frames with types of their own. A receiver ignores extra bytes after a body it knows, so a later version can extend a body. A frame shorter than its fixed body is `E_BAD_FRAME`.
 
 ### 2.2 Frame types
 
-| Type | Name | Direction | Body | Total bytes |
+H is host, D is device. "Total" includes the 2-byte header. Offsets in the body column count from the start of the frame.
+
+| Type | Name | Direction | Body | Total |
 |---|---|---|---|---|
-| 0x01 | HELLO | host to device | protocol u8 (= 2), flags u8 (= 0) | 4 |
-| 0x81 | HELLO_ACK | device to host | see 2.3 | 16 |
-| 0x06 | STAT | host to device | none | 2 |
-| 0x86 | STAT_ACK | device to host | slots u8 (bit 0 active character present, bit 1 previous present), active cid 8 bytes, pack rev u32, play seq u32 | 19 |
-| 0x02 | BEGIN | sender to receiver | object u8, flags u8, length u32, CRC32 u32, base seq u32 | 16 |
-| 0x82 | BEGIN_ACK | receiver to sender | ack_every u8 | 3 |
-| 0x03 | DATA | sender to receiver | chunk seq u16, then data | 5 to `frame_max` |
-| 0x83 | ACK | receiver to sender | next expected chunk seq u16 | 4 |
-| 0x04 | COMMIT | sender to receiver | none | 2 |
-| 0x84 | COMMIT_ACK | receiver to sender | pack rev u32, play seq u32 (device as receiver); zeros (host as receiver) | 10 |
-| 0x05 | ABORT | either | reason u8 (an error code) | 3 |
-| 0x85 | ABORT_ACK | either | none | 2 |
-| 0x07 | GET | host to device | object u8 | 3 |
-| 0x08 | ROLLBACK | host to device | none | 2 |
-| 0x88 | ROLLBACK_ACK | device to host | pack rev u32, play seq u32 | 10 |
-| 0x09 | BYE | host to device | none | 2 |
-| 0x7F | ERROR | device to host | code u8, detail u8 | 4 |
+| 0x01 | HELLO | H to D | 2 protocol u8 = 2; 3 flags u8 = 0 | 4 |
+| 0x81 | HELLO_ACK | D to H | See 2.3 | 16 |
+| 0x02 | BEGIN | sender | 2 object u8; 3 flags u8; 4 length u16; 6 crc32 u32; 10 expect_rev u32; 14 base_seq u32 | 18 |
+| 0x82 | BEGIN_ACK | receiver | 2 next_offset u16; 4 ack_every u8 | 5 |
+| 0x03 | DATA | sender | 2 offset u16; 4 data, 1 to `chunk` bytes | 5 to `frame_max` |
+| 0x83 | ACK | receiver | 2 next_offset u16; 4 status u8 (0 progress, 1 rejected) | 5 |
+| 0x04 | COMMIT | sender | none | 2 |
+| 0x84 | COMMIT_ACK | receiver | 2 rev u32; 6 seq u32; 10 result u8 (bit 0 unchanged) | 11 |
+| 0x05 | ABORT | H to D | 2 mode u8 (0 discard, 1 suspend); 3 reason u8 (0, or a section 3.8 code; for the log only) | 4 |
+| 0x85 | ABORT_ACK | D to H | none | 2 |
+| 0x06 | STAT | H to D | none, `txn` 0 | 2 |
+| 0x86 | STAT_ACK | D to H | 2 slots u8 (bit 0 active character, bit 1 rollback copy); 3 active cid, 8 bytes; 11 active rev u32; 15 seq u32 | 19 |
+| 0x07 | GET | H to D | 2 object u8 | 3 |
+| 0x08 | ROLLBACK | H to D | none, `txn` 0 | 2 |
+| 0x88 | ROLLBACK_ACK | D to H | 2 rev u32; 6 seq u32 | 10 |
+| 0x09 | BYE | H to D | none, `txn` 0. No reply | 2 |
+| 0x8A | PROMPT | D to H | 2 reasons u8 (see 3.4); 3 seconds u8 the prompt will wait | 4 |
+| 0x7F | ERROR | D to H | 2 code u8; 3 detail u8 | 4 |
 
-Every fixed frame fits in 20 bytes. A success is always the matching ACK; a failure is always ERROR. A receiver ignores extra bytes after the body it knows, so later versions can extend a body.
+- A device success is always the matching reply and a device failure is always ERROR. ERROR carries the `txn` of the frame it answers.
+- The host never sends ERROR; it uses ABORT. The device never sends ABORT; it uses ERROR.
+- STAT_ACK with no active character has slots bit 0 clear and `cid`, `rev` and `seq` all zero. It has one spare byte below the 20-byte floor and must not grow.
 
-Object types: 1 PACK, 2 PLAY, 3 BUNDLE (a CBOR array of [PACK, PLAY]). BEGIN flags when the host sends: bit 0 on a PACK means RESET play state; bit 0 on a PLAY means force (ignore base seq). `base seq` is only meaningful for PLAY and is 0 otherwise.
+Objects: 1 PACK (cap 4096 bytes), 2 PLAY (cap 256), 3 BUNDLE (cap 4353), a CBOR array `82` then PACK then PLAY.
 
-### 2.3 HELLO_ACK body (also the INFO characteristic value)
+BEGIN flags from the host: bit 0 RESET (PACK only); bit 1 FORCE (PLAY and BUNDLE only: ignore `base_seq`). Any other bit, or a bit on the wrong object, is `E_UNSUPPORTED`. Flags from the device are 0.
 
-| Offset | Field | Type | Notes |
+### 2.3 HELLO_ACK body, also the INFO value
+
+| Body offset | Field | Type | Notes |
 |---|---|---|---|
 | 0 | protocol | u8 | 2 |
-| 1 | frame_max | u16 | For this connection |
-| 3 | obj_max | u16 | Largest object accepted. 4608 in version 2.0 (4096 PACK + 256 PLAY + margin) |
-| 5 | link | u8 | 0 window closed, 1 window open, 2 window open and link encrypted with a bonded peer |
-| 6 | window_left | u8 | Seconds left to start a session, 0 once a session is running |
+| 1 | frame_max | u16 | For this session. INFO read outside a session gives the value for the current link |
+| 3 | obj_max | u16 | 4608 in version 2.0. The per-object caps in 2.2 also apply |
+| 5 | link | u8 | 0 window closed (possible on USB only), 1 window open. 2 is reserved for an encrypted link |
+| 6 | window_left | u8 | Seconds left in the link window, 0 when closed |
 | 7 | firmware | 3 x u8 | major, minor, patch |
-| 10 | pack_major | u8 | Highest PACK major accepted (2) |
-| 11 | caps | u8 | Bit 0 rollback supported, bit 1 passkey pairing available, bit 2 write without response accepted, others 0 |
-| 12 | reserved | 2 x u8 | 0 |
+| 10 | pack_major | u8 | 2 |
+| 11 | caps | u8 | Bit 0 rollback supported. Bit 1 passkey pairing and bit 2 write without response are reserved, 0 |
+| 12 | epoch | u16 | Storage epoch, non-zero (pack document 3.2) |
 
-### 2.4 Sequence numbers and acknowledgement
+### 2.4 Sessions and transfer numbers
 
-- Chunk `seq` starts at 0 for each transfer and rises by 1. Every chunk except the last is exactly `frame_max` - 4 bytes.
-- The receiver sends ACK after every `ack_every` chunks (8 in version 2.0, announced in BEGIN_ACK) and after the chunk that completes the announced length.
-- A chunk with the wrong `seq` is discarded and answered at once with ACK carrying the `seq` the receiver wants next. The sender resumes from there (go-back-N). A duplicate is answered the same way and causes no error.
-- The sender may not have more than `ack_every` chunks unacknowledged. With write with response this holds by itself; it matters on serial and for a later write-without-response mode.
-- The separate play state `seq` (the sync counter in the pack specification) is unrelated to chunk `seq`.
+- A session runs from a HELLO to the next HELLO, a BYE or a disconnect. HELLO is valid at any time and always starts a new session. An open transfer is suspended by it (3.5).
+- Before the first HELLO on a connection every other frame gets `E_BAD_STATE`.
+- The host numbers BEGIN and GET with `txn` 1, 2, 3 and so on. A number is never reused in a session, even if the BEGIN was refused. After 255 the host sends HELLO.
+- So the pair (`txn`, `offset`) names one chunk within a session, and the play state `seq` never restarts at all (pack document 3.2).
+- One transfer at a time.
 
-### 2.5 CRC32
+How the device treats a frame that carries a transfer number:
 
-The common zlib and Ethernet CRC-32: reflected polynomial 0xEDB88320, initial value 0xFFFFFFFF, final XOR 0xFFFFFFFF. The check value for the nine ASCII bytes `123456789` is 0xCBF43926. It covers the whole object exactly as sent. The firmware team must confirm that the chip's ROM CRC routine gives this check value with the arguments they use; its conventions are a known trap and I have not verified them.
+| Frame | `txn` is the open transfer | `txn` at or below the last one used, not open | `txn` above the last one used |
+|---|---|---|---|
+| BEGIN | Same 16 body bytes: repeat BEGIN_ACK with the current `next_offset`. Different: `E_BUSY` | `E_BUSY` if a transfer is open, else `E_BAD_STATE` | `E_BUSY` if a transfer is open, else process |
+| GET | Repeat the device's BEGIN if no BEGIN_ACK has arrived, else drop | As BEGIN | As BEGIN |
+| DATA, ACK, BEGIN_ACK | Process | Drop silently | `E_BAD_STATE` |
+| COMMIT | Process; drop a repeat while the first is still being worked on | Most recent transfer: send its final reply again. Older: drop | `E_BAD_STATE` |
+| ABORT | Process | ABORT_ACK | ABORT_ACK, the number is not used up |
+
+`E_BUSY` does not disturb the open transfer and does not use up the number on the device.
+
+### 2.5 Chunks and acknowledgement
+
+`offset` is the byte position of the first data byte in the object. Byte offsets, not chunk counts, so a transfer can resume at a different frame size.
+
+Receiver:
+
+1. A DATA frame whose `offset` equals the next expected offset is accepted. If `offset` + data length passes the announced length, answer `E_LENGTH` and drop the transfer.
+2. Send ACK status 0 with the new `next_offset` when `ack_every` chunks have been accepted since the last ACK or BEGIN_ACK, and always when the object is complete.
+3. A DATA frame with any other `offset` is discarded. Send ACK status 1 with the wanted `next_offset`, at most once per 500 ms until a chunk is accepted. It counts as an ACK for rule 2.
+
+Sender:
+
+1. Start at the `next_offset` in BEGIN_ACK.
+2. Never have more than `ack_every` chunks sent since the last ACK or BEGIN_ACK.
+3. On ACK status 0, record the offset and carry on. On ACK status 1, move to its `next_offset` and send from there.
+4. No ACK within 3 s when one is due: send again from the last acknowledged offset, at most twice, then give up (the host sends ABORT suspend; the device sends `E_TIMEOUT`).
+
+`ack_every` is 8 in version 2.0, sent by the device in BEGIN_ACK when it receives and by the host when it receives. The sender must obey the value it is given, 1 to 255.
+
+### 2.6 CRC32
+
+CRC-32/ISO-HDLC, the zlib and Ethernet one: polynomial 0x04C11DB7 (reflected 0xEDB88320), initial value 0xFFFFFFFF, input and output reflected, final XOR 0xFFFFFFFF. Check value for ASCII `123456789`: 0xCBF43926. It covers the whole object exactly as sent, and nothing else. On the wire it is a little-endian u32. The firmware must use a table or bitwise routine that passes the check value on the host; a chip ROM routine may replace it only after it passes the same vectors on the board.
 
 ## 3. Transfers
 
-### 3.1 Push (host to device)
+### 3.1 Every session starts the same way
 
-1. HELLO, HELLO_ACK. The host checks `protocol`, `pack_major`, `link` and reads `frame_max`.
-2. BEGIN with object type, flags, length and CRC32. The device checks authorisation, size and that no transfer is running, clears its staging buffer (RAM; the largest object is 4.6 KB against 8 MB of PSRAM) and replies BEGIN_ACK.
-3. DATA chunks, with ACKs as in 2.4.
-4. COMMIT. The device then does all of the following before answering:
-   a. received length equals announced length, else `E_LENGTH`;
-   b. CRC32 matches, else `E_CRC`;
-   c. decode and validate, else `E_DECODE`, `E_PACK_VERSION` or `E_PACK_INVALID`;
-   d. for PLAY: `cid` matches the active character, else `E_CID_MISMATCH`; base seq matches or force is set, else `E_SEQ_CONFLICT`;
-   e. if the commit would discard play state (PACK with RESET, BUNDLE, PLAY, or a PACK with a different `cid`), ask on the device screen and wait up to 20 s for a button; refusal or silence is `E_USER_DECLINED`;
-   f. write to the inactive storage slot, read back, verify, then flip the active pointer (section 5.2), else `E_STORAGE`.
-5. COMMIT_ACK with the now-active pack rev and play seq. Only this frame means the new character is live.
+1. HELLO, HELLO_ACK. The host stops if `protocol` is not 2 (reload or update message) or `pack_major` is not 2.
+2. STAT, STAT_ACK. The host always sends STAT, and compares `epoch`, `cid`, `rev` and `seq` with what it remembers.
+3. If `link` is 0 (USB, window closed) the host tells the player to open the window on the box and repeats HELLO every second until `link` is 1.
 
-Until step 4f completes, the previous character is untouched and still on screen. Disconnect, timeout, ABORT or any ERROR at any point discards the staging buffer and nothing else.
+### 3.2 Expected revision
 
-Step 4e is my recommendation, not a brief requirement: the pack specification already makes the web app ask the player, and the device asking too means a buggy or hostile page still cannot wipe a session. A same-character KEEP push needs no button.
+BEGIN for any object carries `expect_rev`: the revision the host believes is active on the box, 0 for "no character".
 
-### 3.2 Read-back (device to host), for after-game sync
+- If the host remembers this (`epoch`, `cid`), it sends the `rev` it remembers. If STAT shows something else, the app explains ("the box has revision 7, this phone last saw 5"), and only after the player agrees does it send the value from STAT.
+- If the host remembers nothing for this box, or the box holds another character, the app shows what is there and, once the player agrees, sends the value from STAT.
+- The device compares `expect_rev` with the active `rev` (0 if none). A mismatch is `E_REV_CONFLICT`. There is no wildcard and no force flag for it.
+- After agreeing to replace a newer sheet the host gives its pack a `rev` above the box's before sending.
 
-1. STAT, STAT_ACK. If `cid` and play seq equal what the web app last saw, there is nothing to pull.
-2. GET with object type 2 (PLAY), 1 (PACK) or 3 (BUNDLE). The host picks the `txn`.
-3. The device becomes the sender: BEGIN (length, CRC32, base seq = current play seq), the host answers BEGIN_ACK, the device sends DATA, the host ACKs, the device sends COMMIT, the host verifies length and CRC32 and answers COMMIT_ACK with zeros.
-4. Reading changes nothing on the device. The device snapshots the object at GET; button presses during the read apply afterwards and show up as a higher seq next time.
+`base_seq` is the `seq` the play state in a PLAY or BUNDLE was based on, 0 for "no character". A mismatch is `E_SEQ_CONFLICT` unless FORCE is set. For PACK the host sends 0 and the device ignores it.
 
-If the host's CRC check fails it sends ABORT and may GET again.
+### 3.3 Push, host to device
 
-### 3.3 Rollback
+Checks at BEGIN, in this order. The first failure is the answer.
 
-ROLLBACK flips the active pointer back to the previous slot (the previous character with its own play state as it was when replaced). It needs an open window and always asks on the device screen. `E_NO_OBJECT` if there is no previous slot. The same action should be reachable from the device's own menu so a bad push can be undone without a phone.
-
-### 3.4 Timeouts
-
-| Timer | Value | On expiry |
+| # | Check | Error |
 |---|---|---|
-| Link window: gesture to HELLO | 60 s | Radio off, window closed |
-| Session idle: no valid frame | 120 s | Device disconnects, window closed |
-| Session total | 10 min | Device disconnects, window closed |
-| Transfer gap: between frames of one transfer | 5 s | Receiver drops staging, sends ERROR `E_TIMEOUT` |
-| Transfer total: BEGIN to COMMIT | 60 s | Same |
-| Device confirm prompt | 20 s | ERROR `E_USER_DECLINED` |
-| Host wait for COMMIT_ACK | 30 s (covers the prompt plus flash writes) | Host sends STAT to learn the true outcome before telling the user anything |
-| Host wait for any other reply | 3 s, then one retry | Report failure |
+| 1 | Frame is at least 18 bytes | `E_BAD_FRAME` |
+| 2 | HELLO seen | `E_BAD_STATE` |
+| 3 | Link window open (4.1) | `E_NOT_AUTHORISED` |
+| 4 | Transfer number rules (2.4) | `E_BUSY`, `E_BAD_STATE` |
+| 5 | Object is 1 to 3 and flags are allowed for it | `E_UNSUPPORTED`, detail the object or the flags byte |
+| 6 | Length is not 0; length is within the object's cap | `E_LENGTH`; `E_TOO_LARGE` |
+| 7 | For PLAY, a character is active | `E_NO_OBJECT` |
+| 8 | `expect_rev` equals the active `rev` | `E_REV_CONFLICT` |
+| 9 | For PLAY and BUNDLE without FORCE, `base_seq` equals the current `seq` | `E_SEQ_CONFLICT` |
+| 10 | Battery allows a flash write (once a gauge exists) | `E_LOW_BATTERY` |
 
-The values are starting points to be tuned on real phones.
+Checks 1 to 4 also apply to GET, with 3 bytes as the minimum. On success of a push the device commits any pending number on screen, closes the pools page or rest sheet, shows RECEIVING, prepares the staging buffer (RAM, 4608 bytes, static or PSRAM, never on a task stack) and answers BEGIN_ACK.
 
-### 3.5 Error codes
+DATA and ACK follow 2.5. Then the host sends COMMIT and the device works through this list before it answers:
+
+| # | Step | Error |
+|---|---|---|
+| a | Received length equals announced length | `E_LENGTH` |
+| b | CRC32 matches | `E_CRC` |
+| c | PACK with RESET clear and bytes equal to the active PACK: answer COMMIT_ACK with the current `rev` and `seq` and result bit 0 set. Done, nothing is written | |
+| d | Decode and validate in the order given in the pack document 2.7 and 3.1. A BUNDLE that is not `82` plus two maps is `E_DECODE` | `E_DECODE`, `E_PACK_VERSION`, `E_PACK_INVALID`, `E_CID_MISMATCH` |
+| e | Checks 8 and 9 again | as above |
+| f | Compute the new play state (pack document 3.3). If section 3.4 asks for a prompt, send PROMPT and wait | `E_USER_DECLINED`, `E_PROMPT_TIMEOUT` |
+| g | Store and activate (5.2) | `E_STORAGE` |
+| h | Clear the undo history, draw the main screen, answer COMMIT_ACK with the now active `rev` and `seq` | |
+
+Only COMMIT_ACK means the new character is live. Any ERROR to COMMIT ends the transfer and drops the staging buffer. Until step g completes, the previous character is untouched.
+
+Buttons: while RECEIVING, single presses are ignored and holding both buttons for 1200 ms cancels the transfer on the device (`E_USER_DECLINED`, detail 1, staging dropped). From COMMIT to its reply all input is ignored except the answer to a prompt.
+
+### 3.4 Device prompt
+
+The device asks before anything that can lose play. PROMPT tells the host so the app can say "look at the box".
+
+| Reason bit | Asked when a character is active and |
+|---|---|
+| 0 | the pushed `cid` is different |
+| 1 | the play state is replaced: PACK with RESET, BUNDLE, or PLAY |
+| 2 | a same-character KEEP push is lossy |
+| 3 | a same-character PACK or BUNDLE has a `rev` equal to or below the active one, with different bytes |
+| 4 | ROLLBACK was requested |
+
+All bits that apply are set. An empty box never prompts.
+
+- The prompt shows the incoming name, HP and AC and the reason in words, and waits 20 s.
+- Accept: hold plus (right) for 1000 ms. The press must start at least 500 ms after the prompt appeared, with both buttons up at some point since then. A tap on plus does nothing.
+- Decline: tap minus (left), or tap both. `E_USER_DECLINED`, detail 0.
+- Silence for 20 s: `E_PROMPT_TIMEOUT`. The old character stays.
+
+### 3.5 Abort, suspend and resume
+
+A transfer the device is receiving ends in one of three ways: committed, dropped or suspended. A suspended transfer keeps its staging buffer, its accepted offset and its BEGIN fields.
+
+| Event | Staging |
+|---|---|
+| ABORT mode 0 | Dropped |
+| ABORT mode 1, disconnect, HELLO, `E_TIMEOUT` (gap or total) | Suspended |
+| Any other ERROR ending the transfer, cancel on the device | Dropped |
+| Link window closes, BYE, device restart | Dropped |
+
+Resume is automatic and needs no flag. When a BEGIN passes the checks and its 16 body bytes equal those of the suspended transfer, BEGIN_ACK answers with the accepted offset and the host continues from there, at whatever `chunk` size now applies. The `txn` may differ. Any other valid BEGIN drops the suspended transfer and starts at 0. The host must always start at `next_offset`, never assume 0. If `next_offset` already equals the length, the host goes straight to COMMIT.
+
+A host that wants a clean start sends ABORT mode 0 first; with any `txn` it also drops a suspended transfer. Reads (3.6) never resume.
+
+ABORT is answered with ABORT_ACK in every state after HELLO. During a prompt, ABORT, HELLO, BYE and a disconnect take the prompt off the screen and have the effect in the table above; nothing has been written yet. Once step g has begun the device finishes it, answers the COMMIT, and then answers the ABORT.
+
+### 3.6 Read-back, device to host
+
+1. The host sends GET with a new `txn` and object 1, 2 or 3. `E_NO_OBJECT` (detail: the object) if there is no character.
+2. The device takes a snapshot and becomes the sender: BEGIN with the same `txn`, flags 0, length, CRC32, `expect_rev` = active `rev`, `base_seq` = current `seq`.
+3. The host answers BEGIN_ACK with `next_offset` 0. DATA and ACK follow 2.5.
+4. The device sends COMMIT. The host checks length and CRC32 and answers COMMIT_ACK with all nine body bytes 0. If the check fails it sends ABORT mode 0 and may GET again with a new `txn`.
+
+Reading changes nothing. Presses during a read apply as usual and show as a higher `seq` next time. The device screen does not have to change during a read.
+
+### 3.7 Rollback
+
+ROLLBACK needs an open window and always prompts (reason bit 4). `E_BUSY` while a transfer is open, `E_NO_OBJECT` with detail 0 if there is no rollback copy. The previous character returns with its own play state as it was when it was replaced, except that `seq` becomes the next box-wide value. The two slots swap roles, so a second ROLLBACK undoes the first. A suspended transfer is dropped. The undo history is cleared.
+
+Replacing a same-character pack also fills the rollback slot, so rollback after a KEEP push returns the earlier sheet and the play state of that moment.
+
+### 3.8 Error codes
 
 | Code | Name | Meaning | Detail byte |
 |---|---|---|---|
-| 0x01 | E_NOT_AUTHORISED | No open link window, or encryption required and absent | 0 |
-| 0x02 | E_BUSY | A transfer is already running, or the device is in a screen that cannot be interrupted | 0 |
+| 0x01 | E_NOT_AUTHORISED | No open link window | 0 |
+| 0x02 | E_BUSY | A transfer or prompt is already running, or the other carrier holds the session | 0 |
 | 0x03 | E_PROTOCOL | HELLO protocol number not supported | Supported number |
-| 0x04 | E_BAD_FRAME | Unknown type or frame too short | Offending type |
-| 0x05 | E_BAD_STATE | Frame not valid now, for example DATA before BEGIN | Offending type |
-| 0x07 | E_TOO_LARGE | Announced length over `obj_max` or over the object's own cap | 0 |
-| 0x08 | E_LENGTH | COMMIT with received length not equal to announced | 0 |
+| 0x04 | E_BAD_FRAME | Unknown type, or frame too short | Offending type |
+| 0x05 | E_BAD_STATE | Frame not valid now | Offending type |
+| 0x06 | E_REV_CONFLICT | `expect_rev` is not the active revision | 0 (send STAT) |
+| 0x07 | E_TOO_LARGE | Announced length over the cap | Object type |
+| 0x08 | E_LENGTH | Length 0, data past the end, or COMMIT too early | 0 |
 | 0x09 | E_CRC | Object CRC32 mismatch | 0 |
 | 0x0A | E_DECODE | Not valid CBOR in the agreed profile, or bad UTF-8 | 0 |
-| 0x0B | E_PACK_VERSION | PACK major not supported | Supported major |
-| 0x0C | E_PACK_INVALID | A field is missing or out of bounds | Top-level key that failed |
-| 0x0D | E_CID_MISMATCH | PLAY for a character that is not the active one | 0 |
-| 0x0E | E_SEQ_CONFLICT | PLAY base seq is stale | 0 (read STAT for the current seq) |
+| 0x0B | E_PACK_VERSION | Object major not supported | Supported major |
+| 0x0C | E_PACK_INVALID | A field is missing or out of bounds | Top-level key; 0x80 + key for a play state |
+| 0x0D | E_CID_MISMATCH | Play state belongs to another character | 0 |
+| 0x0E | E_SEQ_CONFLICT | `base_seq` is not the current `seq` | 0 (send STAT) |
 | 0x0F | E_STORAGE | Flash write or verify failed; last good character kept | 0 |
-| 0x10 | E_TIMEOUT | A transfer timer expired | 0 |
-| 0x11 | E_NO_OBJECT | Nothing stored to GET or to roll back to | Object type |
-| 0x12 | E_UNSUPPORTED | Object type or flag not supported | Offending value |
-| 0x13 | E_USER_DECLINED | Refused or ignored at the device prompt | 0 |
-| 0x14 | E_LOW_BATTERY | Battery too low to write flash safely. Threshold unknown until power is measured | 0 |
+| 0x10 | E_TIMEOUT | A transfer timer expired; staging kept for resume | 0 gap, 1 total |
+| 0x11 | E_NO_OBJECT | Nothing stored to read, change or roll back to | Object type |
+| 0x12 | E_UNSUPPORTED | Object or flag not supported | Offending value |
+| 0x13 | E_USER_DECLINED | Refused on the device | 0 prompt, 1 transfer cancelled |
+| 0x14 | E_LOW_BATTERY | Battery too low to write flash. Not sent until a gauge exists | 0 |
+| 0x15 | E_PROMPT_TIMEOUT | Nobody answered the device prompt | 0 |
 
-Unknown codes must be shown to the user as "device error" with the number.
+An unknown code is shown to the player as "device error" with the number. A refused HELLO (0x03) does not start a session.
+
+### 3.9 Timeouts
+
+| Timer | Side | Value | On expiry |
+|---|---|---|---|
+| Link window | Device | 60 s, paused while a central is connected (4.1) | Radio off, window closed |
+| Connected, no HELLO | Device | 30 s | Disconnect; window resumes |
+| Session idle: no valid frame | Device | 120 s | Disconnect, window closed |
+| Window hard limit from the gesture | Device | 10 min | Disconnect, window closed; a running commit finishes first |
+| Transfer gap: no frame of the open transfer | Device | 5 s | `E_TIMEOUT` detail 0, suspended |
+| Transfer total: BEGIN to COMMIT | Device | 120 s | `E_TIMEOUT` detail 1, suspended |
+| Device prompt | Device | 20 s | `E_PROMPT_TIMEOUT` |
+| Reply to HELLO, STAT, BEGIN, GET, ABORT | Host | 3 s, then the same frame once more | Report failure |
+| ACK due | Sender | 3 s, see 2.5 | |
+| Reply to COMMIT, ROLLBACK | Host | 10 s; after PROMPT, its `seconds` + 10 s | COMMIT once more, then STAT to learn the outcome. ROLLBACK: STAT only |
+
+Gap and total timers stop at COMMIT. When the device is the sender the same gap timer covers a silent host, and a timed-out read is simply dropped. The values are starting points to tune on real phones.
 
 ## 4. Authorisation
 
-### 4.1 Level 0: physical button window (the default, and the only level in the first build)
+### 4.1 The link window
 
-- The player opens a link window with a deliberate gesture on the device. Which gesture is the interface team's call; the contract only requires that it cannot happen by a single accidental press.
-- While the window is open the screen shows that it is open, the four-digit name suffix and the seconds left.
-- The first HELLO inside the window starts the session. The session ends at disconnect, BYE or a session timeout, and the window closes with it. A new session needs a new gesture.
-- Everything except HELLO and reading INFO needs an open window. That includes read-back.
-- USB serial follows the same rule. HELLO and STAT are answered without a window so a desktop tool can say "press the button on the box"; all other frames return `E_NOT_AUTHORISED`.
+The physical window is the whole security model of version 2.0.
 
-What this does and does not protect: an attacker must be in radio range during a window the owner opened, and must connect before the owner's phone does. The link is not encrypted, so a nearby listener could read the character as it is sent. For a character sheet at a friend's table I judge that acceptable. The device-side prompt in 3.1 step 4e and the rollback slot limit the damage of a wrong push to one button press.
+Gesture, decided with the Ledger grammar: hold both buttons 1200 ms to open the rest sheet, let go, then, once the sheet is armed, hold both buttons 1200 ms again. The rest sheet does nothing with a second hold in the reviewed prototype, so no existing gesture changes, and no single press can open the radio. The sheet's hint line names it. A box with no character opens the window by itself at boot, and again on any press after it closes.
 
-### 4.2 Level 1: passkey pairing (optional upgrade)
+LINK screen, shown while the window is open: the four digits of the name, the seconds left, and how to close. Tapping both closes the window. Single presses do nothing. After a successful push the main screen returns and play can go on while the host is still connected.
 
-- LE Secure Connections with the device as display-only: a 6-digit passkey appears on the device screen and is typed on the phone. RX and TX then require an encrypted, authenticated link. Bonds are stored on the device; a "forget phones" action must exist. Suggested limit: 4 bonds.
-- The window gesture is still required by default. A setting may allow a bonded phone to connect without it while the device is awake; that needs advertising while awake and its power cost must be measured first.
-- This level is gated on a bench matrix. Web Bluetooth has no pairing call; the operating system raises the passkey prompt when an encrypted characteristic is touched, and how Chrome on Android, Windows and macOS behave is unverified. Level 1 ships only after that matrix passes, and the capability bit tells the web app whether to offer it.
+| State | Event | Next |
+|---|---|---|
+| CLOSED | Gesture | OPEN for 60 s: Bluetooth advertises, and HELLO on USB now reports `link` 1 |
+| OPEN | Central connects, or HELLO arrives on USB | LINKED, the 60 s timer pauses, advertising stops |
+| OPEN | 60 s run out, or player closes | CLOSED |
+| LINKED | Disconnect or USB unplugged, no successful COMMIT or ROLLBACK yet | OPEN with the seconds that were left, raised to 20 if fewer |
+| LINKED | Disconnect after a successful COMMIT or ROLLBACK | CLOSED |
+| LINKED | BYE, session idle, hard limit, or player closes | CLOSED; Bluetooth is disconnected |
 
-iPhone note for the web app team: Safari has no Web Bluetooth (research notes, late 2026). Nothing in this protocol fixes that. The iPhone routes are a third-party browser that implements Web Bluetooth, a laptop over Bluetooth or USB, a `.tkpack` file handed to someone with a supported browser, or a later carrier from 1.4.
+- A successful COMMIT does not end the session; the host may still read or push until it leaves. A read alone does not close the window early. "Unchanged" counts as success.
+- HELLO and STAT are answered on USB with the window closed. Everything else needs it open, reads included.
+- While one carrier is LINKED, HELLO on the other gets `E_BUSY`.
+- The app should open the browser's chooser first and tell the player to do the gesture while it scans.
+
+What this protects: an attacker must be in range during a window the owner opened and connect first, and cannot replace play without a second physical hold. The link is not encrypted, so a nearby listener could read a character sheet as it is sent. That is accepted for version 2.0.
+
+### 4.2 Passkey pairing
+
+Not in version 2.0. The `link` value 2 and caps bit 1 are reserved for it.
 
 ## 5. Storage on the 16 MB flash
 
-### 5.1 Partition proposal
+### 5.1 Partition table
 
 | Name | Type | Subtype | Offset | Size | Purpose |
 |---|---|---|---|---|---|
-| nvs | data | nvs | 0x009000 | 0x006000 (24 KiB) | System settings, radio calibration, Bluetooth bonds |
+| nvs | data | nvs | 0x009000 | 0x006000 (24 KiB) | System settings, radio calibration |
 | otadata | data | ota | 0x00F000 | 0x002000 (8 KiB) | Which app slot boots |
 | phy_init | data | phy | 0x011000 | 0x001000 (4 KiB) | As v1 |
 | ota_0 | app | ota_0 | 0x020000 | 0x400000 (4 MiB) | Firmware slot A |
@@ -230,144 +373,74 @@ Reasons and unknowns:
 - v1 has a single 3 MiB factory slot and no update path. Two 4 MiB slots give rollback on a bad firmware and one third more room than v1 for the Bluetooth stack. The real v2 image size is unknown; nobody has built it. If it is under 3 MiB the slots can shrink before the first release, never after.
 - There is no factory slot. Recovery from a bricked image is the chip's USB boot loader, which cannot be erased.
 - This protocol does not carry firmware. The two slots serve USB flashing from a browser today and leave the door open for an over-the-air update later.
-- Character data has its own partition so that erasing or reflashing system settings never touches a character, and so character writes do not wear the partition that holds radio bonds.
+- Character data has its own partition so that erasing or reflashing system settings never touches a character, and so character writes do not wear the partition that holds system settings.
 
 ### 5.2 Layout inside `tkdata` and atomic activation
 
-Two slots, 0 and 1. One is active; the other holds the previous character or the transfer being activated.
+Two slots, 0 and 1. One is active; the other holds the rollback copy or the transfer being activated. Key-value store, namespace `tk`.
 
 | Key | Content |
 |---|---|
-| `pk0`, `pk1` | PACK bytes exactly as received, followed by their CRC32 |
-| `pl0`, `pl1` | PLAY STATE bytes in canonical form, followed by their CRC32 |
-| `act` | One byte: 0, 1, or 255 for "no character yet" |
+| `pk0`, `pk1` | Blob: PACK bytes exactly as received, then their CRC32, 4 bytes little-endian |
+| `pl0`, `pl1` | Blob: play state in canonical form, then its CRC32 likewise |
+| `act` | u8: 0 or 1; missing or any other value means no character |
+| `ep` | u16: storage epoch, non-zero |
 
-Activation of a push into inactive slot S:
+Activation into the inactive slot S:
 
-1. Write `pkS` (and the reconciled, fresh or supplied play state to `plS`).
+1. Erase `plS`, write `pkS`, write `plS` (reconciled, fresh or supplied, with its new `seq`).
 2. Read both back and check their CRC32.
-3. Write `act` = S. This single one-byte write is the commit point.
+3. Write `act` = S and commit. This single write is the commit point.
 4. Send COMMIT_ACK.
 
-Power loss before step 3 leaves the old slot active and intact. Power loss after step 3 leaves the new slot active and complete. The old slot is not erased; it is the rollback copy until the next push overwrites it.
+A PLAY push writes only the active `pl`, as a routine play save does. ROLLBACK rewrites the inactive `pl` with its new `seq`, verifies it, then writes `act`.
 
-Routine play saves rewrite `pl` of the active slot. At boot, if the active `pl` fails its CRC the device builds a fresh play state from the pack and tells the player; if the active `pk` fails its CRC the device falls back to the other slot if that one is good, else shows "no character".
+Power loss before step 3 leaves the active slot intact; the rollback copy may be gone, and the slot counts as "no rollback copy" unless both its blobs verify. Power loss after step 3 leaves the new character active and complete. A failed write or verify is `E_STORAGE` with `act` unchanged.
 
-Two claims here rest on the storage library and are unverified by me: that replacing a single value is power-loss safe (old or new, never half), and that wear is levelled across the partition. The power-cut vectors in section 6 exist to prove or break the first. Wear estimate, arithmetic only: a play save of about 50 to 140 bytes occupies roughly 4 to 7 entries of 32 bytes, a 4 KiB page holds about 126 entries, so roughly 18 to 30 saves per page and, over about 62 usable pages, more than 1000 saves per erase cycle of the partition. At a typical rated 100,000 erase cycles that is on the order of 100 million saves. Even if this is wrong by a factor of 100 it is not a constraint.
+At boot:
 
-A plain two-file layout on a small flash file system would also satisfy this contract. I prefer the key-value store because v1 already uses it with save-failure rollback and it adds no new component.
+1. No usable `ep`: draw one and store it.
+2. Active `pk` bad: use the other slot if both its blobs verify, else show "no character".
+3. Active `pl` bad: build a fresh play state from the pack, draw a new `ep`, tell the player.
+4. `seq_high` = the larger `seq` among the play states that verify, else 0.
+5. A present but unreadable inactive `pl` also draws a new `ep`. A missing one does not: step 1 of an activation erases it on purpose, and the active state always holds the highest `seq` any host has seen.
 
-## 6. Test vectors both sides must pass
+Two claims here rest on the storage library and are unverified: that replacing a single value is power-loss safe (old or new, never half), and that wear is levelled across the partition. Bench check 1 in section 6 exists to prove or break the first. Wear estimate, arithmetic only: a play save of about 50 to 140 bytes occupies roughly 4 to 7 entries of 32 bytes, a 4 KiB page holds about 126 entries, so roughly 18 to 30 saves per page and, over about 62 usable pages, more than 1000 saves per erase cycle of the partition. At a typical rated 100,000 erase cycles that is on the order of 100 million saves. Even if this is wrong by a factor of 100 it is not a constraint.
 
-Each vector gets a file in a shared fixtures folder when implementation starts; the hex below is the reference content. "Both" means the firmware host tests and the web app tests each run it.
+A plain two-file layout on a small flash file system would also satisfy this contract. The key-value store is chosen because v1 already uses it with save-failure rollback and it adds no new component.
 
-### 6.1 Checksums and wrapping
+## 6. Bench checks this contract depends on
 
-| ID | Input | Expected | Side |
-|---|---|---|---|
-| K1 | CRC32 of ASCII `123456789` | 0xCBF43926 | Both |
-| K2 | CRC32 of empty input | 0x00000000 | Both |
-| K3 | CRC32 of the single byte 0x00 | 0xD202EF8D | Both |
-| K4 | CRC32 of bytes 0x00 to 0xFF in order | 0x29058C73 | Both |
-| S1 | Serial wrap of HELLO `01000200` | `0201020205fbdaceab00` | Both |
-| S2 | Serial wrap of COMMIT txn 1 `0401` | `0704016de7b25200` | Both |
-| S3 | Serial wrap of the F2 BEGIN frame | `040201010388010105cec39c07010101054d48f7a200` | Both |
-| S4 | Serial stream: 7 bytes of ASCII log text, 0x00, then S1 | Exactly one HELLO delivered, garbage dropped | Both |
-| S5 | S2 with one bit flipped | No frame delivered, no reply | Both |
+Nothing below can be proven on the desktop.
 
-### 6.2 Codec
+1. Single-value writes in the key-value store are power-loss safe (old or new, never half): 50 random power cuts between COMMIT and COMMIT_ACK, and 50 during play saves. After each boot the box runs the complete old or the complete new character, never a mix, never none.
+2. Every target browser shows the scan response name, sends acknowledged writes of 244 bytes when the MTU allows, and delivers TX notifications in order.
+3. Opening the USB port does not reset the board, and the console is off that port.
+4. Which button is physically left in portrait. "Plus" and "minus" here mean right and left in portrait.
+5. 20 pushes in a row per phone or laptop, with three deliberate interruptions, before the timeouts are frozen.
+6. Image size with the Bluetooth stack against the 4 MiB slots.
 
-| ID | Input | Expected | Side |
-|---|---|---|---|
-| C1 | Mara Vale canonical JSON (pack specification section 6) | The 392-byte PACK there, CRC32 0x079CC3CE | Web app encodes; firmware decodes to the same field values |
-| C2 | Fresh play state for Mara Vale | 22 bytes `a50082020001484d41524156414c4502070300041828`, CRC32 0xC6F4E585 | Both encode |
-| C3 | Mid-session play state | 41 bytes, CRC32 0x1F75FE17 (hex in the pack specification) | Both encode |
-| C4 | BUNDLE of C1 and C3 | 434 bytes: 0x82, then C1, then C3. CRC32 0xE5AE039B | Both |
-| C5 | C1 with an extra unknown top-level key 23 holding a text string | Accepted; known fields identical to C1; read-back returns the pushed bytes unchanged | Firmware |
-| C6 | C1 with `v` = [3, 0] | `E_PACK_VERSION`, detail 2 | Firmware |
-| C7 | C1 with `v` = [2, 9] | Accepted | Firmware |
-| C8 | C1 re-encoded with an indefinite-length top map | `E_DECODE` | Firmware |
-| C9 | C1 with map keys out of order, and separately with a duplicated key | `E_DECODE` | Firmware |
-| C10 | C1 with a float where `ac` should be | `E_DECODE` | Firmware |
-| C11 | Name of 21 characters | Web app refuses to encode; firmware answers `E_PACK_INVALID` detail 3 | Both |
-| C12 | Label `Ki · pts` (8 characters, 9 bytes) and a 10-character label made only of middle dots (20 bytes) | Both accepted: limits count characters | Both |
-| C13 | Web app input `Zoe's "Flame"-Blade` typed with e-diaeresis (U+00EB), a curly apostrophe (U+2019), curly double quotes (U+201C, U+201D) and a long dash (U+2014) | Normalised to plain `Zoe's "Flame"-Blade` before encoding | Web app |
-| C14 | A text string containing a valid code point outside the repertoire (for example U+00E9) | Accepted; drawn as `?` | Firmware |
-| C15 | A text string with invalid UTF-8 (byte 0xC2 followed by 0x20) | `E_DECODE` | Firmware |
-| C16 | Pack with no `cast`, `abil`, `res`, `hd` or `quick` | Accepted; missing values drawn as `--`, never 0 | Firmware |
-| C17 | Two resources with the same id | `E_PACK_INVALID` detail 10 | Both |
-| C18 | PACK of 4097 bytes | BEGIN refused with `E_TOO_LARGE` | Firmware |
-| C19 | Synthetic worst-case pack: every list full, every string at its limit, every number at its largest | Accepted; 1242 bytes with ASCII text | Both |
+## 7. Decisions
 
-### 6.3 Frames
-
-| ID | Frame | Hex |
+| # | Decision | Why |
 |---|---|---|
-| F1 | HELLO | `01000200` |
-| F2 | BEGIN, txn 1, PACK, KEEP, length 392, CRC32 0x079CC3CE | `0201010088010000cec39c0700000000` |
-| F3 | First DATA of C1 at `frame_max` 20 (seq 0) | `03010000ad0082020001484d41524156414c4502` |
-| F4 | Last DATA of C1 at `frame_max` 20 (seq 24, 8 bytes) | `030118006431302066697265` |
-| F5 | ACK after the last chunk (next seq 25) | `83011900` |
-| F6 | COMMIT_ACK, pack rev 7, play seq 24 | `84010700000018000000` |
-| F7 | ERROR `E_CRC` on txn 1 | `7f010900` |
-| F8 | STAT_ACK, active present, Mara Vale, rev 7, seq 23 | `8600014d41524156414c450700000017000000` |
-| F9 | BEGIN, txn 2, PLAY C3, base seq 23 | `020202002900000017fe751f17000000` |
-
-Chunking checks: C1 at `frame_max` 20 is 25 chunks (24 of 16 bytes and one of 8); at 244 it is 2 chunks (240 and 152).
-
-### 6.4 Transfer scenarios
-
-Start state for each unless stated: Mara Vale rev 7 active with play state C3 (seq 23), window open.
-
-| ID | Scenario | Expected |
-|---|---|---|
-| T1 | Push C1 again, KEEP, at `frame_max` 20 | COMMIT_ACK rev 7, seq 24. Play state equals C3 with seq 24. No device prompt |
-| T2 | T1 at `frame_max` 244 and over serial | Same result |
-| T3 | Push with one data byte altered | ERROR `E_CRC` at COMMIT. STAT still shows rev 7, seq 23 |
-| T4 | Disconnect after chunk 10 | Staging dropped. After reconnect STAT shows rev 7, seq 23 |
-| T5 | Skip chunk seq 5 | Device answers ACK next = 5 on receiving 6; sender resumes from 5; transfer completes |
-| T6 | Send chunk seq 3 twice | ACK next = 4; no error; transfer completes |
-| T7 | Stop sending for 6 s mid-transfer | ERROR `E_TIMEOUT`; old character intact |
-| T8 | COMMIT after only 300 of 392 bytes | ERROR `E_LENGTH` |
-| T9 | BEGIN with the window closed (serial) | ERROR `E_NOT_AUTHORISED`. HELLO and STAT still answered |
-| T10 | Second BEGIN while a transfer is open | ERROR `E_BUSY`; first transfer unaffected |
-| T11 | Cut power at a random point between COMMIT and COMMIT_ACK, 50 times | After every boot the device runs either the complete old character and state or the complete new one. Never a mix, never none |
-| T12 | Cut power during a routine play save, 50 times | After boot play state is the old or the new value with a valid CRC |
-| T13 | GET PLAY | Bytes equal C3; host COMMIT_ACK; STAT unchanged (seq 23) |
-| T14 | GET PACK after C5 was pushed | Bytes and CRC32 identical to what was pushed, unknown key included |
-| T15 | Push PLAY with base seq 20 while device is at 23 | ERROR `E_SEQ_CONFLICT`. With the force flag: device prompt, then accepted, seq 24 |
-| T16 | Push PLAY whose `cid` differs | ERROR `E_CID_MISMATCH` |
-| T17 | Push PACK with RESET, press nothing at the prompt | ERROR `E_USER_DECLINED` after 20 s; state unchanged |
-| T18 | Push PACK with RESET, confirm | Play state is fresh: hp 40, seq 0 |
-| T19 | Push a pack with a different `cid`, confirm, then ROLLBACK, confirm | After the push: new character, fresh state. After rollback: Mara Vale rev 7 with play state C3 |
-| T20 | ROLLBACK with nothing in the other slot | ERROR `E_NO_OBJECT` |
-| T21 | HELLO with protocol 3 | ERROR `E_PROTOCOL` detail 2 |
-| T22 | Host is silent for 121 s after HELLO | Device disconnects; radio off |
-
-### 6.5 Reconciliation and rests
-
-Each starts from play state C3 on pack C1. These define the firmware's reducer; the web app needs them only if it previews a rest or a re-push.
-
-| ID | Action | Expected play state |
-|---|---|---|
-| R1 | KEEP push of rev 8 with `hp_max` 48, otherwise as C1 | hp 35 (27 + 8), pack_rev 8, seq 24, rest unchanged. 42 bytes, CRC32 0xCA05CAEC |
-| R2 | KEEP push with `hp_max` 20 | hp 20 |
-| R3 | KEEP push with `slots` [1] | slots_spent [1] |
-| R4 | KEEP push that removes resource id 2 and adds id 3 | res_spent {1: 1}; id 3 unspent |
-| R5 | Short rest (2024 preset) | 2nd Wind spent 0 (one restored), Surge spent 0, slots_spent [2] unchanged, hp 27, temp 5, d10 spent 1, poisoned kept, seq 24. 36 bytes, CRC32 0xE289D66F |
-| R6 | Long rest (2024 preset) | hp 40, temp 0, nothing spent, poisoned kept, seq 24. 27 bytes, CRC32 0x5D05D351 |
-| R7 | Long rest with `lr_hd_pct` 50, `lr_hd_min` 1, hit dice 4d10 with 3 spent | Regain max(1, floor(4 x 50 / 100)) = 2; d10 spent 1 |
-| R8 | Long rest with `lr_hd_pct` 50, hit dice 5d10 and 3d6, spent 3d10 and 2d6 | Regain floor(8 x 50 / 100) = 4, largest first: d10 spent 0, d6 spent 1 |
-| R9 | Long rest with `lr_hd_pct` 50, `lr_hd_min` 1, hit dice 1d10 with 1 spent | floor(1 x 50 / 100) = 0, minimum 1 applies; d10 spent 0 |
-| R10 | Short rest with 2nd Wind spent 3 of 3 | Spent 2 (`sr` = 1 restores one use) |
-| R11 | Long rest with flag bit 4 clear and temp 5 | temp stays 5 |
-| R12 | hp 0 with death [1, 2], then heal 4 | hp 4, death [0, 0] |
-| R13 | Pack with no `rules` section, long rest | Behaves as the 2014 preset |
-
-## 7. Open points
-
-1. Passkey pairing behaviour per browser and operating system is unverified; level 1 stays off until a bench matrix exists.
-2. The v2 firmware image size with the Bluetooth stack is unknown; the 4 MiB slots are a guess with margin.
-3. Storage power-loss behaviour is assumed from the library's design, not tested. T11 and T12 decide it.
-4. Real connection intervals and negotiated frame sizes on Trevor's phones are unknown; the timing estimates are arithmetic.
-5. The service UUID, the window gesture and the wording of device prompts are left to the firmware and interface teams.
+| T1 | Service UUID 73410001 and siblings are frozen | Both sides can start |
+| T2 | `expect_rev` in every BEGIN, no wildcard; a mismatch is `E_REV_CONFLICT` | C3. A stale laptop cannot silently replace a newer sheet |
+| T3 | BEGIN length is u16, so BEGIN with `expect_rev` is 18 bytes | Stays under the 20-byte floor |
+| T4 | DATA carries a byte offset, not a chunk number | Resume works when the frame size changes |
+| T5 | ACK has a status byte, and rejections are limited to one per 500 ms | A rejected chunk causes one rewind, not several |
+| T6 | `txn` rises by 1 and is never reused in a session; COMMIT may be repeated and gets the same answer | Old frames cannot be mistaken for new ones; a lost reply is recoverable |
+| T7 | Suspended transfers resume automatically when the BEGIN body matches | "Resume where it stopped" without a second code path |
+| T8 | Host sends STAT after every HELLO | One start for every flow |
+| T9 | Window: second both-hold on the rest sheet, 60 s, survives drops, pauses while connected, closes after a success once the host leaves | A2, C5, C6. Uses a gesture the prototype leaves free |
+| T10 | Prompt accept is a 1000 ms hold on plus, never a tap; silence is its own error | UI review graft 3; the app can tell "no" from "nobody looked" |
+| T11 | PROMPT frame added | The app can tell the player to look at the box |
+| T12 | Identical push is acknowledged with an "unchanged" bit and writes nothing | C4 |
+| T13 | Storage epoch replaces the two reserved HELLO_ACK bytes | Needed for "nothing changed" across boxes and erases (P2) |
+| T14 | Transfer total raised to 120 s | C8: slow links with a hard-cap pack |
+| T15 | Input is frozen from COMMIT to its reply | C9 |
+| T16 | Identifier in the advertisement, name in the scan response | C7: they do not fit together |
+| T17 | Notifications on before the first write; `frame_max` from HELLO_ACK only | C11 |
+| T18 | No pairing, no write without response, no Wi-Fi carrier in 2.0 | Unproven per platform; bits reserved |
+| T19 | Protocol number stays 2 | No earlier version was ever built |
+| T20 | Undo history is cleared by any activation or rollback | Its entries describe another sheet |

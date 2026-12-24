@@ -1,0 +1,258 @@
+{
+  "v": [
+    2,
+    255
+  ],
+  "cid": "4d41524156414c45",
+  "rev": 4294967295,
+  "ident": {
+    "name": "AAAAAAAAAAAAAAAAAAAA",
+    "ancestry": "AAAAAAAAAAAAAAAA",
+    "cls": "AAAAAAAAAAAAAAAAAAAAAAAA",
+    "level": 20
+  },
+  "rules": {
+    "set": 65535,
+    "flags": 255,
+    "lr_hp_pct": 100,
+    "lr_hd_pct": 100,
+    "lr_hd_min": 20,
+    "lr_exh": 6,
+    "exh_max": 10
+  },
+  "core": {
+    "hp_max": 999,
+    "ac": 99,
+    "speed": 995,
+    "init": -20,
+    "prof": 20,
+    "pp": 99,
+    "hd_mod": -20
+  },
+  "abil": [
+    30,
+    30,
+    30,
+    30,
+    30,
+    30
+  ],
+  "saves": [
+    -30,
+    -30,
+    -30,
+    -30,
+    -30,
+    -30
+  ],
+  "save_prof": 63,
+  "cast": {
+    "dc": 99,
+    "atk": 99,
+    "slots": [
+      99,
+      99,
+      99,
+      99,
+      99,
+      99,
+      99,
+      99,
+      99
+    ],
+    "pact": [
+      9,
+      99
+    ]
+  },
+  "res": [
+    [
+      250,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      249,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      248,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      247,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      246,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      245,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      244,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      243,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      242,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      241,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      240,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ],
+    [
+      239,
+      "AAAAAAAAAA",
+      250,
+      255,
+      255
+    ]
+  ],
+  "hd": [
+    [
+      12,
+      40
+    ],
+    [
+      10,
+      40
+    ],
+    [
+      8,
+      40
+    ],
+    [
+      6,
+      40
+    ]
+  ],
+  "quick": [
+    [
+      250,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      249,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      248,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      247,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      246,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      245,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      244,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      243,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      242,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      241,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      240,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ],
+    [
+      239,
+      1,
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      255
+    ]
+  ]
+}

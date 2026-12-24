@@ -1,0 +1,397 @@
+{
+  "id": "L11",
+  "title": "Chord hold commits the pending number and opens the sheet",
+  "source": "prototype self-check 10",
+  "pack": "mara-vale",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 40,
+    "temp": 0,
+    "slots_spent": [
+      0
+    ],
+    "res_spent": {
+      "1": 0,
+      "2": 0
+    },
+    "hd_spent": {
+      "10": 0
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "L",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1000,
+      "edges": [
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 6
+        },
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1060,
+      "edges": [
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 6
+        },
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1140,
+      "edges": [
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 7
+        },
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1200,
+      "edges": [
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 7
+        },
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1300,
+      "edges": [
+        [
+          "L",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 7
+        },
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1600,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 7
+        },
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 2780,
+      "edges": [],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": {
+          "target": "DAMAGE",
+          "n": 7
+        },
+        "hp": 40,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 2800,
+      "edges": [],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 33,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    },
+    {
+      "t": 2900,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 33,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    },
+    {
+      "t": 3400,
+      "edges": [],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 33,
+        "temp": 0,
+        "slots_spent": [
+          0
+        ],
+        "res_spent": {
+          "1": 0,
+          "2": 0
+        },
+        "hd_spent": {
+          "10": 0
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 1,
+        "dim": false
+      }
+    }
+  ]
+}

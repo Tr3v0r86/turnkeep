@@ -1,0 +1,2953 @@
+[
+  {
+    "id": "R01",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 48,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 35,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": false
+  },
+  {
+    "id": "R02",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 20,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 7,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": false
+  },
+  {
+    "id": "R03",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 10,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 1,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": true
+  },
+  {
+    "id": "R04a",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 400,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 387,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": false
+  },
+  {
+    "id": "R04b",
+    "pack": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "rev": 8,
+      "ident": {
+        "name": "Mara Vale",
+        "ancestry": "Elf",
+        "cls": "Eldritch Knight",
+        "level": 4
+      },
+      "rules": {
+        "set": 2024,
+        "flags": 55,
+        "lr_hp_pct": 100,
+        "lr_hd_pct": 100,
+        "lr_hd_min": 1,
+        "lr_exh": 1,
+        "exh_max": 6
+      },
+      "core": {
+        "hp_max": 400,
+        "ac": 18,
+        "speed": 30,
+        "init": 2,
+        "prof": 2,
+        "pp": 13,
+        "hd_mod": 3
+      },
+      "abil": [
+        18,
+        14,
+        16,
+        16,
+        12,
+        8
+      ],
+      "saves": [
+        6,
+        2,
+        5,
+        3,
+        1,
+        -1
+      ],
+      "save_prof": 5,
+      "cast": {
+        "dc": 13,
+        "atk": 5,
+        "slots": [
+          3
+        ]
+      },
+      "res": [
+        [
+          1,
+          "2nd Wind",
+          3,
+          1,
+          255
+        ],
+        [
+          2,
+          "Surge",
+          1,
+          255,
+          255
+        ]
+      ],
+      "hd": [
+        [
+          10,
+          4
+        ]
+      ],
+      "quick": [
+        [
+          1,
+          0,
+          "Longsword",
+          "+6 · 1d8+4 slash · 5 ft"
+        ],
+        [
+          2,
+          0,
+          "Handaxe",
+          "+6 · 1d6+4 slash · 20/60"
+        ],
+        [
+          3,
+          2,
+          "Second Wind",
+          "Bonus · heal 1d10+4"
+        ],
+        [
+          4,
+          1,
+          "Shield",
+          "React · +5 AC to next turn"
+        ],
+        [
+          5,
+          1,
+          "Magic Missile",
+          "120 ft · 3 darts 1d4+1"
+        ],
+        [
+          6,
+          1,
+          "Fire Bolt",
+          "120 ft · +5 · 1d10 fire"
+        ]
+      ]
+    },
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 387,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 9,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 40,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 9,
+      "seq": 25,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": false
+  },
+  {
+    "id": "R05",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 48,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            1
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 35,
+      "temp": 5,
+      "slots_spent": [
+        1
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": true
+  },
+  {
+    "id": "R06",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 48,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            3,
+            "Luck",
+            2,
+            0,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 35,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": true
+  },
+  {
+    "id": "R07",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 0,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "death": [
+        1,
+        2
+      ],
+      "cond": 512
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 48,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            4,
+            1,
+            "Shield",
+            "React · +5 AC to next turn"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 0,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "death": [
+        1,
+        2
+      ],
+      "cond": 512
+    },
+    "lossy": false
+  },
+  {
+    "id": "R08",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512,
+      "conc": 4
+    },
+    "action": {
+      "push": {
+        "v": [
+          2,
+          0
+        ],
+        "cid": "4d41524156414c45",
+        "rev": 8,
+        "ident": {
+          "name": "Mara Vale",
+          "ancestry": "Elf",
+          "cls": "Eldritch Knight",
+          "level": 4
+        },
+        "rules": {
+          "set": 2024,
+          "flags": 55,
+          "lr_hp_pct": 100,
+          "lr_hd_pct": 100,
+          "lr_hd_min": 1,
+          "lr_exh": 1,
+          "exh_max": 6
+        },
+        "core": {
+          "hp_max": 48,
+          "ac": 18,
+          "speed": 30,
+          "init": 2,
+          "prof": 2,
+          "pp": 13,
+          "hd_mod": 3
+        },
+        "abil": [
+          18,
+          14,
+          16,
+          16,
+          12,
+          8
+        ],
+        "saves": [
+          6,
+          2,
+          5,
+          3,
+          1,
+          -1
+        ],
+        "save_prof": 5,
+        "cast": {
+          "dc": 13,
+          "atk": 5,
+          "slots": [
+            3
+          ]
+        },
+        "res": [
+          [
+            1,
+            "2nd Wind",
+            3,
+            1,
+            255
+          ],
+          [
+            2,
+            "Surge",
+            1,
+            255,
+            255
+          ]
+        ],
+        "hd": [
+          [
+            10,
+            4
+          ]
+        ],
+        "quick": [
+          [
+            1,
+            0,
+            "Longsword",
+            "+6 · 1d8+4 slash · 5 ft"
+          ],
+          [
+            2,
+            0,
+            "Handaxe",
+            "+6 · 1d6+4 slash · 20/60"
+          ],
+          [
+            3,
+            2,
+            "Second Wind",
+            "Bonus · heal 1d10+4"
+          ],
+          [
+            5,
+            1,
+            "Magic Missile",
+            "120 ft · 3 darts 1d4+1"
+          ],
+          [
+            6,
+            1,
+            "Fire Bolt",
+            "120 ft · +5 · 1d10 fire"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 8,
+      "seq": 24,
+      "hp": 35,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "lossy": false
+  },
+  {
+    "id": "R10",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "short"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R11",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "cond": 512
+    }
+  },
+  {
+    "id": "R12",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 3,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "short"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 2
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R13",
+    "pack": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "rev": 7,
+      "ident": {
+        "name": "Mara Vale",
+        "ancestry": "Elf",
+        "cls": "Eldritch Knight",
+        "level": 4
+      },
+      "rules": {
+        "set": 2024,
+        "flags": 55,
+        "lr_hp_pct": 100,
+        "lr_hd_pct": 50,
+        "lr_hd_min": 1,
+        "lr_exh": 1,
+        "exh_max": 6
+      },
+      "core": {
+        "hp_max": 40,
+        "ac": 18,
+        "speed": 30,
+        "init": 2,
+        "prof": 2,
+        "pp": 13,
+        "hd_mod": 3
+      },
+      "abil": [
+        18,
+        14,
+        16,
+        16,
+        12,
+        8
+      ],
+      "saves": [
+        6,
+        2,
+        5,
+        3,
+        1,
+        -1
+      ],
+      "save_prof": 5,
+      "cast": {
+        "dc": 13,
+        "atk": 5,
+        "slots": [
+          3
+        ]
+      },
+      "res": [
+        [
+          1,
+          "2nd Wind",
+          3,
+          1,
+          255
+        ],
+        [
+          2,
+          "Surge",
+          1,
+          255,
+          255
+        ]
+      ],
+      "hd": [
+        [
+          10,
+          4
+        ]
+      ],
+      "quick": [
+        [
+          1,
+          0,
+          "Longsword",
+          "+6 · 1d8+4 slash · 5 ft"
+        ],
+        [
+          2,
+          0,
+          "Handaxe",
+          "+6 · 1d6+4 slash · 20/60"
+        ],
+        [
+          3,
+          2,
+          "Second Wind",
+          "Bonus · heal 1d10+4"
+        ],
+        [
+          4,
+          1,
+          "Shield",
+          "React · +5 AC to next turn"
+        ],
+        [
+          5,
+          1,
+          "Magic Missile",
+          "120 ft · 3 darts 1d4+1"
+        ],
+        [
+          6,
+          1,
+          "Fire Bolt",
+          "120 ft · +5 · 1d10 fire"
+        ]
+      ]
+    },
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 3
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R14",
+    "pack": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "rev": 7,
+      "ident": {
+        "name": "Mara Vale",
+        "ancestry": "Elf",
+        "cls": "Eldritch Knight",
+        "level": 4
+      },
+      "rules": {
+        "set": 2024,
+        "flags": 55,
+        "lr_hp_pct": 100,
+        "lr_hd_pct": 50,
+        "lr_hd_min": 1,
+        "lr_exh": 1,
+        "exh_max": 6
+      },
+      "core": {
+        "hp_max": 40,
+        "ac": 18,
+        "speed": 30,
+        "init": 2,
+        "prof": 2,
+        "pp": 13,
+        "hd_mod": 3
+      },
+      "abil": [
+        18,
+        14,
+        16,
+        16,
+        12,
+        8
+      ],
+      "saves": [
+        6,
+        2,
+        5,
+        3,
+        1,
+        -1
+      ],
+      "save_prof": 5,
+      "cast": {
+        "dc": 13,
+        "atk": 5,
+        "slots": [
+          3
+        ]
+      },
+      "res": [
+        [
+          1,
+          "2nd Wind",
+          3,
+          1,
+          255
+        ],
+        [
+          2,
+          "Surge",
+          1,
+          255,
+          255
+        ]
+      ],
+      "hd": [
+        [
+          10,
+          5
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "quick": [
+        [
+          1,
+          0,
+          "Longsword",
+          "+6 · 1d8+4 slash · 5 ft"
+        ],
+        [
+          2,
+          0,
+          "Handaxe",
+          "+6 · 1d6+4 slash · 20/60"
+        ],
+        [
+          3,
+          2,
+          "Second Wind",
+          "Bonus · heal 1d10+4"
+        ],
+        [
+          4,
+          1,
+          "Shield",
+          "React · +5 AC to next turn"
+        ],
+        [
+          5,
+          1,
+          "Magic Missile",
+          "120 ft · 3 darts 1d4+1"
+        ],
+        [
+          6,
+          1,
+          "Fire Bolt",
+          "120 ft · +5 · 1d10 fire"
+        ]
+      ]
+    },
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "6": 2,
+        "10": 3
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "hd_spent": {
+        "6": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R15",
+    "pack": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "rev": 7,
+      "ident": {
+        "name": "Mara Vale",
+        "ancestry": "Elf",
+        "cls": "Eldritch Knight",
+        "level": 4
+      },
+      "rules": {
+        "set": 2024,
+        "flags": 55,
+        "lr_hp_pct": 100,
+        "lr_hd_pct": 50,
+        "lr_hd_min": 1,
+        "lr_exh": 1,
+        "exh_max": 6
+      },
+      "core": {
+        "hp_max": 40,
+        "ac": 18,
+        "speed": 30,
+        "init": 2,
+        "prof": 2,
+        "pp": 13,
+        "hd_mod": 3
+      },
+      "abil": [
+        18,
+        14,
+        16,
+        16,
+        12,
+        8
+      ],
+      "saves": [
+        6,
+        2,
+        5,
+        3,
+        1,
+        -1
+      ],
+      "save_prof": 5,
+      "cast": {
+        "dc": 13,
+        "atk": 5,
+        "slots": [
+          3
+        ]
+      },
+      "res": [
+        [
+          1,
+          "2nd Wind",
+          3,
+          1,
+          255
+        ],
+        [
+          2,
+          "Surge",
+          1,
+          255,
+          255
+        ]
+      ],
+      "hd": [
+        [
+          10,
+          1
+        ]
+      ],
+      "quick": [
+        [
+          1,
+          0,
+          "Longsword",
+          "+6 · 1d8+4 slash · 5 ft"
+        ],
+        [
+          2,
+          0,
+          "Handaxe",
+          "+6 · 1d6+4 slash · 20/60"
+        ],
+        [
+          3,
+          2,
+          "Second Wind",
+          "Bonus · heal 1d10+4"
+        ],
+        [
+          4,
+          1,
+          "Shield",
+          "React · +5 AC to next turn"
+        ],
+        [
+          5,
+          1,
+          "Magic Missile",
+          "120 ft · 3 darts 1d4+1"
+        ],
+        [
+          6,
+          1,
+          "Fire Bolt",
+          "120 ft · +5 · 1d10 fire"
+        ]
+      ]
+    },
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "cond": 512
+    }
+  },
+  {
+    "id": "R16",
+    "pack": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "rev": 7,
+      "ident": {
+        "name": "Mara Vale",
+        "ancestry": "Elf",
+        "cls": "Eldritch Knight",
+        "level": 4
+      },
+      "rules": {
+        "set": 2024,
+        "flags": 39,
+        "lr_hp_pct": 100,
+        "lr_hd_pct": 100,
+        "lr_hd_min": 1,
+        "lr_exh": 1,
+        "exh_max": 6
+      },
+      "core": {
+        "hp_max": 40,
+        "ac": 18,
+        "speed": 30,
+        "init": 2,
+        "prof": 2,
+        "pp": 13,
+        "hd_mod": 3
+      },
+      "abil": [
+        18,
+        14,
+        16,
+        16,
+        12,
+        8
+      ],
+      "saves": [
+        6,
+        2,
+        5,
+        3,
+        1,
+        -1
+      ],
+      "save_prof": 5,
+      "cast": {
+        "dc": 13,
+        "atk": 5,
+        "slots": [
+          3
+        ]
+      },
+      "res": [
+        [
+          1,
+          "2nd Wind",
+          3,
+          1,
+          255
+        ],
+        [
+          2,
+          "Surge",
+          1,
+          255,
+          255
+        ]
+      ],
+      "hd": [
+        [
+          10,
+          4
+        ]
+      ],
+      "quick": [
+        [
+          1,
+          0,
+          "Longsword",
+          "+6 · 1d8+4 slash · 5 ft"
+        ],
+        [
+          2,
+          0,
+          "Handaxe",
+          "+6 · 1d6+4 slash · 20/60"
+        ],
+        [
+          3,
+          2,
+          "Second Wind",
+          "Bonus · heal 1d10+4"
+        ],
+        [
+          4,
+          1,
+          "Shield",
+          "React · +5 AC to next turn"
+        ],
+        [
+          5,
+          1,
+          "Magic Missile",
+          "120 ft · 3 darts 1d4+1"
+        ],
+        [
+          6,
+          1,
+          "Fire Bolt",
+          "120 ft · +5 · 1d10 fire"
+        ]
+      ]
+    },
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "temp": 5,
+      "cond": 512
+    }
+  },
+  {
+    "id": "R17",
+    "pack": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "rev": 7,
+      "ident": {
+        "name": "Mara Vale",
+        "ancestry": "Elf",
+        "cls": "Eldritch Knight",
+        "level": 4
+      },
+      "core": {
+        "hp_max": 40,
+        "ac": 18,
+        "speed": 30,
+        "init": 2,
+        "prof": 2,
+        "pp": 13,
+        "hd_mod": 3
+      },
+      "abil": [
+        18,
+        14,
+        16,
+        16,
+        12,
+        8
+      ],
+      "saves": [
+        6,
+        2,
+        5,
+        3,
+        1,
+        -1
+      ],
+      "save_prof": 5,
+      "cast": {
+        "dc": 13,
+        "atk": 5,
+        "slots": [
+          3
+        ]
+      },
+      "res": [
+        [
+          1,
+          "2nd Wind",
+          3,
+          1,
+          255
+        ],
+        [
+          2,
+          "Surge",
+          1,
+          255,
+          255
+        ]
+      ],
+      "hd": [
+        [
+          10,
+          4
+        ]
+      ],
+      "quick": [
+        [
+          1,
+          0,
+          "Longsword",
+          "+6 · 1d8+4 slash · 5 ft"
+        ],
+        [
+          2,
+          0,
+          "Handaxe",
+          "+6 · 1d6+4 slash · 20/60"
+        ],
+        [
+          3,
+          2,
+          "Second Wind",
+          "Bonus · heal 1d10+4"
+        ],
+        [
+          4,
+          1,
+          "Shield",
+          "React · +5 AC to next turn"
+        ],
+        [
+          5,
+          1,
+          "Magic Missile",
+          "120 ft · 3 darts 1d4+1"
+        ],
+        [
+          6,
+          1,
+          "Fire Bolt",
+          "120 ft · +5 · 1d10 fire"
+        ]
+      ]
+    },
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 3
+      },
+      "cond": 512
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R18",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 0,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "death": [
+        0,
+        2
+      ],
+      "cond": 512,
+      "exh": 2
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "cond": 512,
+      "exh": 1
+    }
+  },
+  {
+    "id": "R20",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "damage": 7
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 25,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R21",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "damage": 99
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 0,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R22",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "heal": 99
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R23a",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "temp": 3
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R23b",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    },
+    "action": {
+      "temp": 8
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 27,
+      "temp": 8,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R24",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 0,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "death": [
+        1,
+        2
+      ],
+      "cond": 512
+    },
+    "action": {
+      "heal": 4
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 4,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R25",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 0,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "death": [
+        3,
+        0
+      ],
+      "cond": 512
+    },
+    "action": {
+      "fail": 1
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 0,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "death": [
+        0,
+        1
+      ],
+      "cond": 512
+    }
+  }
+]

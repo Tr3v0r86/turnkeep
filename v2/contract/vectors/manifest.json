@@ -1,0 +1,454 @@
+{
+  "files": [
+    {
+      "path": "OPEN-QUESTIONS.md",
+      "bytes": 3269,
+      "crc32": "59cc6d2f"
+    },
+    {
+      "path": "checksums.json",
+      "bytes": 1503,
+      "crc32": "5fae7540"
+    },
+    {
+      "path": "codec-cases.json",
+      "bytes": 37070,
+      "crc32": "fb06a10c"
+    },
+    {
+      "path": "frames/01-clean-20.frames",
+      "bytes": 1411,
+      "crc32": "116651a3"
+    },
+    {
+      "path": "frames/02-clean-244.frames",
+      "bytes": 1121,
+      "crc32": "e678c834"
+    },
+    {
+      "path": "frames/03-rejected-chunk.frames",
+      "bytes": 1501,
+      "crc32": "28405c96"
+    },
+    {
+      "path": "frames/04-crc-mismatch.frames",
+      "bytes": 2100,
+      "crc32": "1669e7ac"
+    },
+    {
+      "path": "frames/05-revision-conflict.frames",
+      "bytes": 1288,
+      "crc32": "9d36794b"
+    },
+    {
+      "path": "frames/06-auth-prompt-timeout.frames",
+      "bytes": 1214,
+      "crc32": "931599bb"
+    },
+    {
+      "path": "frames/07-auth-window-closed.frames",
+      "bytes": 1350,
+      "crc32": "b0fee2a3"
+    },
+    {
+      "path": "frames/08-abort-resume.frames",
+      "bytes": 1507,
+      "crc32": "4676345f"
+    },
+    {
+      "path": "frames/09-abort-discard.frames",
+      "bytes": 834,
+      "crc32": "4cc52c38"
+    },
+    {
+      "path": "frames/10-drop-resume.frames",
+      "bytes": 1455,
+      "crc32": "702dbbc7"
+    },
+    {
+      "path": "frames/11-identical.frames",
+      "bytes": 1144,
+      "crc32": "471bed77"
+    },
+    {
+      "path": "frames/12-read-play.frames",
+      "bytes": 409,
+      "crc32": "93e0b557"
+    },
+    {
+      "path": "frames/13-switch-rollback.frames",
+      "bytes": 1103,
+      "crc32": "d029611b"
+    },
+    {
+      "path": "ledger/L01.json",
+      "bytes": 4662,
+      "crc32": "8838b55d"
+    },
+    {
+      "path": "ledger/L02.json",
+      "bytes": 5775,
+      "crc32": "bbec94fe"
+    },
+    {
+      "path": "ledger/L03.json",
+      "bytes": 2901,
+      "crc32": "53bb4e55"
+    },
+    {
+      "path": "ledger/L04.json",
+      "bytes": 2513,
+      "crc32": "4d91c177"
+    },
+    {
+      "path": "ledger/L05.json",
+      "bytes": 2948,
+      "crc32": "ea36b5fe"
+    },
+    {
+      "path": "ledger/L06.json",
+      "bytes": 2500,
+      "crc32": "042fc292"
+    },
+    {
+      "path": "ledger/L07.json",
+      "bytes": 1949,
+      "crc32": "e414848c"
+    },
+    {
+      "path": "ledger/L08.json",
+      "bytes": 3535,
+      "crc32": "0ac3d43f"
+    },
+    {
+      "path": "ledger/L09.json",
+      "bytes": 2598,
+      "crc32": "2408c948"
+    },
+    {
+      "path": "ledger/L10.json",
+      "bytes": 21288,
+      "crc32": "23a16fa6"
+    },
+    {
+      "path": "ledger/L11.json",
+      "bytes": 6276,
+      "crc32": "26a718d4"
+    },
+    {
+      "path": "ledger/L12.json",
+      "bytes": 3387,
+      "crc32": "038eb7f8"
+    },
+    {
+      "path": "ledger/L13.json",
+      "bytes": 1875,
+      "crc32": "33ca1cff"
+    },
+    {
+      "path": "ledger/L14.json",
+      "bytes": 1925,
+      "crc32": "20eb65ad"
+    },
+    {
+      "path": "ledger/L15.json",
+      "bytes": 2922,
+      "crc32": "3ddc6118"
+    },
+    {
+      "path": "ledger/L16.json",
+      "bytes": 1995,
+      "crc32": "44227140"
+    },
+    {
+      "path": "ledger/L17.json",
+      "bytes": 2444,
+      "crc32": "0c7e6bcb"
+    },
+    {
+      "path": "ledger/L18.json",
+      "bytes": 4125,
+      "crc32": "2bdfa531"
+    },
+    {
+      "path": "ledger/L19.json",
+      "bytes": 6830,
+      "crc32": "3cf0f905"
+    },
+    {
+      "path": "ledger/L20.json",
+      "bytes": 7547,
+      "crc32": "9fca5815"
+    },
+    {
+      "path": "ledger/L21.json",
+      "bytes": 5245,
+      "crc32": "136c9321"
+    },
+    {
+      "path": "ledger/L22.json",
+      "bytes": 2407,
+      "crc32": "5d983bea"
+    },
+    {
+      "path": "ledger/L23.json",
+      "bytes": 7976,
+      "crc32": "c018372f"
+    },
+    {
+      "path": "ledger/L24.json",
+      "bytes": 3700,
+      "crc32": "1702d43a"
+    },
+    {
+      "path": "ledger/L25.json",
+      "bytes": 2559,
+      "crc32": "d5bf8e4f"
+    },
+    {
+      "path": "ledger/L26.json",
+      "bytes": 4533,
+      "crc32": "2b581fed"
+    },
+    {
+      "path": "ledger/L27.json",
+      "bytes": 4218,
+      "crc32": "e9e0b5fc"
+    },
+    {
+      "path": "ledger/L28.json",
+      "bytes": 2424,
+      "crc32": "e8c4f223"
+    },
+    {
+      "path": "ledger/L29.json",
+      "bytes": 2990,
+      "crc32": "892bcfe5"
+    },
+    {
+      "path": "ledger/L30.json",
+      "bytes": 2624,
+      "crc32": "4b286357"
+    },
+    {
+      "path": "ledger/L31.json",
+      "bytes": 1930,
+      "crc32": "88056fe2"
+    },
+    {
+      "path": "ledger/L40.json",
+      "bytes": 3560,
+      "crc32": "542a82a5"
+    },
+    {
+      "path": "packs/bram-thorn.cbor",
+      "bytes": 301,
+      "crc32": "c5b7a346"
+    },
+    {
+      "path": "packs/bram-thorn.hex",
+      "bytes": 603,
+      "crc32": "2174617e"
+    },
+    {
+      "path": "packs/bram-thorn.json",
+      "bytes": 1220,
+      "crc32": "7a961729"
+    },
+    {
+      "path": "packs/mara-vale-rev8.cbor",
+      "bytes": 392,
+      "crc32": "e27d94ed"
+    },
+    {
+      "path": "packs/mara-vale-rev8.hex",
+      "bytes": 785,
+      "crc32": "c3525e21"
+    },
+    {
+      "path": "packs/mara-vale-rev8.json",
+      "bytes": 1386,
+      "crc32": "50c718ce"
+    },
+    {
+      "path": "packs/mara-vale.cbor",
+      "bytes": 392,
+      "crc32": "079cc3ce"
+    },
+    {
+      "path": "packs/mara-vale.hex",
+      "bytes": 785,
+      "crc32": "fa8f7bc9"
+    },
+    {
+      "path": "packs/mara-vale.json",
+      "bytes": 1386,
+      "crc32": "fe2ae641"
+    },
+    {
+      "path": "packs/worst-ascii.cbor",
+      "bytes": 1242,
+      "crc32": "885b3905"
+    },
+    {
+      "path": "packs/worst-ascii.hex",
+      "bytes": 2485,
+      "crc32": "9e7aa234"
+    },
+    {
+      "path": "packs/worst-ascii.json",
+      "bytes": 3375,
+      "crc32": "874dc3a8"
+    },
+    {
+      "path": "play/after-rollback.cbor",
+      "bytes": 42,
+      "crc32": "bb7d5b3e"
+    },
+    {
+      "path": "play/after-rollback.hex",
+      "bytes": 85,
+      "crc32": "13dcb9c6"
+    },
+    {
+      "path": "play/after-rollback.json",
+      "bytes": 237,
+      "crc32": "3f2df577"
+    },
+    {
+      "path": "play/bram-fresh.cbor",
+      "bytes": 22,
+      "crc32": "51451b50"
+    },
+    {
+      "path": "play/bram-fresh.hex",
+      "bytes": 45,
+      "crc32": "b7fb89a0"
+    },
+    {
+      "path": "play/bram-fresh.json",
+      "bytes": 100,
+      "crc32": "c177d54a"
+    },
+    {
+      "path": "play/bram-switched.cbor",
+      "bytes": 23,
+      "crc32": "c85724f4"
+    },
+    {
+      "path": "play/bram-switched.hex",
+      "bytes": 47,
+      "crc32": "08344334"
+    },
+    {
+      "path": "play/bram-switched.json",
+      "bytes": 101,
+      "crc32": "eb46bdf2"
+    },
+    {
+      "path": "play/bundle-mara-mid.cbor",
+      "bytes": 434,
+      "crc32": "e5ae039b"
+    },
+    {
+      "path": "play/bundle-mara-mid.hex",
+      "bytes": 869,
+      "crc32": "09dcf795"
+    },
+    {
+      "path": "play/fresh-after-reset.cbor",
+      "bytes": 23,
+      "crc32": "fa869cbe"
+    },
+    {
+      "path": "play/fresh-after-reset.hex",
+      "bytes": 47,
+      "crc32": "97a07a2d"
+    },
+    {
+      "path": "play/fresh-after-reset.json",
+      "bytes": 101,
+      "crc32": "449494e0"
+    },
+    {
+      "path": "play/fresh-first.cbor",
+      "bytes": 22,
+      "crc32": "7e4882e0"
+    },
+    {
+      "path": "play/fresh-first.hex",
+      "bytes": 45,
+      "crc32": "4552b2f9"
+    },
+    {
+      "path": "play/fresh-first.json",
+      "bytes": 100,
+      "crc32": "3b051e14"
+    },
+    {
+      "path": "play/keep-rev8.cbor",
+      "bytes": 42,
+      "crc32": "ca05caec"
+    },
+    {
+      "path": "play/keep-rev8.hex",
+      "bytes": 85,
+      "crc32": "8f1319bc"
+    },
+    {
+      "path": "play/keep-rev8.json",
+      "bytes": 237,
+      "crc32": "7456b054"
+    },
+    {
+      "path": "play/long-rest.cbor",
+      "bytes": 27,
+      "crc32": "5d05d351"
+    },
+    {
+      "path": "play/long-rest.hex",
+      "bytes": 55,
+      "crc32": "d3d69067"
+    },
+    {
+      "path": "play/long-rest.json",
+      "bytes": 116,
+      "crc32": "3108a669"
+    },
+    {
+      "path": "play/mid.cbor",
+      "bytes": 41,
+      "crc32": "1f75fe17"
+    },
+    {
+      "path": "play/mid.hex",
+      "bytes": 83,
+      "crc32": "62312fc4"
+    },
+    {
+      "path": "play/mid.json",
+      "bytes": 237,
+      "crc32": "e9190453"
+    },
+    {
+      "path": "play/short-rest.cbor",
+      "bytes": 36,
+      "crc32": "e289d66f"
+    },
+    {
+      "path": "play/short-rest.hex",
+      "bytes": 73,
+      "crc32": "b3662f4b"
+    },
+    {
+      "path": "play/short-rest.json",
+      "bytes": 192,
+      "crc32": "a81e742c"
+    },
+    {
+      "path": "rules-cases.json",
+      "bytes": 47852,
+      "crc32": "f221fea4"
+    }
+  ]
+}

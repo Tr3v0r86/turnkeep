@@ -1,0 +1,175 @@
+{
+  "id": "L30",
+  "title": "Both tap closes the sheet",
+  "source": "plan, chord rule 1",
+  "pack": "mara-vale",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 17,
+    "temp": 5,
+    "slots_spent": [
+      2
+    ],
+    "res_spent": {
+      "1": 2,
+      "2": 1
+    },
+    "hd_spent": {
+      "10": 2
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 1300,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 2000,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 2100,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    }
+  ]
+}
