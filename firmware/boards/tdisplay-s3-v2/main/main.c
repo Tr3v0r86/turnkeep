@@ -69,7 +69,7 @@ static void usb_events(void)
   if (was_plugged && !plugged) tk_box_disconnect(&box, TK_USB, ms());
   was_plugged = plugged;
   for (int round = 0; round < 8; round++) {
-    int n = usb_read(in, sizeof in);
+    int n = usb_receive(in, sizeof in);
     if (n <= 0) break;
     for (int i = 0; i < n; i++) {
       size_t len = tk_unwrap_push(&unwrap, in[i], frame);
