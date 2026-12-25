@@ -40,15 +40,15 @@ def _column(y1):
 
 
 def coupon_b(y1=30.0):
-    """Electronics column of the base and the matching length of bezel."""
+    """Electronics column of the base (first y1 mm) and the button cap."""
     base = parts.only_solid(parts.base().intersect(_column(y1)))
-    bezel = parts.only_solid(parts.bezel().intersect(_column(y1)))
+    cap = parts.cap()
     return cq.Compound.makeCompound(
-        [to_bed(base), to_bed(bezel, flip=True, at=(P.BOARD_BAY_W + 6, 0))])
+        [to_bed(base), to_bed(cap, flip=True, at=(P.BOARD_BAY_W + 6, 0))])
 
 
 def coupon_b2():
-    """Full-length column, so the uncropped bezel and its snap can be tried."""
+    """Full-length column, to try the board drop-in and the cap."""
     return coupon_b(P.D + 1)
 
 

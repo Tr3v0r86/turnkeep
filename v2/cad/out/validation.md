@@ -5,15 +5,14 @@
 | 1 | PASS | closed bbox | 107.70 x 66.70 x 28.80 |
 | 1 | WARN | matches CONCEPT 107.1 x 66.7 x 28.8 | 107.70 x 66.70 x 28.80 |
 | 1 | PASS | matches print 2 size 107.7 x 66.7 x 28.8 | 107.70 x 66.70 x 28.80 |
-| 1 | WARN | bezel top matches CONCEPT 19.7 | 23.60 |
 | 1 | WARN | CONCEPT bay table | worst difference 1.100 |
 | 2 | PASS | base one valid solid | valid=True solids=1 |
 | 2 | PASS | lid one valid solid | valid=True solids=1 |
-| 2 | PASS | bezel one valid solid | valid=True solids=1 |
+| 2 | PASS | cap one valid solid | valid=True solids=1 |
 | 2 | PASS | guard one valid solid | valid=True solids=1 |
 | 2 | PASS | base.stl watertight, 1 bodies | watertight=True bodies=1 |
 | 2 | PASS | lid.stl watertight, 1 bodies | watertight=True bodies=1 |
-| 2 | PASS | bezel.stl watertight, 1 bodies | watertight=True bodies=1 |
+| 2 | PASS | cap.stl watertight, 1 bodies | watertight=True bodies=1 |
 | 2 | PASS | guard.stl watertight, 1 bodies | watertight=True bodies=1 |
 | 2 | PASS | coupon_a.stl watertight, 6 bodies | watertight=True bodies=6 |
 | 2 | PASS | coupon_b.stl watertight, 2 bodies | watertight=True bodies=2 |
@@ -36,19 +35,6 @@
 | 6 | PASS | die to any wall or post >= 0.45 | min 0.500 (d6) |
 | 6 | PASS | die to post >= 0.5 | min 0.566 (S3-d8); S3-d8 0.566 |
 | 6 | PASS | mini clearance >= 0.3 | min 0.300 |
-| 7 | PASS | bezel-base intersection | 0.0000 mm3 |
-| 7 | PASS | snap hook engagement >= 0.3 | 0.30 |
-| 7 | PASS | toe nub engagement >= 0.5 | 0.60 |
-| 7 | PASS | bezel toe end can go in and out (section search) | max tilt 0 deg, Y shift 0.0 to 0.6 |
-| 7 | PASS | toes withdraw with the rear raised 10 deg (leg clear of the wall) | max tilt 10 deg, Y shift 0.0 to 0.6 |
-| 7 | PASS | snap deflection window >= 0.2, nominal board | 0.40 at tilt 3.00 deg (tip 0.48 to 0.88) |
-| 7 | PASS | snap deflection window >= 0.2, board fully back and long | 0.22 at tilt 3.00 deg (tip 0.48 to 0.70) |
-| 7 | PASS | rear lift of 0.2 is stopped by the hook | overlap 0.0651 mm3 |
-| 7 | PASS | front lift of 0.3 is stopped by the toe nubs | overlap 0.0170 mm3 |
-| 10 | PASS | wall over toe pockets >= 0.4 | 0.60 |
-| 7 | PASS | root gusset present behind the snap leg | 2.00 of 2.00 |
-| 7 | PASS | snap leg while swinging in (strain <= 1.0 percent) | needs 0.50 tip deflection, peak strain 0.68 percent |
-| 7 | PASS | bezel body swings down clear (snap leg excluded) | worst overlap 0.000 mm3 over tilts 1 to 10 deg |
 | 9 | PASS | cell stopped at Y 0.6 and X 0.4; guard at Y 0.5 | all stopped |
 | 7 | PASS | switch goes in first (lower at the back, slide forward) | 0.0000 mm3; no switch chosen |
 | 7 | PASS | cell lowers straight in, switch fitted | 0.0000 mm3 |
@@ -56,15 +42,11 @@
 | 9 | PASS | board with pins lowers straight in and lifts out | worst 0.0000 mm3 over lifts 0 to 15 |
 | 8 | PASS | lid lifts straight off | worst 0.0000 mm3 over lifts [0.1, 0.5, 1, 2, 3, 5, 8, 12] |
 | 8 | PASS | closed lid shifted 0.25 is free | +X -X +Y -Y: 0.0000 0.0000 0.0000 0.0000 |
-| 8 | PASS | closed lid shifted 0.35 meets the base tabs before the bezel or contents (mini aside) | base/other +X -X +Y -Y: 0.064/0.000 0.128/0.000 0.192/0.000 0.128/0.000 |
+| 8 | PASS | closed lid shifted 0.35 meets the base tabs before the cap or contents (mini aside) | base/other +X -X +Y -Y: 0.064/0.000 0.128/0.000 0.128/0.000 0.128/0.000 |
 | 8 | PASS | lid peels open about its left rim (scoop side rises), loose mini aside | worst 0.0000 mm3 over tilts [1, 3, 5, 10, 20, 30] deg |
 | 8 | PASS | peeling lid misses the mini (full-block stand-in) | clear |
 | 8 | PASS | lid peels about its back rim (front rises), loose mini aside | worst 0.0000 mm3 |
-| 8 | WARN | back rim peel misses the mini (full-block stand-in) | lid front wall meets its top front edge: 1 deg 0.00 3 deg 4.86 6 deg 21.02 10 deg 0.00 mm3 |
-| 9 | PASS | nib meets button_left after 0.2 free travel | gap 0.200 |
-| 9 | PASS | nib meets button_right after 0.2 free travel | gap 0.200 |
-| 9 | PASS | left button tongue strain <= 0.8 percent per press | t 0.6, travel 0.45, arm 8.05: 0.62 percent |
-| 9 | PASS | right button tongue strain <= 0.8 percent per press | t 0.6, travel 0.45, arm 8.05: 0.62 percent |
+| 8 | WARN | back rim peel misses the mini (full-block stand-in) | lid front wall meets its top front edge: 1 deg 0.00 3 deg 4.77 6 deg 20.76 10 deg 0.00 mm3 |
 | 10 | PASS | end wall (sampled) >= 1.2 | min 1.200 |
 | 10 | PASS | side wall (sampled) >= 1.6 | min 1.600 |
 | 10 | PASS | divider (sampled) >= 0.9 | min 0.900 |
@@ -73,32 +55,30 @@
 | 10 | PASS | outside magnet (sampled) >= 0.85 | min 0.875 |
 | 10 | PASS | post ring (sampled) >= 0.65 | min 0.675 |
 | 10 | PASS | no sealed slivers in base sections | none |
-| 10 | PASS | behind scoop and toe pockets >= 0.8 | min 0.800 |
-| 10 | PASS | behind snap pocket >= 1.0 | min 1.000 |
-| 11 | PASS | base volume vs concept 22.7 cm3 | 23.81 cm3 (+5 percent), PETG 30.2 g, ASA 25.5 g |
-| 11 | PASS | lid volume vs concept 18.0 cm3 | 18.47 cm3 (+3 percent), PETG 23.5 g, ASA 19.8 g |
-| 11 | WARN | bezel volume vs concept 1.5 cm3 | 0.85 cm3 (-43 percent), PETG 1.1 g, ASA 0.9 g |
-| 11 | INFO | total at solid density | 43.13 cm3, PETG 54.8 g, ASA 46.1 g |
-| 12 | PASS | base overhangs over 45 degrees | expected only: dock pocket 1, dock pocket 2, reset slot, snap pocket, switch slot, toe pocket 1, toe pocket 2 |
+| 10 | PASS | behind scoop and cap slot >= 0.8 | min 0.800 |
+| 10 | PASS | front wall left at the JST relief (base and lid) >= 0.65 | min 0.650 |
+| 10 | PASS | front wall left at the JST relief (lid) >= 0.65 | min 0.650 |
+| 11 | PASS | base volume vs concept 22.7 cm3 | 23.73 cm3 (+5 percent), PETG 30.1 g, ASA 25.4 g |
+| 11 | PASS | lid volume vs concept 18.0 cm3 | 18.44 cm3 (+2 percent), PETG 23.4 g, ASA 19.7 g |
+| 11 | INFO | total at solid density | 43.65 cm3, PETG 55.4 g, ASA 46.7 g |
+| 12 | PASS | base overhangs over 45 degrees | expected only: cap slot, dock pocket 1, dock pocket 2, reset slot, switch slot |
 | 12 | PASS | lid overhangs over 45 degrees | expected only: dock pocket 1, dock pocket 2 |
-| 12 | PASS | bezel overhangs over 45 degrees | expected only: none |
+| 12 | PASS | cap overhangs over 45 degrees | expected only: none |
 | 12 | PASS | guard overhangs over 45 degrees | expected only: none |
-| 13 | INFO | snap strain, straight press | t 0.55 to 1.0, d 0.30: peak 0.41 percent |
-| 13 | WARN | snap leg pried against the board (strain <= 1.0 percent) | free gap 0.75 to the PCB: peak 1.02 percent; do not pry the leg |
-| 14 | PASS | layout follows edit PCB_T 1.6 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit PCB_L 62 | die to post 0.52, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.3 x 67.9 |
-| 14 | PASS | layout follows edit REAR_DEPTH 4.0 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit BTN 3.3 in, 2.2 high | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit PIN_ROW_SPACING 23.2 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.28, rail to cell 0.35, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit PIN_TIP 9.0 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit CELL_W 19.5 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.45, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit CELL_L 48 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit D8 24.5 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 108.1 x 66.7 |
-| 14 | PASS | layout follows edit D10 15.5 | die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
-| 14 | PASS | layout follows edit DPCT 15.5 | die to post 0.55, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.8 x 66.7 |
+| 14 | PASS | layout follows edit PCB_T 1.6 | die to post 0.57, stem gap 0.05, lip over cap slot 0.95, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit PCB_L 62 | die to post 0.52, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.20, box 107.3 x 67.9 |
+| 14 | PASS | layout follows edit REAR_DEPTH 4.0 | die to post 0.57, stem gap 0.05, lip over cap slot 1.05, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit BTN 3.3 in, 2.2 high | die to post 0.57, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit PIN_ROW_SPACING 23.2 | die to post 0.57, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.28, rail to cell 0.35, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit PIN_TIP 9.0 | die to post 0.57, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit CELL_W 19.5 | die to post 0.57, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.45, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit CELL_L 48 | die to post 0.57, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit D8 24.5 | die to post 0.57, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.20, box 108.1 x 66.7 |
+| 14 | PASS | layout follows edit D10 15.5 | die to post 0.57, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7 |
+| 14 | PASS | layout follows edit DPCT 15.5 | die to post 0.55, stem gap 0.05, lip over cap slot 0.55, guard to pin 0.26, rail to cell 0.20, box 107.8 x 66.7 |
 | 14 | INFO | limits of the railed guard | cell 20.0 wide needs pin rows >= 22.84 apart; rows 22.86 apart take a cell up to 20.00 wide |
-| 14 | PASS | layout follows edit CELL_H 10 | box unchanged 107.7 x 66.7 x 28.8, felt over bezel 2.00 |
-| 15 | PASS | header pins (full-length rows) overlap nothing | base 0.000 guard 0.000 swollen cell 0.000 switch 0.000 bezel 0.000 |
+| 14 | PASS | layout follows edit CELL_H 10 | box unchanged 107.7 x 66.7 x 28.8, felt over cap 0.70 |
+| 15 | PASS | header pins (full-length rows) overlap nothing | base 0.000 guard 0.000 swollen cell 0.000 switch 0.000 cap 0.000 |
 | 15 | PASS | pin clearance: guard >= 0.25 | 0.260 |
 | 15 | PASS | pin clearance: base end stops and supports >= 0.1 | 0.100 |
 | 15 | PASS | pin clearance: supports and ribs (end stops apart) >= 0.4 | 0.660 |
@@ -107,29 +87,40 @@
 | 15 | PASS | guard rails to the cell >= 0.2 | 0.200 |
 | 15 | PASS | pin tips >= 2.0 above floor ribs | 2.50 |
 | 15 | PASS | guard rails reach >= 0.8 below the pin tips | 1.00 |
-| 15 | PASS | bezel top to lid felt >= 0.5 | 3.00 |
+| 15 | PASS | cap top to lid felt >= 1.2 (rides up 0.9 when tipped) | 1.70 |
 | 15 | PASS | guard clears the 9.0 mm cell plus 1.0 swell | cell top 10.30, swelled 11.30, guard underside 11.30 |
 | 15 | PASS | PCB carried at the front end, both sides | 1.00 1.00 |
 | 15 | PASS | PCB carried at the rear end, both sides | 1.00 1.00 |
-| 15 | PASS | display-side solder joints (from 5.0 behind the USB end) clear bezel and base | overlap 0.000, nearest 1.70 |
-| 16 | PASS | toes miss the buttons with the board 0.3 off centre | worst overlap 0.0000 mm3 |
+| 15 | PASS | display-side solder joints (from 5.0 behind the USB end) clear cap and base | overlap 0.000, nearest 1.92 |
+| 16 | PASS | cap misses the board set 0.3 off centre | worst overlap 0.0000 mm3 |
 | 10 | PASS | raised dividers joined to the raised walls | min 0.80 of 0.80 |
 | 15 | PASS | 1.8 mm cell lead route below the guard, rear pocket to the switch | 0.0000 mm3 |
-| 16 | PASS | toe section at 5 heights >= 1.6 | X min 1.70, Y 1.68 to 5.11 |
-| 16 | PASS | lug section >= 1.6 | 1.60 x 1.61 |
-| 16 | PASS | seated toe to glass >= 0.8 | 1.95 |
-| 16 | PASS | seated toe to pcb >= 0.4 | 0.40 |
-| 16 | PASS | seated toe to button_left >= 0.2 | 0.45 |
-| 16 | PASS | seated toe to button_right >= 0.2 | 0.45 |
-| 17 | PASS | S6: dice >= 0.5, mini >= 0.3, lid boss to bezel >= 0.45, notch >= 2 | die 3.72, mini 18.00, bezel 0.50, notch 8.20 |
-| 17 | PASS | lid to bezel >= 0.45 | 0.450 |
-| 18 | PASS | docked tray against base, bezel and discs: no overlap, stands on the table | overlap 0.0000, z -0.00, y from 66.70 |
+| 7 | PASS | cap drops in 2.4 toward -X and slides home, board fitted | worst 0.0000 mm3 |
+| 7 | PASS | cap lifted 1.0 is caught by the front wall lip | overlap 0.0765 mm3 |
+| 7 | PASS | raised cap (base tipped) cannot slide back | overlap 0.0500 mm3 |
+| 7 | PASS | cap +Y 0.4 is stopped by the glass edge (hook stays in) | overlap 1.1281 mm3 |
+| 9 | PASS | cap stem sits on button_left (gap 0.05) and presses it | gap 0.050 |
+| 9 | PASS | cap stem sits on button_right (gap 0.05) and presses it | gap 0.050 |
+| 9 | PASS | cap pushed down 0.3 meets only the buttons | 0.0000 mm3 |
+| 9 | PASS | strip strain <= 0.5 percent with one paddle pressed | t 0.6, free length 13.50, travel 0.45: 0.44 percent |
+| 9 | PASS | cap ends ahead of the glass (screen uncovered) | cap to Y 9.25, glass from Y 9.46 |
+| 16 | PASS | hook leg section (rigid, not flexed) >= 0.9 x 1.6 | 1.70 x 0.98 |
+| 8 | PASS | closed lid to cap >= 0.35 | 0.400 |
+| 19 | PASS | base stays out of the JST keep-out (ASSUMED) | 0.0000 mm3 |
+| 19 | PASS | lid stays out of the JST keep-out (ASSUMED) | 0.0000 mm3 |
+| 19 | PASS | guard stays out of the JST keep-out (ASSUMED) | 0.0000 mm3 |
+| 19 | PASS | cap is out of the keep-out except above the left button | 0.0000 mm3 elsewhere |
+| 19 | WARN | nothing printed in the assumed keep-out, left stem included | left stem 24.4 mm3 inside: the assumed box covers the left button itself |
+| 19 | WARN | whole assumed box cleared at the front wall | box reaches Y 0.20; wall kept to Y 0.65, 0.45 not cleared |
+| 19 | PASS | board drops straight down with the connector attached | worst 0.0000 mm3 over lifts 0 to 15 |
+| 17 | PASS | S6: dice >= 0.5, mini >= 0.3, notch >= 2 | die 3.72, mini 18.00, notch 8.20 |
+| 18 | PASS | docked tray against base, cap and discs: no overlap, stands on the table | overlap 0.0000, z -0.00, y from 66.70 |
 | 18 | PASS | dock discs coaxial within 0.01, face gap 0.2 | axis error 0.0000, gaps 0.20 0.20 |
 | 18 | PASS | dock discs symmetric about the middle of the box | X 12.0 and 95.7 of 107.7 |
 | 18 | PASS | dock discs overlap nothing | 0 overlaps |
 | 18 | PASS | dock boss to dice >= 0.5 | min 0.590 (dpct) |
 | 18 | PASS | dock pocket to closure pocket >= 0.65 | min 1.840 |
-| 18 | PASS | dock bosses to bezel >= 0.5 | 9.20 |
+| 18 | PASS | dock bosses to cap >= 0.5 | 54.45 |
 | 18 | PASS | dock skin behind the disc >= 0.8 | min 0.80 |
 | 18 | PASS | dock pocket crest >= 0.65 | min 0.80 |
 | 18 | PASS | tray height holds the dock boss | tray 12.60, boss 8.70 |

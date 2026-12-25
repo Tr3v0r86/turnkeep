@@ -31,10 +31,10 @@ def assembly():
     """Coloured closed box with contents, for viewing."""
     asm = cq.Assembly(name="turnkeep_v2_compact")
     colours = {
-        "base": (0.85, 0.83, 0.76), "lid": (0.55, 0.60, 0.68), "bezel": (0.25, 0.25, 0.28),
+        "base": (0.85, 0.83, 0.76), "lid": (0.55, 0.60, 0.68), "cap": (0.25, 0.25, 0.28),
         "guard": (0.75, 0.62, 0.20),
     }
-    shapes = {"base": parts.base(), "lid": parts.lid(), "bezel": parts.bezel(),
+    shapes = {"base": parts.base(), "lid": parts.lid(), "cap": parts.cap(),
               "guard": parts.guard()}
     for name, shape in shapes.items():
         asm.add(cq.Workplane().add(shape), name=name, color=cq.Color(*colours[name]))
@@ -60,9 +60,9 @@ def assembly():
 def main():
     OUT.mkdir(exist_ok=True)
     print(f"box {P.W} x {P.D} x {P.H}")
-    base, lid, bezel = parts.base(), parts.lid(), parts.bezel()
+    base, lid, cap = parts.base(), parts.lid(), parts.cap()
     guard = parts.guard()
-    for name, shape, flip in (("base", base, False), ("lid", lid, True), ("bezel", bezel, True),
+    for name, shape, flip in (("base", base, False), ("lid", lid, True), ("cap", cap, True),
                               ("guard", guard, True)):
         step(shape, name)
         stl(coupons.to_bed(shape, flip=flip), name)

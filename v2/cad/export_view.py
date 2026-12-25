@@ -14,7 +14,8 @@ GROUPS = [
     # id, label, colour, lift when exploded (mm at full), shapes
     ("base", "Base", "#d6d0be", 0),
     ("lid", "Lid", "#8c9bb4", 46),
-    ("bezel", "Bezel", "#5a5a64", 22),
+    ("cap", "Button cap", "#5a5a64", 30),
+    ("jst", "JST connector (assumed)", "#e8e4da", 11),
     ("shelf", "Cell guard", "#c8a53c", 0),
     ("magnets_base", "Magnets, base", "#2a2a2e", 0),
     ("magnets_lid", "Magnets, lid", "#2a2a2e", 46),
@@ -43,7 +44,8 @@ def main():
     shapes = {
         "base": [parts.base()],
         "lid": [parts.lid()],
-        "bezel": [parts.bezel()],
+        "cap": [parts.cap()],
+        "jst": [parts.jst_dummy()],
         "shelf": [parts.guard()],     # id kept so the viewer keeps working
         "magnets_base": list(parts.magnets("base").values()),
         "magnets_lid": list(parts.magnets("lid").values()),

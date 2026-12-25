@@ -107,7 +107,7 @@ MINI_AIR = 0.6
 # ---------------------------------------------------------------- board (nominal, unmeasured)
 PCB_W, PCB_L, PCB_T = 25.5, 60.8, 1.2
 PCB_FRONT_GAP = 1.2                 # inner front wall to PCB edge
-PCB_REAR_ZONE = 1.5                 # PCB edge to inner back wall (snap leg)
+PCB_REAR_ZONE = 1.5                 # PCB edge to inner back wall
 BOARD_BAY_W = 26.6
 GLASS_W, GLASS_L, GLASS_T = 26.0, 49.9, 5.2
 GLASS_FROM_USB = 6.66               # behind PCB edge (v1 faceplate)
@@ -190,44 +190,39 @@ DOCK_BOSS_W = 8.0
 DOCK_CREST = 0.3                             # teardrop flat above the circle
 D8_GIVE = 1.1                                # strip B cross walls moved forward for the dock boss
 
-# ---------------------------------------------------------------- bezel
-BEZEL_T = 1.0
-BEZEL_GAP = 0.2                              # over the glass
-BEZEL_END_GAP = 0.45                         # to front and back walls; more than TAB_CLEAR
-WINDOW_INSET_X, WINDOW_INSET_Y = 1.4, 1.0    # from glass edges
-WINDOW_CHAMFER = 0.4
-HINGE_W = 2.0                                # centre strip
-PADDLE_AHEAD, PADDLE_BEHIND = 1.3, 3.3       # tongue ends from button centre
-PADDLE_TIP = 2.5                             # from board bay face, clear of the toe root
-PADDLE_SLOT = 0.5
-PADDLE_T = 0.6
-NIB_D, NIB_GAP = 2.4, 0.2                    # NIB_GAP: free travel before the switch
-TOE_W, TOE_T = 1.7, 1.6                      # width set by the buttons; T is the tip thickness
-TOE_ROOT_L = 5.5                             # Y length at the plate (tapered gusset)
-TOE_GAP_X = 0.1
-TOE_OVER_PCB = 0.4
-NUB_Y_TIP = 1.0
-NUB_FLAT = 0.1                               # both nub faces are 45 degrees
-TOE_POCKET_D = 0.8
-TOE_PLAY = 0.2                               # pocket over and under the nub
-SNAP_W = 10.0
-SNAP_ROOT_T, SNAP_LOW_T = 1.0, 0.55          # tapered leg: root, lower part
-SNAP_GAP = 0.20                              # hook end of leg to back wall
-SNAP_HOOK = 0.50                             # beyond the leg
-SNAP_LEN, SNAP_HOOK_H = 10.0, 1.5            # hook bottom below plate; hook height
-SNAP_TAPER_OVER = 0.6                        # taper starts this far above the PCB
-SNAP_GUSSET = 0.8                            # 45 degree root gusset
-SNAP_JOG_Z = -0.1                            # dogleg start, from BOARD_RIM (leg clear of the lid)
-SNAP_PLAY = 0.1                              # rear lift before the hook is stopped
-SNAP_POCKET_D = 0.6
-SNAP_POCKET_W = 10.4
-LUG_W, LUG_L, LUG_DROP, LUG_GAP = 1.6, 1.6, 2.2, 0.1
-HANG_MIN = 1.6                               # thinnest hanging feature (snap leg excepted)
+# ---------------------------------------------------------------- button cap
+# Two paddles on stems over the tact buttons, joined by a thin strip. A hook leg on the
+# right paddle drops into a slot in the front wall and slides toward +X under a lip.
+PLUNGER_LEN = 3.55          # stem under each paddle. Button height is a stand-in: MEASURE BTN_H
+PLUNGER_D = 3.0
+CAP_REST = 0.05             # stem to button, as modelled (the cap rests on the buttons)
+CAP_T = 1.6                 # paddle thickness
+CAP_Y0_GAP = 0.4            # front face behind the front wall
+CAP_Y1 = 9.25               # rear edge, just ahead of the glass
+CAP_PADDLE_HALF = 2.3       # paddle half width about the button, inboard side
+CAP_EDGE_GAP = 0.3          # right paddle and leg to the right divider
+CAP_STRIP_Y = (4.0, 8.0)
+CAP_STRIP_T = 0.6           # flush with the top, so it prints on the bed
+CAP_FIN_Y0, CAP_FIN_Z_DROP = 8.4, 1.85   # rear fin against the glass edge: holds the hook in
+CAP_LEG_W = 1.7
+CAP_LEG_Y1 = 2.98           # ahead of the button body
+CAP_HOOK_Z0, CAP_HOOK_TIP_Y, CAP_HOOK_FLAT = 17.5, 0.95, 0.3   # 45 degree top face
+CAP_POCKET_D = 0.8          # into the front wall
+CAP_SLIDE = 2.4             # drop in this far toward -X, then slide to +X
+CAP_PLAY_X, CAP_PLAY_Y = 0.15, 0.1
+CAP_FLOOR_PLAY = 0.6        # under the hook: press travel
+CAP_NOTCH_RISE = 0.6        # hook rises into this notch when tipped, and cannot slide back
+
+# ---------------------------------------------------------------- JST connector keep-out: ASSUMED
+# Small JST on the board by the left button corner (snapped off at first fit). NOT MEASURED.
+JST_X, JST_Y = 57.7, 3.7    # centre
+JST_W, JST_L = 9.0, 7.0     # along X, along Y
+JST_ABOVE, JST_BELOW = 6.0, 2.0      # above the PCB top face, below the PCB underside
 
 # ---------------------------------------------------------------- OPTIONS
-BEZEL_SCREWS = False
 RESET_SLOT = True
-SCREW_BOSS_D, SCREW_PILOT_D, SCREW_PILOT_DEPTH, SCREW_HOLE_D = 4.4, 1.7, 6.0, 2.2
+HANG_MIN = 1.6
+SUP_X_FRONT_LEFT = (3.1, 6.0)   # front left support sits inboard of the JST keep-out
 
 # ================================================================ derived layout
 MINI_BAY_W = MINI_W + 2 * MINI_CLEAR
@@ -368,8 +363,6 @@ GUARD_Z1 = GUARD_Z0 + GUARD_T
 PCB_Z0 = GUARD_Z1 + GUARD_AIR + REAR_DEPTH
 PCB_Z1 = PCB_Z0 + PCB_T
 GLASS_Z1 = PCB_Z1 + GLASS_T
-BEZEL_Z0 = GLASS_Z1 + BEZEL_GAP
-BEZEL_Z1 = BEZEL_Z0 + BEZEL_T
 BOARD_RIM = PCB_Z1 + 2.5                     # raised front and back walls across the board bay
 BOARD_DIV_TOP = BOARD_RIM + 2.2
 STEP_X = (LX1, CX0)
@@ -386,7 +379,6 @@ GLASS_Y0 = PCB_Y0 + GLASS_FROM_USB
 GLASS_Y1 = GLASS_Y0 + GLASS_L
 BTN_X = (MID - BTN_SPACING / 2, MID + BTN_SPACING / 2)
 BTN_Y = PCB_Y0 + BTN_FROM_USB
-PADDLE_Y = (BTN_Y - PADDLE_AHEAD, BTN_Y + PADDLE_BEHIND)
 # guard, supports and ribs follow the measured pins and cell
 GUARD_HALF_W = math.floor((PIN_ROW_SPACING / 2 - PIN_SQ / 2 - PIN_CLEAR) * 20 + 1e-6) / 20
 GUARD_Y = (PCB_Y0 + SUP_UNDER_PCB + 0.3, PCB_Y1 - SUP_UNDER_PCB - 0.3)
@@ -403,16 +395,23 @@ NOTCH_X = (MID - USB_NOTCH_W / 2, MID + USB_NOTCH_W / 2)
 USB_CENTRE_Z = PCB_Z1 + USB_H / 2
 NOTCH_Z = (USB_CENTRE_Z - USB_NOTCH_H / 2, USB_CENTRE_Z + USB_NOTCH_H / 2)
 
-# bezel heights, all from the board stack
-NIB_Z0 = PCB_Z1 + BTN_H + NIB_GAP
-TOE_Z0 = min(PCB_Z1 + TOE_OVER_PCB, BOARD_RIM - 1.9)
-NUB_H = IY0 - NUB_Y_TIP                     # nub engagement, also the rise of each face
-NUB_WALL_TOP = TOE_Z0 + 2 * NUB_H + NUB_FLAT    # top of the nub where it crosses the wall face
-TOE_POCKET_Z = (TOE_Z0 - TOE_PLAY, NUB_WALL_TOP + TOE_PLAY)
-SNAP_HOOK_Z = (BEZEL_Z0 - SNAP_LEN, BEZEL_Z0 - SNAP_LEN + SNAP_HOOK_H)
-SNAP_POCKET_Z = (SNAP_HOOK_Z[0] - 0.2, SNAP_HOOK_Z[1] - SNAP_GAP + SNAP_PLAY)
-SNAP_TAPER_Z0 = PCB_Z1 + SNAP_TAPER_OVER        # thin from the leg tip up to here
-LUG_Z0 = BEZEL_Z0 - LUG_DROP
+# button cap, all from the board stack
+CAP_STEM_Z0 = PCB_Z1 + BTN_H + CAP_REST
+CAP_Z0 = CAP_STEM_Z0 + PLUNGER_LEN          # paddle underside
+CAP_Z1 = CAP_Z0 + CAP_T
+CAP_Y0 = IY0 + CAP_Y0_GAP
+CAP_X_LEFT = (BTN_X[0] - CAP_PADDLE_HALF, BTN_X[0] + CAP_PADDLE_HALF)
+CAP_X_RIGHT = (BTN_X[1] - CAP_PADDLE_HALF, BX1 - CAP_EDGE_GAP)
+CAP_LEG_X = (BX1 - CAP_EDGE_GAP - CAP_LEG_W, BX1 - CAP_EDGE_GAP)
+CAP_HOOK_Z1 = CAP_HOOK_Z0 + CAP_HOOK_FLAT + (CAP_Y0 - CAP_HOOK_TIP_Y)
+CAP_FLOOR_Z = CAP_HOOK_Z0 - CAP_FLOOR_PLAY
+CAP_TOOTH_Z = CAP_HOOK_Z0 + CAP_HOOK_FLAT + (IY0 - CAP_HOOK_TIP_Y) + 0.1
+CAP_NOTCH_Z = CAP_TOOTH_Z + CAP_NOTCH_RISE
+
+# JST keep-out as used: the front wall keeps MIN_WALL, the rest of the assumed box is cleared
+JST_KEEPOUT = (JST_X - JST_W / 2, JST_X + JST_W / 2,
+               max(JST_Y - JST_L / 2, MIN_WALL), JST_Y + JST_L / 2,
+               PCB_Z0 - JST_BELOW, PCB_Z1 + JST_ABOVE)
 
 # switch envelope
 SW_X0 = BX0 + SW_X_OFFSET

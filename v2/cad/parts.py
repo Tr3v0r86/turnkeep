@@ -1,4 +1,4 @@
-"""Base, lid, bezel, guard, dummies and magnets. No exports on import.
+"""Base, lid, button cap, guard, dummies and magnets. No exports on import.
 
 All solids are in assembled, closed-box coordinates.
 """
@@ -63,11 +63,6 @@ def only_solid(shape):
     if len(solids) != 1:
         raise ValueError(f"expected one solid, got {len(solids)}")
     return solids[0]
-
-
-def screw_points():
-    """Optional bezel screw bosses: in the nook and the d8 relief corner."""
-    return [(P.BX0 - P.DIV - 1.9, P.IY0 + 54.0), (P.BX1 + P.DIV + 1.5, P.IY0 + 1.5)]
 
 
 def _keep_region():
@@ -139,6 +134,8 @@ def _board_supports():
     right = (P.MID + a, P.MID + b)
     front, back = P.IY0 - 0.1, P.IY1 + 0.1
     pcb_front = P.PCB_Y0 + P.SUP_UNDER_PCB
+    fa, fb = P.SUP_X_FRONT_LEFT
+    front_left = (P.MID - fb, P.MID - fa)     # clear of the JST keep-out
     pcb_rear = P.PCB_Y1 - P.SUP_UNDER_PCB
     g, top = P.GUARD_Z0, P.PCB_Z0
     solids = [box(*right, front, pcb_front, z0, top),
@@ -146,7 +143,7 @@ def _board_supports():
     drop = P.SUP_SEAT_Y - P.IY0
     low = g - P.SUP_LIP - drop
     solids.append(prism_x([(front, top), (pcb_front, top), (pcb_front, g), (P.SUP_SEAT_Y, g),
-                           (P.SUP_SEAT_Y, g - P.SUP_LIP), (P.IY0, low), (front, low)], *left))
+                           (P.SUP_SEAT_Y, g - P.SUP_LIP), (P.IY0, low), (front, low)], *front_left))
     solids.append(box(*right, pcb_rear, back, z0, top))
     solids.append(box(*right, P.REAR_SEAT_Y, back, z0, g))
     # rear left is a corbel too: the cell lead runs under it to the switch
@@ -162,7 +159,8 @@ def _board_supports():
         root_low = tip_low - abs(wall - tip)
         profile = [(inside, top), (tip, top), (tip, tip_low),
                    (wall, root_low), (inside, root_low)]
-        for x0, x1 in ((P.BX0, P.BX0 + P.STOP_W), mirror_x(P.BX0, P.BX0 + P.STOP_W)):
+        both = [(P.BX0, P.BX0 + P.STOP_W), mirror_x(P.BX0, P.BX0 + P.STOP_W)]
+        for x0, x1 in (both[1:] if out < 0 else both):     # none at the JST corner
             solids.append(prism_x(profile, x0, x1))
     return solids
 
@@ -189,9 +187,32 @@ def dock_pocket(x, z, up):
     return fuse(hole, roof)
 
 
-def _toe_x():
-    x0 = P.BX0 + P.TOE_GAP_X
-    return [(x0, x0 + P.TOE_W), mirror_x(x0, x0 + P.TOE_W)]
+def jst_keepout():
+    """ASSUMED space of the JST connector; walls are relieved to it."""
+    return box(*P.JST_KEEPOUT)
+
+
+def button_column():
+    """The left button's own footprint, from the PCB up: the connector cannot be there."""
+    h = P.BTN_SIZE / 2
+    return box(P.BTN_X[0] - h, P.BTN_X[0] + h, P.BTN_Y - h, P.BTN_Y + h, P.PCB_Z1, 40)
+
+
+def jst_dummy():
+    """Connector stand-in for the drop-in check and viewer: keep-out less PCB and button."""
+    pcb = box(P.PCB_X0, P.PCB_X1, P.PCB_Y0, P.PCB_Y1, P.PCB_Z0, P.PCB_Z1)
+    return cut(jst_keepout(), pcb, button_column())
+
+
+def cap_pocket():
+    """J slot in the front wall: entry from the top, tooth, then the notch over the hook."""
+    x0, x1 = P.CAP_LEG_X
+    e = P.CAP_PLAY_X
+    ex0, ex1 = x0 - P.CAP_SLIDE - e, x1 - P.CAP_SLIDE + e
+    y0, y1 = P.IY0 - P.CAP_POCKET_D, P.IY0 + 0.01
+    return [box(ex0, ex1, y0, y1, P.CAP_FLOOR_Z, P.BOARD_RIM + 1),
+            box(ex1 - 0.01, x0 - e + 0.01, y0, y1, P.CAP_FLOOR_Z, P.CAP_TOOTH_Z),
+            box(x0 - e, x1 + e, y0, y1, P.CAP_FLOOR_Z, P.CAP_NOTCH_Z)]
 
 
 def base(mag_d=P.MAG_POCKET_BASE_D):
@@ -228,24 +249,13 @@ def base(mag_d=P.MAG_POCKET_BASE_D):
     cuts = [box(P.NOTCH_X[0], P.NOTCH_X[1], -1, P.IY0, P.NOTCH_Z[0], P.BOARD_RIM + 0.01)]
     sx = P.BX0 + P.SWITCH_X_OFFSET
     cuts.append(box(sx, sx + P.SWITCH_W, -1, P.IY0, *P.SWITCH_Z))
-    for x0, x1 in (( P.BX0, P.BX0 + P.TOE_W + 0.25), mirror_x(P.BX0, P.BX0 + P.TOE_W + 0.25)):
-        cuts.append(box(x0, x1, P.IY0 - P.TOE_POCKET_D, P.IY0, *P.TOE_POCKET_Z))
-    cuts.append(box(P.MID - P.SNAP_POCKET_W / 2, P.MID + P.SNAP_POCKET_W / 2,
-                    P.IY1, P.IY1 + P.SNAP_POCKET_D, *P.SNAP_POCKET_Z))
+    cuts += cap_pocket()
+    cuts.append(jst_keepout())
     scoop = P.CX0 + P.SCOOP_X_OFFSET
     cuts.append(box(scoop, scoop + P.SCOOP_W, -1, P.SCOOP_DEPTH, P.SCOOP_Z0, P.BASE_RIM + 0.01))
     if P.RESET_SLOT:
         cuts.append(box(P.LX1 - 0.01, P.BX0 + 0.01, *P.RESET_Y, *P.RESET_Z))
     body = cut(body, *cuts)
-
-    if P.BEZEL_SCREWS:
-        limit = fuse(box(-5, P.W + 5, -5, P.D + 5, -1, P.BASE_RIM), _keep_region(),
-                     *_step_walls())
-        for x, y in screw_points():
-            boss = cyl(x, y, P.FLOOR - 0.1, P.BOARD_DIV_TOP, P.SCREW_BOSS_D).intersect(limit)
-            body = fuse(body, boss)
-            body = cut(body, cyl(x, y, P.BOARD_DIV_TOP - P.SCREW_PILOT_DEPTH,
-                                 P.BOARD_DIV_TOP + 1, P.SCREW_PILOT_D))
 
     pockets = [cyl(x, y, P.CONTACT - P.MAG_T, P.CONTACT + 0.5, mag_d)
                for x, y in P.STATIONS.values()]
@@ -269,98 +279,23 @@ def lid(mag_d=P.MAG_POCKET_LID_D):
                    + (P.DIV_MAG_RECESS if k in P.DIV_STATIONS else 0), mag_d)
                for k, (x, y) in P.STATIONS.items()]
     pockets += [dock_pocket(x, P.H - P.DOCK_Z, -1) for x in P.DOCK_X]
+    pockets.append(jst_keepout())
     return only_solid(cut(body, *pockets))
 
 
-def paddle_x():
-    """(tip, hinge) X of the left and right button tongues."""
-    return [(P.BX0 + P.PADDLE_TIP, P.MID - P.HINGE_W / 2),
-            (P.BX1 - P.PADDLE_TIP, P.MID + P.HINGE_W / 2)]
-
-
-def snap_faces():
-    """Y of the leg's outer face at the hook end and above the base rim."""
-    return P.IY1 - P.SNAP_GAP, P.IY1 - P.BEZEL_END_GAP
-
-
-def _snap_leg():
-    """(y, z) profile: hook, thin lower part, tapered root with gusset.
-
-    The leg swings in from about 4 degrees, so its whole lower part passes the PCB edge.
-    The outer face doglegs inward above the raised wall.
-    """
-    lo, hi = snap_faces()
-    low, high = P.SNAP_HOOK_Z
-    z0, z1 = P.BEZEL_Z0, P.BEZEL_Z0 + 0.01
-    j0 = P.BOARD_RIM + P.SNAP_JOG_Z
-    j1 = j0 + lo - hi
-    g = P.SNAP_GUSSET
-    thin, root = lo - P.SNAP_LOW_T, hi - P.SNAP_ROOT_T
-    return [(lo, low), (lo + P.SNAP_HOOK, low + P.SNAP_HOOK),
-            (lo + P.SNAP_HOOK, high - P.SNAP_HOOK), (lo, high), (lo, j0), (hi, j1), (hi, z1),
-            (root - g, z1), (root - g, z0), (root, z0 - g), (thin, P.SNAP_TAPER_Z0), (thin, low)]
-
-
-def bezel():
-    z0, z1 = P.BEZEL_Z0, P.BEZEL_Z1
-    x0, x1 = P.BX0 - P.DIV, P.BX1 + P.DIV
-    y0, y1 = P.IY0 + P.BEZEL_END_GAP, P.IY1 - P.BEZEL_END_GAP
-    body = box(x0, x1, y0, y1, z0, z1)
-    adds = [box(x0, P.BX0, y0, y1, P.BOARD_DIV_TOP, z0 + 0.01),
-            box(P.BX1, x1, y0, y1, P.BOARD_DIV_TOP, z0 + 0.01)]
-    for tx0, tx1 in _toe_x():
-        adds.append(prism_x([(y0, P.TOE_Z0), (y0 + P.TOE_T, P.TOE_Z0), (y0 + P.TOE_ROOT_L, z0),
-                             (y0 + P.TOE_ROOT_L, z0 + 0.01), (y0, z0 + 0.01)], tx0, tx1))
-        low, rise = P.TOE_Z0, P.NUB_H
-        root = y0 + 0.1
-        flat = low + rise + P.NUB_FLAT
-        nub = [(root, low), (P.IY0, low), (P.NUB_Y_TIP, low + rise), (P.NUB_Y_TIP, flat),
-               (root, flat + root - P.NUB_Y_TIP)]
-        adds.append(prism_x(nub, tx0, tx1))
-    sx0, sx1 = P.MID - P.SNAP_W / 2, P.MID + P.SNAP_W / 2
-    adds.append(prism_x(_snap_leg(), sx0, sx1))
-    root = snap_faces()[1] - P.SNAP_ROOT_T
-    lug = (P.BX0 + P.LUG_GAP, P.BX0 + P.LUG_GAP + P.LUG_W)
-    for lx0, lx1 in (lug, mirror_x(*lug)):
-        adds.append(box(lx0, lx1, root - P.LUG_L, root + 0.01, P.LUG_Z0, z0 + 0.01))
-    body = fuse(body, *adds)
-
-    # display window with a chamfered top edge
-    wx0, wx1 = P.PCB_X0 - (P.GLASS_W - P.PCB_W) / 2 + P.WINDOW_INSET_X, \
-        P.PCB_X1 + (P.GLASS_W - P.PCB_W) / 2 - P.WINDOW_INSET_X
-    wy0, wy1 = P.GLASS_Y0 + P.WINDOW_INSET_Y, P.GLASS_Y1 - P.WINDOW_INSET_Y
-    c = P.WINDOW_CHAMFER
-    lower = cq.Wire.makePolygon([V(x, y, z1 - c) for x, y in
-                                 [(wx0, wy0), (wx1, wy0), (wx1, wy1), (wx0, wy1)]], close=True)
-    upper = cq.Wire.makePolygon([V(x, y, z1) for x, y in
-                                 [(wx0 - c, wy0 - c), (wx1 + c, wy0 - c),
-                                  (wx1 + c, wy1 + c), (wx0 - c, wy1 + c)]], close=True)
-    cuts = [box(wx0, wx1, wy0, wy1, z0 - 1, z1 - c + 0.001),
-            cq.Solid.makeLoft([lower, upper], True)]
-
-    # button tongues: slots on three sides, thinned from below
-    py0, py1 = P.PADDLE_Y
-    s = P.PADDLE_SLOT
-    for tip, hinge in paddle_x():
-        out = -1 if tip < hinge else 1
-        xa, xb = sorted((tip + out * s, hinge))
-        cuts.append(box(xa, xb, py0 - s, py0, z0 - 1, z1 + 1))
-        cuts.append(box(xa, xb, py1, py1 + s, z0 - 1, z1 + 1))
-        cuts.append(box(*sorted((tip, tip + out * s)), py0 - s, py1 + s, z0 - 1, z1 + 1))
-        cuts.append(box(*sorted((tip, hinge)), py0, py1, z0 - 0.01, z1 - P.PADDLE_T))
-    body = cut(body, *cuts)
-    body = fuse(body, *[cyl(x, P.BTN_Y, P.NIB_Z0, z1 - P.PADDLE_T + 0.05, P.NIB_D)
-                        for x in P.BTN_X])
-
-    if P.BEZEL_SCREWS:
-        for x, y in screw_points():
-            edge = x0 + 0.5 if x < P.MID else x1 - 0.5
-            r = P.SCREW_BOSS_D / 2
-            ear = fuse(box(min(x, edge), max(x, edge), y - r, y + r, P.BOARD_DIV_TOP, z1),
-                       cyl(x, y, P.BOARD_DIV_TOP, z1, P.SCREW_BOSS_D))
-            ear = ear.intersect(box(0, P.W, y0, y1, 0, 40))      # clear of the lid wall
-            body = cut(fuse(body, ear), cyl(x, y, P.BOARD_DIV_TOP - 1, z1 + 1, P.SCREW_HOLE_D))
-    return only_solid(body)
+def cap():
+    """Button cap: two paddles on stems, a thin strip, a hook leg and a rear fin."""
+    z0, z1 = P.CAP_Z0, P.CAP_Z1
+    plates = [box(a, b, P.CAP_Y0, P.CAP_Y1, z0, z1) for a, b in (P.CAP_X_LEFT, P.CAP_X_RIGHT)]
+    strip = box(P.CAP_X_LEFT[1] - 0.01, P.CAP_X_RIGHT[0] + 0.01, *P.CAP_STRIP_Y,
+                z1 - P.CAP_STRIP_T, z1)
+    stems = [cyl(x, P.BTN_Y, P.CAP_STEM_Z0, z0 + 0.05, P.PLUNGER_D) for x in P.BTN_X]
+    leg = box(*P.CAP_LEG_X, P.CAP_Y0, P.CAP_LEG_Y1, P.CAP_HOOK_Z0, z0 + 0.05)
+    tip, flat = P.CAP_HOOK_TIP_Y, P.CAP_HOOK_Z0 + P.CAP_HOOK_FLAT
+    hook = prism_x([(P.CAP_Y0 + 0.05, P.CAP_HOOK_Z0), (tip, P.CAP_HOOK_Z0), (tip, flat),
+                    (P.CAP_Y0, P.CAP_HOOK_Z1), (P.CAP_Y0 + 0.05, P.CAP_HOOK_Z1)], *P.CAP_LEG_X)
+    fin = box(*P.CAP_X_RIGHT, P.CAP_FIN_Y0, P.CAP_Y1, z0 - P.CAP_FIN_Z_DROP, z0 + 0.05)
+    return only_solid(fuse(plates[0], plates[1], strip, *stems, leg, hook, fin))
 
 
 def guard():

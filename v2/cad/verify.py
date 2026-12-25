@@ -99,9 +99,6 @@ def size_checks(made):
     print2 = all(close(a, b, 0.05) for a, b in zip(size, (107.7, 66.7, 28.8)))
     check(1, "matches print 2 size 107.7 x 66.7 x 28.8", print2, "%.2f x %.2f x %.2f" % size,
           warn=not nominal_dice())
-    top = made["bezel"].BoundingBox().zmax
-    check(1, "bezel top matches CONCEPT 19.7", close(top, 19.7), f"{top:.2f}",
-          warn=not nominal_inputs())
     worst = max(abs(a - b) for name, bay in CONCEPT_BAYS.items()
                 for a, b in zip(P.BAYS[name], bay))
     check(1, "CONCEPT bay table", worst <= 0.05, f"worst difference {worst:.3f}",
@@ -113,7 +110,7 @@ def solid_checks(made):
         ok = shape.isValid() and len(shape.Solids()) == 1
         check(2, f"{name} one valid solid", ok,
               f"valid={shape.isValid()} solids={len(shape.Solids())}")
-    expected = {"base": 1, "lid": 1, "bezel": 1, "guard": 1, "coupon_a": 6, "coupon_b": 2,
+    expected = {"base": 1, "lid": 1, "cap": 1, "guard": 1, "coupon_a": 6, "coupon_b": 2,
                 "coupon_b2": 2, "coupon_c": 1, "coupon_dock": 2}
     for name, bodies in expected.items():
         mesh = trimesh.load(OUT / f"{name}.stl")
@@ -138,14 +135,14 @@ def seam_checks(made, mags):
     check(3, "rims 15.8 and 16.2", close(base_rim, 15.8) and close(lid_rim, 16.2),
           f"base {base_rim:.2f}, lid {lid_rim:.2f}")
     x = sum(P.STEP_X) / 2 + 9
-    for wall, y in (("front", P.IY0 / 2), ("back", P.IY1 + 0.4)):
+    for wall, y in (("front", P.IY0 / 4), ("back", P.IY1 + 0.4)):     # outside the cap slot
         step_top = max(p[2] for _, a, b in probe(base, (x, y, 14.9), (x, y, 40)) for p in (a, b))
         window = min(p[2] for _, a, b in probe(lid, (x, y, 14), (x, y, 40)) for p in (a, b))
         check(3, f"stepped {wall} wall: base to BOARD_RIM, 0.4 under the lid window",
               close(step_top, P.BOARD_RIM) and close(window - step_top, P.REVEAL),
               f"base {step_top:.2f}, lid {window:.2f}")
     z = (P.LID_RIM + P.BOARD_RIM) / 2
-    edge = max(p[0] for _, a, b in probe(lid, (P.STEP_X[0] - 8, 0.8, z), (P.STEP_X[0] + 4, 0.8, z))
+    edge = max(p[0] for _, a, b in probe(lid, (P.STEP_X[0] - 8, 0.4, z), (P.STEP_X[0] + 4, 0.4, z))
                for p in (a, b))
     check(3, "step seam gap 0.5 in X", close(P.STEP_X[0] - edge, 0.5), f"{P.STEP_X[0] - edge:.2f}")
 
@@ -233,66 +230,11 @@ def clearance_checks(made):
 
 
 def motion_checks(made, dummies, mags):
-    base, lid, bezel, guard = (made[k] for k in ("base", "lid", "bezel", "guard"))
+    base, lid, cap, guard = (made[k] for k in ("base", "lid", "cap", "guard"))
     board = {k: dummies[k] for k in
              ("pcb", "glass", "usb", "rear_parts", "button_left", "button_right")}
     joints = parts.joint_dummies()
 
-    hit = volume(bezel, base)
-    check(7, "bezel-base intersection", hit <= VOL_TOL, f"{hit:.4f} mm3")
-    bb = bezel.BoundingBox()
-    hook, nub = bb.ymax - P.IY1, P.IY0 - bb.ymin
-    check(7, "snap hook engagement >= 0.3", hook >= 0.3 - LEN_TOL, f"{hook:.2f}")
-    check(7, "toe nub engagement >= 0.5", nub >= 0.5 - LEN_TOL, f"{nub:.2f}")
-
-    insert = assembly_checks.toe_insertion(base, bezel, {**board, **joints})
-    details["toe_insertion"] = insert
-    check(7, "bezel toe end can go in and out (section search)", insert["found"],
-          f"max tilt {insert['max_tilt_deg']} deg, Y shift {insert['min_shift_y']} to "
-          f"{insert['max_shift_y']}" if insert["found"] else insert["reason"])
-    tilted = assembly_checks.toe_insertion(base, bezel, {**board, **joints},
-                                           start_tilt=10)
-    details["toe_insertion_rear_raised"] = tilted
-    check(7, "toes withdraw with the rear raised 10 deg (leg clear of the wall)",
-          tilted["found"], f"max tilt {tilted['max_tilt_deg']} deg, Y shift "
-          f"{tilted['min_shift_y']} to {tilted['max_shift_y']}" if tilted["found"]
-          else tilted["reason"])
-    for label, back in (("nominal board", 0.0),
-                        ("board fully back and long", P.STOP_CLEAR + P.PCB_L_TOL)):
-        window, tilt, low, high = assembly_checks.snap_window(base, bezel, board, back)
-        check(7, f"snap deflection window >= 0.2, {label}", window >= 0.2,
-              "no deflection clears at tilt %.2f" % tilt if window < 0 else
-              f"{window:.2f} at tilt {tilt:.2f} deg (tip {low:.2f} to {high:.2f})")
-    rise = 0.2
-    pivot = assembly_checks.PIVOT
-    angle = math.degrees(math.asin(rise / (P.IY1 - pivot[0])))
-    lifted = bezel.rotate(V(0, *pivot), V(1, *pivot), angle)
-    check(7, "rear lift of 0.2 is stopped by the hook", volume(lifted, base) > 1e-4,
-          f"overlap {volume(lifted, base):.4f} mm3")
-    front = volume(bezel.translate(V(0, 0, 0.3)), base.intersect(parts.box(0, P.W, 0, 5, 0, 40)))
-    check(7, "front lift of 0.3 is stopped by the toe nubs", front > 1e-4,
-          f"overlap {front:.4f} mm3")
-    lip = P.BOARD_RIM - P.TOE_POCKET_Z[1]
-    check(10, "wall over toe pockets >= 0.4", lip >= 0.4 - LEN_TOL, f"{lip:.2f}")
-
-    y = parts.snap_faces()[1] - P.SNAP_ROOT_T - P.SNAP_GUSSET / 3
-    z = P.BEZEL_Z0 - P.SNAP_GUSSET / 3
-    root = inside_length(bezel, (P.MID - 1, y, z), (P.MID + 1, y, z))
-    check(7, "root gusset present behind the snap leg", close(root, 2.0), f"{root:.2f} of 2.00")
-    swing = assembly_checks.snap_swing(base, bezel, board)
-    details["snap_swing_tilt_deg_vs_deflection"] = swing
-    needs = [n for _, n in swing]
-    if any(n is None for n in needs):
-        report(7, "snap leg while swinging in", "FAIL", f"no deflection clears: {swing}")
-    else:
-        worst = max(needs)
-        strain = snap_strain(worst)
-        check(7, "snap leg while swinging in (strain <= 1.0 percent)", strain <= 1.0,
-              f"needs {worst:.2f} tip deflection, peak strain {strain:.2f} percent", warn=True)
-
-    swung = assembly_checks.body_swing(base, bezel, board)
-    check(7, "bezel body swings down clear (snap leg excluded)", swung <= 0.05,
-          f"worst overlap {swung:.3f} mm3 over tilts 1 to 10 deg")
     held = {"cell +Y": (dummies["cell"], (0, 0.6, 0)), "cell -Y": (dummies["cell"], (0, -0.6, 0)),
             "cell +X": (dummies["cell"], (0.4, 0, 0)), "cell -X": (dummies["cell"], (-0.4, 0, 0)),
             "guard +Y": (guard, (0, 0.5, 0)), "guard -Y": (guard, (0, -0.5, 0))}
@@ -314,7 +256,7 @@ def motion_checks(made, dummies, mags):
           f"worst {path:.4f} mm3 over lifts 0 to 15")
 
     lid_stack = [lid, dummies["felt"]] + [mags[f"mag_lid_{k}"] for k in P.STATIONS]
-    lower = [base, bezel, guard] + [s for n, s in dummies.items() if n != "felt"]
+    lower = [base, cap, guard] + [s for n, s in dummies.items() if n != "felt"]
     lower += [mags[f"mag_base_{k}"] for k in P.STATIONS]
 
     def overlap(vector):
@@ -338,7 +280,7 @@ def motion_checks(made, dummies, mags):
         return on_base, on_other
 
     hits = [contact(x, y) for x, y in moves]
-    check(8, "closed lid shifted 0.35 meets the base tabs before the bezel or contents (mini aside)",
+    check(8, "closed lid shifted 0.35 meets the base tabs before the cap or contents (mini aside)",
           all(b > VOL_TOL and o <= VOL_TOL for b, o in hits),
           "base/other +X -X +Y -Y: " + " ".join(f"{b:.3f}/{o:.3f}" for b, o in hits))
 
@@ -369,18 +311,6 @@ def motion_checks(made, dummies, mags):
           "lid front wall meets its top front edge: " + " ".join(
               f"{t} deg {v:.2f}" for t, v in mini.items()) + " mm3"
           if max(mini.values()) > VOL_TOL else "clear", warn=True)
-
-    for side in ("button_left", "button_right"):
-        gap = bezel.distance(dummies[side])
-        pressed = volume(bezel.translate(V(0, 0, -0.35)), dummies[side])
-        check(9, f"nib meets {side} after {P.NIB_GAP} free travel",
-              close(gap, P.NIB_GAP) and pressed > VOL_TOL, f"gap {gap:.3f}")
-    for (tip, hinge), x in zip(parts.paddle_x(), P.BTN_X):
-        arm, travel = abs(hinge - x), P.NIB_GAP + P.BTN_TRAVEL
-        strain = 150 * P.PADDLE_T * travel / arm ** 2
-        side = "left" if x < P.MID else "right"
-        check(9, f"{side} button tongue strain <= 0.8 percent per press", strain <= 0.8,
-              f"t {P.PADDLE_T}, travel {travel:.2f}, arm {arm:.2f}: {strain:.2f} percent")
 
 
 def wall_checks(made):
@@ -426,7 +356,6 @@ def wall_checks(made):
     check(10, "post ring (sampled) >= 0.65", min(ring) >= 0.65 - LEN_TOL, f"min {min(ring):.3f}")
 
     sx = P.CX0 + P.SCOOP_X_OFFSET + P.SCOOP_W / 2
-    toe = P.BX0 + 2
     holes = []
     for z in (1.5, 4.5, 5, 10, 14, P.BASE_RIM - 0.1, P.BOARD_RIM - 0.2):
         area = section(base, "z", z).buffer(1e-3)
@@ -435,18 +364,20 @@ def wall_checks(made):
                       if Polygon(r).area < 2]
     check(10, "no sealed slivers in base sections", not holes, f"{holes}" if holes else "none")
 
-    zt = sum(P.TOE_POCKET_Z) / 2
-    thick("behind scoop and toe pockets", base,
+    xs, zs = sum(P.CAP_LEG_X) / 2, P.CAP_HOOK_Z0 + 0.5
+    thick("behind scoop and cap slot", base,
           [((sx, -2, 14.5), (sx, P.IY0 + 0.5, 14.5)),
-           ((toe, -2, zt), (toe, P.IY0 + 0.5, zt)),
-           ((2 * P.MID - toe, -2, zt), (2 * P.MID - toe, P.IY0 + 0.5, zt))], 0.8)
-    zs = sum(P.SNAP_POCKET_Z) / 2
-    thick("behind snap pocket", base, [((P.MID, P.D + 2, zs), (P.MID, P.IY1 - 0.5, zs))], 1.0)
+           ((xs, -2, zs), (xs, P.IY0 + 0.5, zs))], 0.8)
+    x = P.JST_X
+    thick("front wall left at the JST relief (base and lid)", base,
+          [((x, -2, 18), (x, P.IY0 + 0.5, 18))], P.MIN_WALL)
+    thick("front wall left at the JST relief (lid)", lid,
+          [((x, -2, 22), (x, P.IY0 + 0.5, 22))], P.MIN_WALL)
 
 
 def volume_checks(made):
     details["mass"] = {}
-    for name, concept in (("base", 22.7), ("lid", 18.0), ("bezel", 1.5)):
+    for name, concept in (("base", 22.7), ("lid", 18.0)):
         cm3 = made[name].Volume() / 1000
         details["mass"][name] = {"cm3": round(cm3, 2), "PETG_g": round(cm3 * 1.27, 1),
                                  "ASA_g": round(cm3 * 1.07, 1)}
@@ -454,6 +385,10 @@ def volume_checks(made):
         check(11, f"{name} volume vs concept {concept} cm3", abs(diff) <= 10,
               f"{cm3:.2f} cm3 ({diff:+.0f} percent), PETG {cm3 * 1.27:.1f} g, "
               f"ASA {cm3 * 1.07:.1f} g", warn=True)
+    for name in ("cap", "guard"):
+        cm3 = made[name].Volume() / 1000
+        details["mass"][name] = {"cm3": round(cm3, 2), "PETG_g": round(cm3 * 1.27, 1),
+                                 "ASA_g": round(cm3 * 1.07, 1)}
     total = sum(m["cm3"] for m in details["mass"].values())
     report(11, "total at solid density", "INFO",
            f"{total:.2f} cm3, PETG {total * 1.27:.1f} g, ASA {total * 1.07:.1f} g")
@@ -461,17 +396,13 @@ def volume_checks(made):
 
 def expected_overhangs(name):
     """Boxes (x0, x1, y0, y1, z0, z1) where an overhang is by design."""
-    toes = (P.BX0, P.BX0 + P.TOE_W + 0.25)
-    both = (toes, parts.mirror_x(*toes))
     if name == "base":
         sx = P.BX0 + P.SWITCH_X_OFFSET
+        e = P.CAP_PLAY_X
         boxes = {"switch slot": (sx, sx + P.SWITCH_W, 0, P.IY0, *P.SWITCH_Z),
                  "reset slot": (P.LX1, P.BX0, *P.RESET_Y, *P.RESET_Z),
-                 "snap pocket": (P.MID - P.SNAP_POCKET_W / 2, P.MID + P.SNAP_POCKET_W / 2,
-                                 P.IY1, P.IY1 + P.SNAP_POCKET_D, *P.SNAP_POCKET_Z)}
-        for i, (x0, x1) in enumerate(both):
-            boxes[f"toe pocket {i + 1}"] = (x0, x1, P.IY0 - P.TOE_POCKET_D, P.IY0,
-                                            *P.TOE_POCKET_Z)
+                 "cap slot": (P.CAP_LEG_X[0] - P.CAP_SLIDE - e, P.CAP_LEG_X[1] + e,
+                              P.IY0 - P.CAP_POCKET_D, P.IY0, P.CAP_FLOOR_Z, P.CAP_NOTCH_Z)}
         for i, x in enumerate(P.DOCK_X):
             boxes[f"dock pocket {i + 1}"] = (x - P.DOCK_R, x + P.DOCK_R, P.D - P.DOCK_DEPTH, P.D,
                                              P.DOCK_Z - P.DOCK_R, P.DOCK_Z + P.DOCK_R
@@ -487,7 +418,7 @@ def expected_overhangs(name):
 
 def overhang_checks(made):
     limit = -math.sin(math.radians(45)) - 0.01
-    for name, up in (("base", 1), ("lid", -1), ("bezel", -1), ("guard", -1)):
+    for name, up in (("base", 1), ("lid", -1), ("cap", -1), ("guard", -1)):
         shape = made[name]
         bb = shape.BoundingBox()
         bed = bb.zmin if up == 1 else -bb.zmax
@@ -523,32 +454,6 @@ def overhang_checks(made):
               else "unexpected: " + "; ".join(other), warn=True)
 
 
-def snap_strain(deflect):
-    """Peak surface strain in percent for a tip deflection, tapered beam to the gusset end."""
-    lo, hi = parts.snap_faces()
-    load = sum(P.SNAP_HOOK_Z) / 2
-    root = P.BEZEL_Z0 - P.SNAP_GUSSET
-    j0 = P.BOARD_RIM + P.SNAP_JOG_Z
-    z = np.linspace(load, root, 2000)
-    outer = np.interp(z, [j0, j0 + lo - hi], [lo, hi])
-    inner = np.interp(z, [P.SNAP_TAPER_Z0, root], [lo - P.SNAP_LOW_T, hi - P.SNAP_ROOT_T])
-    t = outer - inner
-    s = z - load
-    compliance = np.sum(s ** 2 / t ** 3) * (z[1] - z[0])
-    return float(100 * deflect * np.max(s / t ** 2) / (2 * compliance))
-
-
-def strain_info():
-    deflect = P.SNAP_HOOK - P.SNAP_GAP
-    report(13, "snap strain, straight press", "INFO",
-           f"t {P.SNAP_LOW_T} to {P.SNAP_ROOT_T}, d {deflect:.2f}: peak {snap_strain(deflect):.2f} "
-           "percent")
-    free = parts.snap_faces()[0] - P.SNAP_LOW_T - P.PCB_Y1
-    worst = snap_strain(free)
-    check(13, "snap leg pried against the board (strain <= 1.0 percent)", worst <= 1.0,
-          f"free gap {free:.2f} to the PCB: peak {worst:.2f} percent; do not pry the leg", warn=True)
-
-
 def run_edited(source, edits, label):
     """Exec params.py with lines replaced."""
     for old, new in edits:
@@ -561,7 +466,7 @@ def run_edited(source, edits, label):
 
 
 def pin_checks(made, dummies):
-    base, bezel, guard = made["base"], made["bezel"], made["guard"]
+    base, cap, guard = made["base"], made["cap"], made["guard"]
     pins = list(parts.pin_corridor().values())
     swollen = parts.cell_dummy(swollen=True)
     joints = parts.joint_dummies()
@@ -570,7 +475,7 @@ def pin_checks(made, dummies):
         return min(p.distance(a) for p in pins)
 
     bodies = {"base": base, "guard": guard, "swollen cell": swollen,
-              "switch": dummies["switch"], "bezel": bezel}
+              "switch": dummies["switch"], "cap": cap}
     overlaps = {k: sum(volume(p, s) for p in pins) for k, s in bodies.items()}
     check(15, "header pins (full-length rows) overlap nothing", max(overlaps.values()) <= VOL_TOL,
           " ".join(f"{k} {v:.3f}" for k, v in overlaps.items()))
@@ -596,52 +501,94 @@ def pin_checks(made, dummies):
     check(15, "pin tips >= 2.0 above floor ribs", below >= 2.0 - LEN_TOL, f"{below:.2f}")
     cover = P.PIN_TIP_Z - guard.BoundingBox().zmin
     check(15, "guard rails reach >= 0.8 below the pin tips", cover >= 0.8 - LEN_TOL, f"{cover:.2f}")
-    top = made["bezel"].distance(dummies["felt"])
-    check(15, "bezel top to lid felt >= 0.5", top >= 0.5 - LEN_TOL, f"{top:.2f}")
+    top = cap.distance(dummies["felt"])
+    check(15, "cap top to lid felt >= 1.2 (rides up 0.9 when tipped)", top >= 1.2 - LEN_TOL,
+          f"{top:.2f}")
     over_cell = guard.intersect(parts.box(P.MID - 5, P.MID + 5, 10, 40, 0, P.PCB_Z0))
     bed = over_cell.BoundingBox().zmin - swollen.BoundingBox().zmax
     check(15, f"guard clears the {P.CELL_H} mm cell plus {P.CELL_SWELL} swell",
           bed >= -LEN_TOL, f"cell top {P.CELL_Z1:.2f}, swelled {swollen.BoundingBox().zmax:.2f}, "
           f"guard underside {over_cell.BoundingBox().zmin:.2f}")
-    a, b = P.SUP_X
-    for label, y in (("front", P.PCB_Y0 + 0.5), ("rear", P.PCB_Y1 - 0.5)):
-        under = [inside_length(base, (P.MID + s * (a + b) / 2, y, P.PCB_Z0 - 1),
-                               (P.MID + s * (a + b) / 2, y, P.PCB_Z0)) for s in (-1, 1)]
+    for label, y, spans in (("front", P.PCB_Y0 + 0.5, (P.SUP_X_FRONT_LEFT, P.SUP_X)),
+                            ("rear", P.PCB_Y1 - 0.5, (P.SUP_X, P.SUP_X))):
+        under = [inside_length(base, (P.MID + s * sum(q) / 2, y, P.PCB_Z0 - 1),
+                               (P.MID + s * sum(q) / 2, y, P.PCB_Z0))
+                 for s, q in zip((-1, 1), spans)]
         check(15, f"PCB carried at the {label} end, both sides", min(under) >= 0.99,
               " ".join(f"{u:.2f}" for u in under))
-    hit = max(volume(j, s) for j in joints.values() for s in (bezel, base))
-    near = min(j.distance(bezel) for j in joints.values())
+    hit = max(volume(j, s) for j in joints.values() for s in (cap, base))
+    near = min(j.distance(cap) for j in joints.values())
     check(15, f"display-side solder joints (from {P.PIN_JOINT_FROM_USB} behind the USB end) "
-          "clear bezel and base", hit <= VOL_TOL, f"overlap {hit:.3f}, nearest {near:.2f}")
+          "clear cap and base", hit <= VOL_TOL, f"overlap {hit:.3f}, nearest {near:.2f}")
 
 
-def hang_checks(made, dummies):
-    bezel = made["bezel"]
-    widths, thicks = [], []
-    y0 = P.IY0 + P.BEZEL_END_GAP
-    for x0, x1 in parts._toe_x():
-        xm = (x0 + x1) / 2
-        for i in range(5):
-            z = P.TOE_Z0 + (P.BEZEL_Z0 - P.TOE_Z0) * (0.02 + 0.22 * i)
-            thicks.append(inside_length(bezel, (xm, y0 - 0.001, z), (xm, y0 + 8, z)))
-            widths.append(inside_length(bezel, (x0 - 0.5, y0 + 0.8, z), (x1 + 0.5, y0 + 0.8, z)))
-    check(16, f"toe section at 5 heights >= {P.HANG_MIN}",
-          min(widths + thicks) >= P.HANG_MIN - LEN_TOL,
-          f"X min {min(widths):.2f}, Y {min(thicks):.2f} to {max(thicks):.2f}")
-    root = parts.snap_faces()[1] - P.SNAP_ROOT_T
-    xl = P.BX0 + P.LUG_GAP + P.LUG_W / 2
-    z = P.LUG_Z0 + 0.5
-    lug = (inside_length(bezel, (xl - 2, root - 0.8, z), (xl + 2, root - 0.8, z)),
-           inside_length(bezel, (xl, root - 3, z), (xl, root + 0.5, z)))
-    check(16, f"lug section >= {P.HANG_MIN}", min(lug) >= P.HANG_MIN - LEN_TOL,
-          "%.2f x %.2f" % lug)
-    toes = bezel.intersect(parts.box(P.BX0, P.BX1, 0, P.IY0 + P.BEZEL_END_GAP + P.TOE_ROOT_L
-                                     + 0.1, 0, P.BEZEL_Z0 - 0.05))
-    for name, least in (("glass", 0.8), ("pcb", 0.4), ("button_left", 0.2), ("button_right", 0.2)):
-        shape = toes if name != "button_left" and name != "button_right" else bezel.intersect(
-            parts.box(P.BX0, P.BX1, 0, 8, 0, P.PCB_Z1 + P.BTN_H))
-        got = shape.distance(dummies[name])
-        check(16, f"seated toe to {name} >= {least}", got >= least - LEN_TOL, f"{got:.2f}")
+def cap_checks(made, dummies):
+    """Button cap: goes in, stays in, presses each button, misses the screen."""
+    base, cap, lid = made["base"], made["cap"], made["lid"]
+    board = [dummies[k] for k in ("pcb", "glass", "usb", "rear_parts", "button_left",
+                                  "button_right")]
+    solid = [base, *board]
+
+    def hit(shape, x=0.0, y=0.0, z=0.0, others=solid):
+        moved = shape.translate(V(x, y, z))
+        return sum(volume(moved, o) for o in others)
+
+    worst = max(hit(cap, -P.CAP_SLIDE, 0, z) for z in (15, 10, 6, 4, 2, 1, 0.5, 0))
+    worst = max([worst] + [hit(cap, -P.CAP_SLIDE * i / 12) for i in range(13)])
+    check(7, f"cap drops in {P.CAP_SLIDE} toward -X and slides home, board fitted",
+          worst <= VOL_TOL, f"worst {worst:.4f} mm3")
+    up = hit(cap, z=1.0, others=[base])
+    check(7, "cap lifted 1.0 is caught by the front wall lip", up > 1e-4, f"overlap {up:.4f} mm3")
+    back = hit(cap, x=-0.6, z=P.CAP_NOTCH_RISE, others=[base])
+    check(7, "raised cap (base tipped) cannot slide back", back > 1e-4, f"overlap {back:.4f} mm3")
+    rear = hit(cap, y=0.4, others=[dummies["glass"]])
+    check(7, "cap +Y 0.4 is stopped by the glass edge (hook stays in)", rear > 1e-4,
+          f"overlap {rear:.4f} mm3")
+    for side in ("button_left", "button_right"):
+        gap = cap.distance(dummies[side])
+        down = volume(cap.translate(V(0, 0, -0.3)), dummies[side])
+        check(9, f"cap stem sits on {side} (gap {P.CAP_REST}) and presses it",
+              close(gap, P.CAP_REST) and down > VOL_TOL, f"gap {gap:.3f}")
+    free = hit(cap, z=-0.3, others=[base, dummies["usb"], dummies["glass"], dummies["pcb"]])
+    check(9, "cap pushed down 0.3 meets only the buttons", free <= VOL_TOL, f"{free:.4f} mm3")
+    length = P.CAP_X_RIGHT[0] - P.CAP_X_LEFT[1]
+    travel = P.BTN_TRAVEL + 0.2       # travel plus 0.2 of unequal button height
+    strain = 300 * P.CAP_STRIP_T * travel / length ** 2
+    check(9, "strip strain <= 0.5 percent with one paddle pressed", strain <= 0.5,
+          f"t {P.CAP_STRIP_T}, free length {length:.2f}, travel {travel:.2f}: {strain:.2f} percent")
+    screen = cap.BoundingBox().ymax
+    check(9, "cap ends ahead of the glass (screen uncovered)", screen <= P.GLASS_Y0 - 0.15,
+          f"cap to Y {screen:.2f}, glass from Y {P.GLASS_Y0:.2f}")
+    leg = (P.CAP_LEG_X[1] - P.CAP_LEG_X[0], P.CAP_LEG_Y1 - P.CAP_Y0)
+    check(16, "hook leg section (rigid, not flexed) >= 0.9 x 1.6",
+          max(leg) >= P.HANG_MIN - LEN_TOL and min(leg) >= 0.9, "%.2f x %.2f" % leg)
+    near = lid.distance(cap)
+    check(8, "closed lid to cap >= 0.35", near >= 0.35 - LEN_TOL, f"{near:.3f}")
+
+
+def jst_checks(made, dummies):
+    """ASSUMED connector keep-out."""
+    keep = parts.jst_keepout()
+    for name in ("base", "lid", "guard"):
+        v = volume(made[name], keep)
+        check(19, f"{name} stays out of the JST keep-out (ASSUMED)", v <= VOL_TOL, f"{v:.4f} mm3")
+    inside = made["cap"].intersect(keep)
+    stray = sum(s.Volume() for s in inside.cut(parts.button_column()).Solids())
+    check(19, "cap is out of the keep-out except above the left button", stray <= VOL_TOL,
+          f"{stray:.4f} mm3 elsewhere")
+    stem = volume(made["cap"], keep)
+    check(19, "nothing printed in the assumed keep-out, left stem included", stem <= VOL_TOL,
+          f"left stem {stem:.1f} mm3 inside: the assumed box covers the left button itself",
+          warn=True)
+    short = P.MIN_WALL - (P.JST_Y - P.JST_L / 2)
+    check(19, "whole assumed box cleared at the front wall", short <= 0,
+          f"box reaches Y {P.JST_Y - P.JST_L / 2:.2f}; wall kept to Y {P.MIN_WALL}, "
+          f"{max(short, 0):.2f} not cleared", warn=True)
+    jst = parts.jst_dummy()
+    obstacles = [made["base"], made["guard"], parts.cell_dummy(swollen=True), dummies["switch"]]
+    path = assembly_checks.lift_path(jst, obstacles)
+    check(19, "board drops straight down with the connector attached", path <= VOL_TOL,
+          f"worst {path:.4f} mm3 over lifts 0 to 15")
 
 
 def divider_station_checks(made, dummies, mags):
@@ -653,13 +600,10 @@ def divider_station_checks(made, dummies, mags):
         die = min(Polygon(parts.die_polygon(n)).distance(Point(x, y)) - r for n in P.DIE_OUTLINES)
         gap = Point(x, y).distance(Polygon([(mini.xmin, mini.ymin), (mini.xmax, mini.ymin),
                                             (mini.xmax, mini.ymax), (mini.xmin, mini.ymax)])) - r
-        bezel = P.BX0 - P.DIV - (x + r)
         notch = P.NOTCH_X[0] - (x + r)
-        check(17, f"{name}: dice >= 0.5, mini >= 0.3, lid boss to bezel >= 0.45, notch >= 2",
-              die >= 0.5 and gap >= 0.3 - LEN_TOL and bezel >= 0.45 and notch >= 2,
-              f"die {die:.2f}, mini {gap:.2f}, bezel {bezel:.2f}, notch {notch:.2f}")
-    gap = lid.distance(made["bezel"])
-    check(17, "lid to bezel >= 0.45", gap >= 0.45 - LEN_TOL, f"{gap:.3f}")
+        check(17, f"{name}: dice >= 0.5, mini >= 0.3, notch >= 2",
+              die >= 0.5 and gap >= 0.3 - LEN_TOL and notch >= 2,
+              f"die {die:.2f}, mini {gap:.2f}, notch {notch:.2f}")
 
 
 def dock_checks(made, dummies, mags):
@@ -668,10 +612,10 @@ def dock_checks(made, dummies, mags):
     base_m = parts.dock_magnets("base")
     lid_m = parts.dock_magnets("lid")
     docked = {k: parts.docked_tray(s) for k, s in lid_m.items()}
-    others = [base, made["bezel"], *base_m.values()]
+    others = [base, made["cap"], *base_m.values()]
     hit = sum(volume(a, b) for a in [tray, *docked.values()] for b in others)
     bb = tray.BoundingBox()
-    check(18, "docked tray against base, bezel and discs: no overlap, stands on the table",
+    check(18, "docked tray against base, cap and discs: no overlap, stands on the table",
           hit <= VOL_TOL and close(bb.zmin, 0) and close(bb.ymin, P.D),
           f"overlap {hit:.4f}, z {bb.zmin:.2f}, y from {bb.ymin:.2f}")
     worst, faces = 0.0, []
@@ -688,7 +632,7 @@ def dock_checks(made, dummies, mags):
     check(18, "dock discs symmetric about the middle of the box",
           close(x0 + x1, P.W), f"X {x0:.1f} and {x1:.1f} of {P.W}")
     discs = [*base_m.items(), *lid_m.items()]
-    parts_ = [base, lid, made["bezel"], made["guard"], *dummies.values(), *mags.values()]
+    parts_ = [base, lid, made["cap"], made["guard"], *dummies.values(), *mags.values()]
     bad = [f"{k} {v:.3f}" for k, s in discs for o in parts_ for v in [volume(s, o)] if v > VOL_TOL]
     check(18, "dock discs overlap nothing", not bad, "0 overlaps" if not bad else "; ".join(bad))
     die, post = 99.0, 99.0
@@ -709,8 +653,8 @@ def dock_checks(made, dummies, mags):
             post = min(post, max(plan, z_base), max(plan, z_lid))
     check(18, "dock pocket to closure pocket >= 0.65", post >= 0.65 - LEN_TOL, f"min {post:.3f}")
     bosses = [s for w in ("base", "lid") for s in parts.dock_bosses(w)]
-    near = min(s.distance(made["bezel"]) for s in bosses)
-    check(18, "dock bosses to bezel >= 0.5", near >= 0.5, f"{near:.2f}")
+    near = min(s.distance(made["cap"]) for s in bosses)
+    check(18, "dock bosses to cap >= 0.5", near >= 0.5, f"{near:.2f}")
     skin = [inside_length(s, (x, P.D - P.DOCK_DEPTH + 0.001, z), (x, P.DOCK_Y_IN - 2, z))
             for s, z in ((base, P.DOCK_Z), (lid, P.H - P.DOCK_Z)) for x in P.DOCK_X]
     check(18, f"dock skin behind the disc >= {P.DOCK_SKIN}", min(skin) >= P.DOCK_SKIN - LEN_TOL,
@@ -757,19 +701,16 @@ def _pull(gap, br, mu):
 
 def fit_checks(made, dummies):
     """Board off centre, raised wall welds, cell lead route."""
-    base, bezel, guard = made["base"], made["bezel"], made["guard"]
+    base, cap, guard = made["base"], made["cap"], made["guard"]
     board = [dummies[k] for k in ("pcb", "glass", "usb", "button_left", "button_right")]
-    worst = 0.0
-    for dx in (-0.3, 0.3):
-        for dy in (0.0, 0.6):      # seated, and slid back during fitting
-            moved = bezel.translate(V(0, dy, 0))
-            worst = max(worst, sum(volume(moved, s.translate(V(dx, 0, 0))) for s in board[3:]))
-    check(16, "toes miss the buttons with the board 0.3 off centre", worst <= VOL_TOL,
+    worst = max(volume(cap, s.translate(V(dx, 0, 0))) for dx in (-0.3, 0.3) for s in board)
+    check(16, "cap misses the board set 0.3 off centre", worst <= VOL_TOL,
           f"worst overlap {worst:.4f} mm3")
     z = (P.BASE_RIM + P.BOARD_RIM) / 2
     welds = [inside_length(base, (x + P.DIV / 2, y0, z), (x + P.DIV / 2, y1, z))
              for x in (P.LX1, P.BX1)
-             for y0, y1 in ((P.IY0 - 0.2, P.IY0 + 0.6), (P.IY1 - 0.6, P.IY1 + 0.2))]
+             for y0, y1 in ((P.IY0 - 0.2, P.IY0 + 0.6), (P.IY1 - 0.6, P.IY1 + 0.2))
+             if not (x == P.LX1 and y0 < P.IY0)]     # front left is the JST relief
     check(10, "raised dividers joined to the raised walls", min(welds) >= 0.79,
           f"min {min(welds):.2f} of 0.80")
     side = parts.box(P.BX0, P.BX0 + 1.8, P.SUP_SEAT_Y + 0.2, P.IY1 - 7.0, 4.0, 5.8)
@@ -784,11 +725,11 @@ def cell_edit_check():
     source = Path(P.__file__).read_text(encoding="utf-8")
     q = run_edited(source, [("CELL_W, CELL_L, CELL_H = 20.0, 50.0, 9.0",
                              "CELL_W, CELL_L, CELL_H = 20.0, 50.0, 10.0")], "CELL_H 10")
-    felt = q["H"] - q["ROOF"] - q["FELT"] - q["BEZEL_Z1"]
-    ok = (q["W"], q["D"], q["H"]) == (P.W, P.D, P.H) and felt >= 0.5 \
+    felt = q["H"] - q["ROOF"] - q["FELT"] - q["CAP_Z1"]
+    ok = (q["W"], q["D"], q["H"]) == (P.W, P.D, P.H) and felt >= 0.3 \
         and close(q["BOARD_RIM"] - q["PCB_Z1"], 2.5) and q["PIN_TIP_Z"] - q["CELL_SIDE_RIB_TOP"] >= 2
     check(14, "layout follows edit CELL_H 10", ok,
-          f"box unchanged {q['W']} x {q['D']} x {q['H']}, felt over bezel {felt:.2f}")
+          f"box unchanged {q['W']} x {q['D']} x {q['H']}, felt over cap {felt:.2f}")
 
 
 # measured or assumed inputs changed by one line each, as a user would
@@ -833,19 +774,17 @@ def parameter_checks():
             outline = Polygon([(cx + x, cy + y) for x, y in shape])
             post = min(post, *(outline.distance(Point(p)) - q["POST_D"] / 2
                                for p in q["STATIONS"].values()))
-        gap = q["NIB_Z0"] - q["PCB_Z1"] - q["BTN_H"]
-        lip = q["BOARD_RIM"] - q["TOE_POCKET_Z"][1]
-        over = q["TOE_Z0"] - q["PCB_Z1"]
+        gap = q["CAP_STEM_Z0"] - q["PCB_Z1"] - q["BTN_H"]
+        lip = q["BOARD_RIM"] - q["CAP_NOTCH_Z"]
         pin = q["PIN_ROW_SPACING"] / 2 - q["PIN_SQ"] / 2 - q["GUARD_HALF_W"]
         rail = q["GUARD_HALF_W"] - q["GUARD_RAIL_T"] - q["CELL_W"] / 2
         rib = q["PIN_TIP_Z"] - q["CELL_SIDE_RIB_TOP"]
-        ok = post >= 0.5 - LEN_TOL and close(gap, q["NIB_GAP"]) and lip >= 0.4 - LEN_TOL \
-            and over >= 0 and pin >= q["PIN_CLEAR"] - LEN_TOL and rail >= 0.2 - LEN_TOL \
+        ok = post >= 0.5 - LEN_TOL and close(gap, q["CAP_REST"]) and lip >= 0.4 - LEN_TOL \
+            and pin >= q["PIN_CLEAR"] - LEN_TOL and rail >= 0.2 - LEN_TOL \
             and rib >= 2.0 - LEN_TOL
         check(14, f"layout follows edit {label}", ok,
-              f"die to post {post:.2f}, nib gap {gap:.2f}, toe lip {lip:.2f}, "
-              f"toe over PCB {over:.2f}, guard to pin {pin:.2f}, rail to cell {rail:.2f}, "
-          f"box {q['W']} x {q['D']}")
+              f"die to post {post:.2f}, stem gap {gap:.2f}, lip over cap slot {lip:.2f}, "
+              f"guard to pin {pin:.2f}, rail to cell {rail:.2f}, box {q['W']} x {q['D']}")
     least = 2 * (P.CELL_W / 2 + 0.2 + P.GUARD_RAIL_T + P.PIN_SQ / 2 + P.PIN_CLEAR)
     widest = 2 * (P.GUARD_HALF_W - P.GUARD_RAIL_T - 0.2)
     report(14, "limits of the railed guard", "INFO",
@@ -866,7 +805,7 @@ def write_reports():
 
 
 def main():
-    made = {"base": parts.base(), "lid": parts.lid(), "bezel": parts.bezel(),
+    made = {"base": parts.base(), "lid": parts.lid(), "cap": parts.cap(),
             "guard": parts.guard()}
     dummies = parts.content_dummies()
     mags = {**parts.magnets("base"), **parts.magnets("lid")}
@@ -881,12 +820,12 @@ def main():
     wall_checks(made)
     volume_checks(made)
     overhang_checks(made)
-    strain_info()
     parameter_checks()
     cell_edit_check()
     pin_checks(made, dummies)
     fit_checks(made, dummies)
-    hang_checks(made, dummies)
+    cap_checks(made, dummies)
+    jst_checks(made, dummies)
     divider_station_checks(made, dummies, mags)
     dock_checks(made, dummies, mags)
     write_reports()

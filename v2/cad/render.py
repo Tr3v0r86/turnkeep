@@ -14,7 +14,7 @@ OUT = Path(__file__).resolve().parent / "out" / "renders"
 V = parts.V
 
 COLOURS = {
-    "base": (214, 208, 190), "lid": (140, 155, 180), "bezel": (90, 90, 100),
+    "base": (214, 208, 190), "lid": (140, 155, 180), "cap": (90, 90, 100), "jst": (240, 236, 225),
     "guard": (200, 165, 60), "die": (190, 75, 60), "mini": (175, 115, 165),
     "pcb": (60, 130, 80), "glass": (40, 45, 60), "board": (110, 165, 125),
     "cell": (225, 205, 120), "felt": (150, 190, 150), "mag": (30, 30, 30),
@@ -149,7 +149,7 @@ def line_svg(shape, name, direction):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    base, lid, bezel, guard = parts.base(), parts.lid(), parts.bezel(), parts.guard()
+    base, lid, cap, guard = parts.base(), parts.lid(), parts.cap(), parts.guard()
     dummies = parts.content_dummies()
     mags_b, mags_l = parts.magnets("base"), parts.magnets("lid")
     dock_b, dock_l = parts.dock_magnets("base"), parts.dock_magnets("lid")
@@ -160,7 +160,8 @@ def main():
     dice = [(n, dummies[n]) for n in P.DIE_OUTLINES]
     contents = dice + [("mini", dummies["mini"]), ("cell", dummies["cell"]), ("guard", guard),
                        ("switch", dummies["switch"])] \
-        + [(n, dummies[n]) for n in board + ["pins_left", "pins_right"]] + list(mags_b.items())
+        + [(n, dummies[n]) for n in board + ["pins_left", "pins_right"]] + list(mags_b.items()) \
+        + [("jst", parts.jst_dummy())]
     labels = [((*P.die_centre(n), 30), n) for n in P.DIE_OUTLINES]
     labels += [((P.LX0 + 17, 21, 30), "mini")]
     labels += [((x, y, 30), k) for k, (x, y) in P.STATIONS.items()]
@@ -168,22 +169,26 @@ def main():
     top = ((0, 0, 1), (0, 1, 0))
 
     shaded([("base", base)] + contents, *top, OUT / "plan.png", labels=labels,
-           title="Plan, lid and bezel off (USB at bottom)")
+           title="Plan, lid and cap off (USB at bottom)")
     shaded([("base", base)] + list(mags_b.items()), *top, OUT / "plan_base.png",
            title="Base, empty")
-    shaded([("base", base), ("bezel", bezel)] + contents, *top, OUT / "plan_bezel.png",
-           title="Plan with bezel fitted")
+    shaded([("base", base), ("cap", cap)] + contents, *top, OUT / "plan_cap.png",
+           title="Plan with the button cap in")
 
-    closed = [("base", base), ("lid", lid), ("bezel", bezel)] + contents \
+    closed = [("base", base), ("lid", lid), ("cap", cap)] + contents \
         + [("felt", dummies["felt"])] + list(mags_l.items())
     filled_section(closed, "y", 39.0, OUT / "section_y39.png",
                    "Section Y 39, closed (X right, Z up)")
     filled_section(closed, "y", 4.0, OUT / "section_y4.png",
-                   "Section Y 4: d4, mini, toes, buttons, USB, d8")
+                   "Section Y 4: d4, mini, button cap, USB, d8")
     filled_section(closed, "x", P.MID, OUT / "section_x68.png",
                    "Section X %.1f along the board (Y right, USB left; gold = guard)" % P.MID)
-    filled_section(closed, "x", P.BX0 + 1.0, OUT / "section_toe.png",
-                   "Section through left toe and button (Y right)")
+    filled_section(closed, "x", sum(P.CAP_LEG_X) / 2, OUT / "section_cap_hook.png",
+                   "Section through the cap hook leg (Y right)")
+    filled_section(closed, "x", P.BTN_X[0], OUT / "section_cap_left.png",
+                   "Section through the left button, cap and JST stand-in (Y right)")
+    filled_section(closed, "y", P.BTN_Y, OUT / "section_cap.png",
+                   "Section across both buttons and the cap (X right)")
 
     filled_section(closed, "y", 20.0, OUT / "section_y20.png",
                    "Section Y 20: header pins, guard rails, cell")
@@ -193,7 +198,7 @@ def main():
                    "Section through the left dock discs (Y right = back wall)")
 
     tray_d = parts.docked_tray(lid)
-    docked = [("base", base), ("bezel", bezel), ("lid", tray_d)] \
+    docked = [("base", base), ("cap", cap), ("lid", tray_d)] \
         + [(n, s) for n, s in dock_b.items()] \
         + [(n, parts.docked_tray(s)) for n, s in dock_l.items()]
     shaded(docked, (-0.45, -0.75, 0.75), (0, 0, 1), OUT / "docked.png", scale=6,
@@ -213,7 +218,7 @@ def main():
     exploded = [("base", base)] + list(mags_b.items()) + dice + [("mini", dummies["mini"])]
     exploded += [("cell", up(dummies["cell"], 22)), ("guard", up(guard, 30))]
     exploded += [(n, up(dummies[n], 40)) for n in board + ["pins_left", "pins_right"]]
-    exploded += [("bezel", up(bezel, 48)), ("lid", up(lid, 80))]
+    exploded += [("cap", up(cap, 55)), ("jst", up(parts.jst_dummy(), 40)), ("lid", up(lid, 80))]
     exploded += [(n, up(s, 80)) for n, s in mags_l.items()]
     shaded(exploded, (-0.55, -0.75, 0.6), (0, 0, 1), OUT / "exploded.png", scale=6,
            title="Exploded")
@@ -225,9 +230,9 @@ def main():
     shaded(tray, *top, OUT / "lid_tray.png", title="Lid turned over as the dice tray")
     shaded([("base", base)], (-0.5, -0.8, 0.65), (0, 0, 1), OUT / "base_iso.png",
            title="Base")
-    under = bezel.rotate(V(0, 0, 0), V(1, 0, 0), 180)
-    shaded([("bezel", under)], (-0.6, -0.55, 0.6), (0, 0, 1), OUT / "bezel_under.png",
-           scale=10, title="Bezel, turned over")
+    under = cap.rotate(V(0, 0, 0), V(1, 0, 0), 180)
+    shaded([("cap", under)], (-0.6, -0.55, 0.6), (0, 0, 1), OUT / "cap_print.png",
+           scale=14, title="Button cap, as printed")
     shaded([("base", base), ("lid", lid)], (-0.5, -0.8, 0.45), (0, 0, 1),
            OUT / "closed.png", title="Closed")
 

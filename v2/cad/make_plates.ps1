@@ -31,7 +31,7 @@ function Save-Flat($file, $h) {
 
 $machine = Save-Flat 'machine.json' (Get-Flat 'machine' 'Bambu Lab A1 mini 0.4 nozzle')
 $h = Get-Flat 'process' '0.20mm Standard @BBL A1M'
-$h['wall_generator'] = 'arachne'        # thin snap leg, rails, tongues and post rings
+$h['wall_generator'] = 'arachne'        # thin strip, rails and post rings
 $process = Save-Flat 'process.json' $h
 $h['wall_loops'] = '4'
 $process4 = Save-Flat 'process_4walls.json' $h
@@ -53,4 +53,4 @@ New-Plate '2_coupon_b_electronics'    @('coupon_b.stl','coupon_b2.stl','guard.st
 New-Plate '3_coupon_c_fit_tray'       @('coupon_c.stl')
 New-Plate '4_coupon_dock'             @('coupon_dock.stl')
 New-Plate '5_case_base_lid'           @('base.stl','lid.stl')
-New-Plate '6_case_bezel_x2_guard'     @('bezel.stl','bezel.stl','guard.stl') $process4
+New-Plate '6_case_cap_x2_guard'       @('cap.stl','cap.stl','guard.stl') $process4

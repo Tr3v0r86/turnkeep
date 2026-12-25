@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turnkeep case CAD review</title>
-<meta name="claude:search" content="A 3D model of the Turnkeep dice and character case, print 2 (not yet printed): base, lid, bezel, magnets, board, battery, dice and mini stand-ins. Turn it, pull the parts apart, cut a section, and click any spot to pin a comment on what needs changing. A CAD review viewer with a parts list on the left and the model on the right.">
+<meta name="claude:search" content="A 3D model of the Turnkeep dice and character case, print 2 with button cap: base, lid, button cap, magnets, board, battery, dice and mini stand-ins. Turn it, pull the parts apart, cut a section, and click any spot to pin a comment on what needs changing. A CAD review viewer with a parts list on the left and the model on the right.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: a one-screen bench. Narrow control rail on the left, the model fills the rest, a readout strip under it. */
@@ -96,7 +96,7 @@ button:hover, select:hover { border-color: var(--muted); }
 <body>
 <aside id="rail" data-uncommentable>
   <section>
-    <h1>Turnkeep case, print 2 (not yet printed)</h1>
+    <h1>Turnkeep case, print 2 with button cap</h1>
     <p class="dims" id="dims">107.7 x 66.7 x 28.8 mm</p>
     <p class="hint">X runs from the left end, Y from the USB face, Z up from the table.</p>
   </section>
@@ -121,7 +121,7 @@ button:hover, select:hover { border-color: var(--muted); }
 
   <section>
     <div class="slider-head"><h2>Pull apart</h2><output id="explodeOut" for="explode">0 mm</output></div>
-    <input type="range" id="explode" min="0" max="100" value="55" aria-label="Pull the lid, bezel and board apart">
+    <input type="range" id="explode" min="0" max="100" value="55" aria-label="Pull the lid, button cap and board apart">
   </section>
 
   <section>
@@ -344,16 +344,16 @@ button:hover, select:hover { border-color: var(--muted); }
       if (p.z >= M.size.h - tol) extra = ', outside top';
       else if (Math.abs(p.z - (M.size.h - w.roof)) <= tol) extra = ', inside (tray floor)';
       else if (Math.abs(p.z - w.lid_rim) <= tol) extra = ', rim';
-    } else if (gid === 'bezel' || gid === 'board') {
+    } else if (gid === 'cap' || gid === 'board') {
       var gl = M.glass, hit = null;
       M.buttons.forEach(function (b, i) { if (Math.hypot(p.x - b.x, p.y - b.y) <= 3.4) hit = i ? 'right button (plus)' : 'left button (minus)'; });
       if (hit) where = hit;
-      else if (p.x >= gl.x0 && p.x <= gl.x1 && p.y >= gl.y0 && p.y <= gl.y1) where = gid === 'bezel' ? 'screen window' : 'screen';
+      else if (p.x >= gl.x0 && p.x <= gl.x1 && p.y >= gl.y0 && p.y <= gl.y1) where = 'screen';
       else if (p.y < gl.y0) where = 'USB end';
       else where = 'far end';
     } else if (gid === 'dice') {
       where = where.replace(' cell', '') + ' stand-in';
-    } else if (gid === 'mini' || gid === 'battery' || gid === 'shelf') {
+    } else if (gid === 'mini' || gid === 'battery' || gid === 'shelf' || gid === 'jst') {
       where = '';
     }
     if (gid === 'base' || gid === 'lid') {
