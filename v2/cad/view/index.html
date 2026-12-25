@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnkeep case CAD review</title>
+<meta name="claude:search" content="A 3D model of the Turnkeep dice and character case, as printed: base, lid, bezel, magnets, board, battery, dice and mini stand-ins. Turn it, pull the parts apart, cut a section, and click any spot to pin a comment on what needs changing. A CAD review viewer with a parts list on the left and the model on the right.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a one-screen bench. Narrow control rail on the left, the model fills the rest, a readout strip under it. */
+:root {
+  --paper: #eceef0;
+  --panel: #f8f9fa;
+  --ink: #1b2026;
+  --muted: #5d6772;
+  --line: #cfd4da;
+  --accent: #c2410c;
+  --accent-ink: #ffffff;
+  --stage: #dfe3e7;
+  --edge: #2b3138;
+  --display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14171a; --panel: #1b1f23; --ink: #e8eaec; --muted: #98a2ad; --line: #30363d;
+    --accent: #f97316; --accent-ink: #1a0d04; --stage: #22272c; --edge: #0b0d0f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14171a; --panel: #1b1f23; --ink: #e8eaec; --muted: #98a2ad; --line: #30363d;
+  --accent: #f97316; --accent-ink: #1a0d04; --stage: #22272c; --edge: #0b0d0f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 14px/1.45 var(--display); display: flex; }
+#rail { width: 264px; flex: none; background: var(--panel); border-right: 1px solid var(--line);
+  padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+h1 { font-size: 17px; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+p { margin: 0; }
+.dims { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 6px; }
+label.row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+label.row .swatch { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--line); flex: none; }
+input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+select, button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 4px; padding: 5px 9px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.views button { padding: 5px 0; }
+#pin { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 9px 10px; }
+#pin[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+#general { text-align: left; }
+.hint { color: var(--muted); font-size: 12.5px; }
+.slider-head { display: flex; justify-content: space-between; gap: 8px; }
+.slider-head output { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+#main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#stage { flex: 1; min-height: 0; position: relative; background: var(--stage); }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#stage.pinning canvas { cursor: crosshair; }
+#banner { position: absolute; left: 12px; top: 12px; background: var(--accent); color: var(--accent-ink);
+  padding: 6px 10px; border-radius: 4px; font-weight: 500; display: none; pointer-events: none; }
+#stage.pinning #banner { display: block; }
+#readout { border-top: 1px solid var(--line); background: var(--panel); padding: 7px 14px;
+  font-family: var(--mono); font-size: 12.5px; min-height: 34px; display: flex; gap: 14px; flex-wrap: wrap; }
+#readout .where { color: var(--ink); }
+#readout .xyz { color: var(--muted); font-variant-numeric: tabular-nums; }
+.dot { position: absolute; transform: translate(-50%, -50%); min-width: 20px; height: 20px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font: 600 11px/20px var(--mono); text-align: center;
+  padding: 0 5px; pointer-events: none; box-shadow: 0 0 0 2px var(--panel); }
+#compose { position: absolute; width: min(300px, calc(100% - 24px)); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px; display: none; flex-direction: column; gap: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.25); z-index: 5; }
+#compose.open { display: flex; }
+#compose textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 4px; padding: 6px; min-height: 72px; resize: vertical; width: 100%; }
+#compose .spot { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+#compose .acts { display: flex; gap: 8px; justify-content: flex-end; }
+#notes { display: none; }
+#notes.has { display: flex; }
+#notes ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+#notes li .spot { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+#notes li button { padding: 1px 6px; font-size: 12px; margin-top: 3px; }
+#load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+@media (max-width: 720px) {
+  body { flex-direction: column; }
+  #rail { width: auto; border-right: 0; border-bottom: 1px solid var(--line); max-height: 44%; }
+}
+</style>
+</head>
+<body>
+<aside id="rail" data-uncommentable>
+  <section>
+    <h1>Turnkeep case, as printed</h1>
+    <p class="dims" id="dims">107.1 x 66.7 x 28.8 mm</p>
+    <p class="hint">X runs from the left end, Y from the USB face, Z up from the table.</p>
+  </section>
+
+  <section>
+    <button type="button" id="pin" aria-pressed="false">Comment on a spot</button>
+    <p class="hint" id="pinhint">Press it, then click the place on the model that needs changing. Drag still turns the model.</p>
+    <button type="button" id="general">Comment on the whole case</button>
+  </section>
+
+  <section>
+    <h2>View</h2>
+    <div class="views">
+      <button type="button" data-view="iso">Angle</button>
+      <button type="button" data-view="top">Top</button>
+      <button type="button" data-view="under">Under</button>
+      <button type="button" data-view="front">USB face</button>
+      <button type="button" data-view="back">Back</button>
+      <button type="button" data-view="left">Left end</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="slider-head"><h2>Pull apart</h2><output id="explodeOut" for="explode">0 mm</output></div>
+    <input type="range" id="explode" min="0" max="100" value="55" aria-label="Pull the lid, bezel and board apart">
+  </section>
+
+  <section>
+    <div class="slider-head"><h2>Cut a section</h2><output id="cutOut" for="cutPos">off</output></div>
+    <select id="cutAxis" aria-label="Section direction">
+      <option value="off">No cut</option>
+      <option value="x">Across the length (X)</option>
+      <option value="y">Front to back (Y)</option>
+      <option value="z">By height (Z)</option>
+    </select>
+    <input type="range" id="cutPos" min="0" max="1000" value="500" aria-label="Section position">
+  </section>
+
+  <section id="partsBox">
+    <h2>Parts</h2>
+  </section>
+
+  <section id="notes">
+    <h2>Notes kept in this browser</h2>
+    <p class="hint">Comments are not connected here, so these stay on this computer. Copy them into the chat.</p>
+    <ol id="noteList"></ol>
+    <button type="button" id="copyNotes">Copy all notes</button>
+  </section>
+</aside>
+
+<div id="main">
+  <div id="stage">
+    <canvas id="view" aria-label="3D model of the case"></canvas>
+    <div id="banner">Click the spot to comment on</div>
+    <div id="load">Loading the model</div>
+    <form id="compose">
+      <span class="spot" id="composeSpot"></span>
+      <textarea id="composeText" placeholder="What needs to change here?"></textarea>
+      <div class="acts">
+        <button type="button" id="composeCancel">Cancel</button>
+        <button type="submit" id="composeSave">Save note</button>
+      </div>
+    </form>
+  </div>
+  <div id="readout" data-uncommentable><span class="where" id="where">Move over the model to read a position</span><span class="xyz" id="xyz"></span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), canvas = $('view');
+  var M = null;                 // model.json
+  var groups = {};              // id -> {info, holder, mesh, edges}
+  var explode = 0.55;
+  var plane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e6);
+  var renderer, scene, camera, controls, dirty = true;
+  var raycaster = new THREE.Raycaster();
+
+  // comment state
+  var ca = null;                // custom anchors, when the comment store is connected
+  var shellMode = false, pinMode = false;
+  var threads = [];             // from the shell
+  var threadMarks = new THREE.Group();
+  var notes = [];               // local fallback
+  var pending = null;           // spot waiting for a local note
+  var NOTES_KEY = 'turnkeep-cad-notes-v1';
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function fmt(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+  function request() { dirty = true; }
+
+  // ------------------------------------------------------------ scene
+  function decode(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Float32Array(bytes.buffer);
+  }
+
+  function build() {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.localClippingEnabled = true;
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+    camera.up.set(0, 0, 1);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 0.75));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.6);
+    camera.add(sun); sun.position.set(-0.6, 0.9, 1.2);
+    scene.add(camera);
+
+    var box = $('partsBox');
+    M.groups.forEach(function (g) {
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(decode(g.positions), 3));
+      geo.computeVertexNormals();
+      var mat = new THREE.MeshStandardMaterial({ color: g.colour, roughness: 0.85, metalness: 0,
+        side: THREE.DoubleSide, clippingPlanes: [plane], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.userData.gid = g.id;
+      var edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 24),
+        new THREE.LineBasicMaterial({ color: css('--edge'), clippingPlanes: [plane] }));
+      var holder = new THREE.Group();
+      holder.add(mesh); holder.add(edges);
+      scene.add(holder);
+      groups[g.id] = { info: g, holder: holder, mesh: mesh, edges: edges };
+
+      var row = document.createElement('label'); row.className = 'row';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'show-' + g.id;
+      cb.checked = !(g.id === 'dice' || g.id === 'mini');   // stand-ins hide the cells; off until asked for
+      holder.visible = cb.checked;
+      var sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = g.colour;
+      var tx = document.createElement('span'); tx.textContent = g.label;
+      row.appendChild(cb); row.appendChild(sw); row.appendChild(tx); box.appendChild(row);
+      cb.addEventListener('change', function () { holder.visible = cb.checked; request(); });
+    });
+    scene.add(threadMarks);
+
+    controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = false;
+    controls.addEventListener('change', request);
+    setExplode(explode);
+    setView('iso');
+    paint();
+    new ResizeObserver(resize).observe(stage);
+    resize();
+    $('load').style.display = 'none';
+    requestAnimationFrame(loop);
+  }
+
+  function paint() {
+    scene.background = new THREE.Color(css('--stage'));
+    Object.keys(groups).forEach(function (k) { groups[k].edges.material.color.set(css('--edge')); });
+    request();
+  }
+
+  function resize() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    request();
+  }
+
+  function loop() {
+    if (dirty) {
+      dirty = false;
+      renderer.render(scene, camera);
+      placeAll();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function centre() { return new THREE.Vector3(M.size.w / 2, M.size.d / 2, M.size.h / 2 + 14 * explode); }
+
+  function setView(name) {
+    var c = centre(), r = 285;
+    var dir = { iso: [-0.45, -0.95, 0.75], top: [0, -0.001, 1], under: [0, 0.001, -1], front: [0, -1, 0.12],
+      back: [0, 1, 0.12], left: [-1, 0, 0.12] }[name];
+    var v = new THREE.Vector3(dir[0], dir[1], dir[2]).normalize().multiplyScalar(r);
+    camera.position.copy(c).add(v);
+    controls.target.copy(c);
+    controls.update(); request();
+  }
+
+  function setExplode(t) {
+    explode = t;
+    Object.keys(groups).forEach(function (k) { groups[k].holder.position.z = groups[k].info.lift * t; });
+    $('explodeOut').textContent = Math.round(46 * t) + ' mm';
+    rebuildMarks(); request();
+  }
+
+  function setCut() {
+    var axis = $('cutAxis').value, t = $('cutPos').value / 1000, out = $('cutOut');
+    if (axis === 'off') { plane.constant = 1e6; out.textContent = 'off'; request(); return; }
+    var span = axis === 'x' ? M.size.w : axis === 'y' ? M.size.d : M.size.h + 46 * explode;
+    var at = span * t;
+    plane.normal.set(axis === 'x' ? -1 : 0, axis === 'y' ? -1 : 0, axis === 'z' ? -1 : 0);
+    plane.constant = at;
+    out.textContent = axis.toUpperCase() + ' ' + fmt(at) + ' mm';
+    request();
+  }
+
+  // ------------------------------------------------------------ naming a spot
+  function bayAt(x, y) {
+    for (var i = 0; i < M.bays.length; i++) {
+      var b = M.bays[i];
+      if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return b.name;
+    }
+    return null;
+  }
+
+  function plan(x, y) {
+    var i, s, r = M.post_d / 2 + 0.9;
+    for (i = 0; i < M.stations.length; i++) {
+      s = M.stations[i];
+      if (Math.hypot(x - s.x, y - s.y) <= r) return 'magnet ' + s.name;
+    }
+    var n = M.inner;
+    if (y < n.y0) return (x >= M.usb_notch.x0 && x <= M.usb_notch.x1) ? 'USB opening, front wall' : 'front wall (USB side)';
+    if (y > n.y1) return 'back wall';
+    if (x < n.x0) return 'left end wall';
+    if (x > n.x1) return 'right end wall';
+    var bay = bayAt(x, y);
+    if (bay) return bay;
+    var near = null, best = 3;
+    M.bays.forEach(function (b) {
+      var dx = Math.max(b.x0 - x, 0, x - b.x1), dy = Math.max(b.y0 - y, 0, y - b.y1), d = Math.hypot(dx, dy);
+      if (d < best) { best = d; near = b.name; }
+    });
+    return near ? 'divider beside ' + near : 'divider';
+  }
+
+  function describe(gid, p) {
+    var g = groups[gid].info, where = plan(p.x, p.y), w = M.walls, tol = 0.08, extra = '';
+    if (gid === 'base') {
+      if (p.z <= tol) extra = ', underside';
+      else if (Math.abs(p.z - w.floor) <= tol) extra = ', floor';
+      else if (Math.abs(p.z - w.base_rim) <= tol) extra = ', top rim';
+      else if (p.z > w.base_rim + tol) extra = ', locating tab';
+    } else if (gid === 'lid') {
+      if (p.z >= M.size.h - tol) extra = ', outside top';
+      else if (Math.abs(p.z - (M.size.h - w.roof)) <= tol) extra = ', inside (tray floor)';
+      else if (Math.abs(p.z - w.lid_rim) <= tol) extra = ', rim';
+    } else if (gid === 'bezel' || gid === 'board') {
+      var gl = M.glass, hit = null;
+      M.buttons.forEach(function (b, i) { if (Math.hypot(p.x - b.x, p.y - b.y) <= 3.4) hit = i ? 'right button (plus)' : 'left button (minus)'; });
+      if (hit) where = hit;
+      else if (p.x >= gl.x0 && p.x <= gl.x1 && p.y >= gl.y0 && p.y <= gl.y1) where = gid === 'bezel' ? 'screen window' : 'screen';
+      else if (p.y < gl.y0) where = 'USB end';
+      else where = 'far end';
+    } else if (gid === 'dice') {
+      where = where.replace(' cell', '') + ' stand-in';
+    } else if (gid === 'mini' || gid === 'battery' || gid === 'shelf') {
+      where = '';
+    }
+    if (gid === 'base' || gid === 'lid') {
+      if (p.y <= tol) extra += ', outside front';
+      else if (p.y >= M.size.d - tol) extra += ', outside back';
+      else if (p.x <= tol) extra += ', outside left';
+      else if (p.x >= M.size.w - tol) extra += ', outside right';
+    }
+    return g.label + (where ? ': ' + where : '') + extra;
+  }
+
+  // ------------------------------------------------------------ picking
+  function pick(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    var ndc = new THREE.Vector2((clientX - rect.left) / rect.width * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    var meshes = [];
+    Object.keys(groups).forEach(function (k) { if (groups[k].holder.visible) meshes.push(groups[k].mesh); });
+    var hits = raycaster.intersectObjects(meshes, false);
+    for (var i = 0; i < hits.length; i++) {
+      if (plane.distanceToPoint(hits[i].point) < -1e-6) continue;
+      var gid = hits[i].object.userData.gid;
+      var p = hits[i].point.clone().sub(groups[gid].holder.position);
+      var label = describe(gid, p);
+      return { gid: gid, p: p, label: label,
+        anchor: gid + ' @ ' + fmt(p.x) + ',' + fmt(p.y) + ',' + fmt(p.z) + ' | ' + label,
+        detail: 'Model point X ' + fmt(p.x) + ' Y ' + fmt(p.y) + ' Z ' + fmt(p.z) + ' mm on part "' + gid +
+          '" of the Strip-Box Compact case (X from left end, Y from USB face, Z up from table; case ' +
+          M.size.w + ' x ' + M.size.d + ' x ' + M.size.h + ' mm).' };
+    }
+    return null;
+  }
+
+  function pickMark(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    var ndc = new THREE.Vector2((clientX - rect.left) / rect.width * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    var hits = raycaster.intersectObjects(threadMarks.children, false);
+    return hits.length ? hits[0].object.userData.thread : null;
+  }
+
+  function parseAnchor(text) {
+    var m = /^([a-z_]+) @ (-?[\d.]+),(-?[\d.]+),(-?[\d.]+)/.exec(text || '');
+    if (!m || !groups[m[1]]) return null;
+    return { gid: m[1], p: new THREE.Vector3(+m[2], +m[3], +m[4]) };
+  }
+
+  function world(spot) { return spot.p.clone().add(groups[spot.gid].holder.position); }
+
+  function toDoc(spot) {
+    var v = world(spot).project(camera), rect = canvas.getBoundingClientRect();
+    if (v.z > 1 || v.x < -1 || v.x > 1 || v.y < -1 || v.y > 1) return null;
+    return { x: rect.left + (v.x + 1) / 2 * rect.width + window.scrollX,
+             y: rect.top + (1 - v.y) / 2 * rect.height + window.scrollY };
+  }
+
+  function elementPoint(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2 + window.scrollX, y: r.top + r.height / 2 + window.scrollY };
+  }
+
+  // ------------------------------------------------------------ marks and pins
+  function rebuildMarks() {
+    while (threadMarks.children.length) threadMarks.remove(threadMarks.children[0]);
+    if (!M) return;
+    var list = [];
+    threads.forEach(function (t) { var s = parseAnchor(t.anchor); if (s) list.push({ spot: s, thread: t, dim: t.resolved }); });
+    notes.forEach(function (n) { if (n.gid !== 'general') list.push({ spot: { gid: n.gid, p: new THREE.Vector3(n.x, n.y, n.z) } }); });
+    list.forEach(function (item) {
+      var ball = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12),
+        new THREE.MeshBasicMaterial({ color: item.dim ? 0x8a8f96 : css('--accent'), depthTest: false }));
+      ball.renderOrder = 10;
+      ball.position.copy(world(item.spot));
+      ball.userData.thread = item.thread || null;
+      threadMarks.add(ball);
+    });
+  }
+
+  function placeAll() {
+    if (ca) {
+      var map = {};
+      threads.forEach(function (t) {
+        var s = parseAnchor(t.anchor);
+        map[t.id] = s ? toDoc(s) : elementPoint($('general'));
+      });
+      try { ca.placed(map); } catch (e) { /* shell gone */ }
+    }
+    var old = stage.querySelectorAll('.dot');
+    for (var i = 0; i < old.length; i++) old[i].remove();
+    var rect = canvas.getBoundingClientRect();
+    notes.forEach(function (n, i) {
+      if (n.gid === 'general' || !groups[n.gid]) return;
+      var d = toDoc({ gid: n.gid, p: new THREE.Vector3(n.x, n.y, n.z) });
+      if (!d) return;
+      var dot = document.createElement('span'); dot.className = 'dot'; dot.textContent = String(i + 1);
+      dot.style.left = (d.x - window.scrollX - rect.left) + 'px';
+      dot.style.top = (d.y - window.scrollY - rect.top) + 'px';
+      stage.appendChild(dot);
+    });
+  }
+
+  // ------------------------------------------------------------ commenting
+  function active() { return pinMode || shellMode; }
+
+  function syncMode() {
+    stage.classList.toggle('pinning', active());
+    $('pin').setAttribute('aria-pressed', String(pinMode));
+    $('pin').textContent = pinMode ? 'Click the model now (or press to stop)' : 'Comment on a spot';
+  }
+
+  function commentAt(hit, ev) {
+    if (ca) {
+      ca.compose(hit.anchor, { x: ev.pageX, y: ev.pageY }, { label: hit.label, detail: hit.detail })
+        .catch(function () { openLocal(hit, ev); });
+    } else {
+      openLocal(hit, ev);
+    }
+    if (pinMode) { pinMode = false; syncMode(); }
+  }
+
+  function commentGeneral(ev) {
+    var el = $('general');
+    if (ca) {
+      try {
+        var pair = ca.domAnchor(el, ev);
+        ca.compose(pair[0], pair[1], { label: 'Whole case', detail: 'A general note about the whole case, not one spot.' })
+          .catch(function () { openLocal({ gid: 'general', p: { x: 0, y: 0, z: 0 }, label: 'Whole case' }, ev); });
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    openLocal({ gid: 'general', p: { x: 0, y: 0, z: 0 }, label: 'Whole case' }, ev);
+  }
+
+  function openLocal(hit, ev) {
+    pending = hit;
+    var box = $('compose'), rect = stage.getBoundingClientRect();
+    $('composeSpot').textContent = hit.label + (hit.gid === 'general' ? '' : '  X ' + fmt(hit.p.x) + ' Y ' + fmt(hit.p.y) + ' Z ' + fmt(hit.p.z));
+    $('composeText').value = '';
+    box.classList.add('open');
+    var x = Math.min(Math.max(ev.clientX - rect.left + 12, 12), rect.width - box.offsetWidth - 12);
+    var y = Math.min(Math.max(ev.clientY - rect.top + 12, 12), rect.height - box.offsetHeight - 12);
+    box.style.left = Math.max(x, 12) + 'px'; box.style.top = Math.max(y, 12) + 'px';
+    $('composeText').focus();
+  }
+
+  function closeLocal() { pending = null; $('compose').classList.remove('open'); }
+
+  function saveNotes() {
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) { /* storage off */ }
+  }
+
+  function loadNotes() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+      if (Array.isArray(raw)) notes = raw.filter(function (n) { return n && typeof n.text === 'string' && typeof n.gid === 'string'; });
+    } catch (e) { notes = []; }
+  }
+
+  function noteLine(n, i) {
+    var spot = n.gid === 'general' ? n.label : n.label + ' (X ' + fmt(n.x) + ' Y ' + fmt(n.y) + ' Z ' + fmt(n.z) + ' mm)';
+    return (i + 1) + '. ' + spot + ': ' + n.text;
+  }
+
+  function drawNotes() {
+    var list = $('noteList');
+    list.textContent = '';
+    notes.forEach(function (n, i) {
+      var li = document.createElement('li');
+      var s = document.createElement('span'); s.className = 'spot';
+      s.textContent = n.gid === 'general' ? n.label : n.label + '  X ' + fmt(n.x) + ' Y ' + fmt(n.y) + ' Z ' + fmt(n.z);
+      var t = document.createElement('span'); t.textContent = n.text;
+      var del = document.createElement('button'); del.type = 'button'; del.textContent = 'Remove';
+      del.addEventListener('click', function () { notes.splice(i, 1); saveNotes(); drawNotes(); });
+      li.appendChild(s); li.appendChild(t); li.appendChild(document.createElement('br')); li.appendChild(del);
+      list.appendChild(li);
+    });
+    $('notes').classList.toggle('has', notes.length > 0);
+    rebuildMarks(); request();
+  }
+
+  function connectComments() {
+    if (!window.claude || !window.claude.use) return;
+    window.claude.use('comments').then(function (c) {
+      if (!c || !c.customAnchors) return null;
+      return c.customAnchors({
+        mode: function (on) { shellMode = !!on; if (!on) { threads = []; rebuildMarks(); } syncMode(); request(); },
+        threads: function (list) { threads = Array.isArray(list) ? list : []; rebuildMarks(); request(); placeAll(); },
+        reveal: function (id) {
+          var t = threads.filter(function (x) { return x.id === id; })[0], s = t && parseAnchor(t.anchor);
+          if (!s) return;
+          var g = groups[s.gid], cb = $('show-' + s.gid);
+          if (!g.holder.visible) { g.holder.visible = true; if (cb) cb.checked = true; }
+          controls.target.copy(world(s)); controls.update(); request();
+        },
+        move: function (id, at) {
+          var hit = pick(at.x - window.scrollX, at.y - window.scrollY);
+          return hit ? { anchor: hit.anchor, at: at, label: hit.label, detail: hit.detail } : null;
+        }
+      });
+    }).then(function (x) {
+      if (!x) return;
+      ca = x;
+      $('pinhint').textContent = 'Press it, then click the place on the model that needs changing. Your comment is saved with the spot and its position in mm.';
+      request();
+    }).catch(function () { /* comments unavailable: local notes stay */ });
+  }
+
+  // ------------------------------------------------------------ events
+  var down = null, hoverQueued = null;
+  canvas.addEventListener('pointerdown', function (ev) { down = { x: ev.clientX, y: ev.clientY, t: ev.timeStamp }; });
+  canvas.addEventListener('pointerup', function (ev) {
+    if (!down || !M) return;
+    var still = Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 5;
+    down = null;
+    if (!still || ev.button !== 0) return;
+    if (active()) {
+      var hit = pick(ev.clientX, ev.clientY);
+      if (hit) commentAt(hit, ev);
+    } else if (ca) {
+      var t = pickMark(ev.clientX, ev.clientY);
+      if (t) ca.open(t.id, { x: ev.pageX, y: ev.pageY }).catch(function () {});
+    }
+  });
+  canvas.addEventListener('pointermove', function (ev) {
+    if (!M || ev.buttons) return;
+    hoverQueued = { x: ev.clientX, y: ev.clientY };
+  });
+  setInterval(function () {
+    if (!hoverQueued || !M) return;
+    var hit = pick(hoverQueued.x, hoverQueued.y); hoverQueued = null;
+    $('where').textContent = hit ? hit.label : 'Move over the model to read a position';
+    $('xyz').textContent = hit ? 'X ' + fmt(hit.p.x) + '  Y ' + fmt(hit.p.y) + '  Z ' + fmt(hit.p.z) + ' mm' : '';
+  }, 60);
+
+  $('pin').addEventListener('click', function () { pinMode = !pinMode; syncMode(); });
+  $('general').addEventListener('click', commentGeneral);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { if (pinMode) { pinMode = false; syncMode(); } closeLocal(); }
+  });
+  $('compose').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var text = $('composeText').value.trim();
+    if (!text || !pending) { closeLocal(); return; }
+    notes.push({ gid: pending.gid, x: pending.p.x, y: pending.p.y, z: pending.p.z, label: pending.label, text: text });
+    saveNotes(); closeLocal(); drawNotes();
+  });
+  $('composeCancel').addEventListener('click', closeLocal);
+  $('copyNotes').addEventListener('click', function () {
+    var text = notes.map(noteLine).join('\n'), btn = $('copyNotes');
+    navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Copied'; },
+      function () { btn.textContent = 'Copy blocked: select the notes by hand'; });
+    setTimeout(function () { btn.textContent = 'Copy all notes'; }, 2500);
+  });
+  $('explode').addEventListener('input', function () { setExplode(this.value / 100); if ($('cutAxis').value === 'z') setCut(); });
+  $('cutAxis').addEventListener('change', setCut);
+  $('cutPos').addEventListener('input', setCut);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+  });
+  window.addEventListener('scroll', request, true);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (scene) paint(); });
+  new MutationObserver(function () { if (scene) paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ------------------------------------------------------------ start
+  loadNotes();
+  fetch('model.json').then(function (r) {
+    if (!r.ok) throw new Error('model.json ' + r.status);
+    return r.json();
+  }).then(function (model) {
+    M = model;
+    $('dims').textContent = M.size.w + ' x ' + M.size.d + ' x ' + M.size.h + ' mm';
+    if (!window.THREE || !THREE.OrbitControls) throw new Error('3D library did not load');
+    build();
+    drawNotes();
+    connectComments();
+  }).catch(function (err) {
+    $('load').textContent = 'The model could not load (' + err.message + '). Reload the page.';
+  });
+})();
+</script>
+</body>
+</html>
