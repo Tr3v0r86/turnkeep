@@ -10,6 +10,7 @@ import { toPack, fromPack, textChanges } from '../model/character.js';
 import { fullPlay } from '../core/pack.js';
 import { poolRows, reasonWords } from './preview.js';
 import { boxPanel } from './box-panel.js';
+import { noRadioNote } from '../link/support.js';
 
 const GESTURE = 'If the box screen is dim, press one button once to wake it. On the box: hold both buttons until the rest sheet shows. Let go. Hold both again. Then pick the box with the same four digits.';
 
@@ -133,9 +134,10 @@ function linkRunner(app, journey, success) {
     serialSupported() ? button('USB cable', () => start('usb')) : null,
     button('Simulated box', () => start('sim')));
 
+  const radio = noRadioNote(navigator, bleSupported(), serialSupported());
   const node = h('div', {},
     choices,
-    bleSupported() ? null : h('p', { class: 'note' }, 'This browser cannot use Bluetooth. Use Chrome or Edge on a computer or Android, over HTTPS or localhost.'),
+    radio ? h('p', { class: 'note' }, radio) : null,
     status, seconds, question, bar, cancel, simSlot);
   return { node };
 }

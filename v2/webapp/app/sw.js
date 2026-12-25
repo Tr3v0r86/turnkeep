@@ -1,7 +1,7 @@
 // Offline cache. One version per load: every file of a version is cached together at install and served
 // from that cache only. CACHE carries a hash of the files (node tools/stamp.mjs), so a change installs a new
 // worker, which takes over once the pages of the old one are closed.
-const CACHE = 'turnkeep-b57db58059ab';
+const CACHE = 'turnkeep-9b9e38408135';
 const FILES = [
   'index.html',
   'app.css',
@@ -27,6 +27,7 @@ const FILES = [
   'src/link/flow.js',
   'src/link/serial.js',
   'src/link/sim-transport.js',
+  'src/link/support.js',
   'src/model/account.js',
   'src/model/character.js',
   'src/model/derive.js',
@@ -50,7 +51,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('turnkeep-') && k !== CACHE).map((k) => caches.delete(k)))));
 });
 
 self.addEventListener('fetch', (event) => {

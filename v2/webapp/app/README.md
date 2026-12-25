@@ -38,6 +38,20 @@ It writes a hash of the files into the cache name in `sw.js`; `npm test` fails u
 
 For a drop and resume, choose "20 byte frames" and press "Drop link" while the bar is moving.
 
+## Backup file
+
+"Back up all" (or "More", "Export backup" for one character) downloads a `.turnkeep.json` file; "Import file" reads it on another device. The whole file is checked before anything is saved. For a character already there, the higher revision wins. If the file replaces one that differs, the replaced one is kept as a copy; a losing file is copied only if it had changes never sent. Equal revisions with different contents ask. The line above the list says when "Back up all" was last tapped.
+
+## Publishing
+
+`.github/workflows/pages.yml` publishes this folder to GitHub Pages on a push to `v2`. All paths are relative. Before the first push, the repository owner must:
+
+- add `v2` to the branches allowed by the `github-pages` environment (Settings, Environments), or the deploy is refused;
+- confirm that v2 replaces v1 at `https://trevorcardozo.com/turnkeep/`;
+- disable or change the publish workflow on `main`, or any later push there puts v1 back.
+
+Browser storage belongs to the whole `trevorcardozo.com` origin, so other pages on that domain can reach it.
+
 ## With a real box
 
 Not yet run against any hardware. See "Unverified".

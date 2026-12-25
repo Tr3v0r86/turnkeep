@@ -1,11 +1,16 @@
 // @ts-check
 import { h, button, replace, newId, download, fileName } from './dom.js';
 import { newCharacter, duplicateCharacter, replaceCharacter, fromPack, toPack } from '../model/character.js';
-import { exportJson, exportTkpack, parseImport, handoffHash, parseHandoff } from '../model/files.js';
+import { exportJson, exportTkpack, parseImport, handoffHash, parseHandoff, planImport, backupHint } from '../model/files.js';
 import { decodePack, encodePack } from '../core/pack.js';
+import { isIos } from '../link/support.js';
 import { MARA } from '../model/examples.js';
 
 const nameOf = (c) => c.draft.ident.name || 'Unnamed character';
+
+const BACKUP_KEY = 'turnkeep.lastBackup';
+const lastBackup = () => { try { return Number(localStorage.getItem(BACKUP_KEY)) || 0; } catch { return 0; } };
+const noteBackup = () => { try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch { /* the hint stays as it was */ } };
 
 export async function listView(app, root) {
   const { store } = app;
@@ -14,22 +19,18 @@ export async function listView(app, root) {
   const say = (msg) => { note.hidden = false; note.textContent = msg; };
   const redraw = () => listView(app, root);
 
-  /** Save imported characters, asking about any that are already here. */
+  /** Save imported characters. One already here is merged by revision; see mergeCharacter. */
   async function addAll(characters, notes) {
-    let added = 0;
-    for (let c of characters) {
-      const existing = await store.characters.get(c.id);
-      if (existing) {
-        const choice = await app.ask(`${nameOf(existing)} is already here.`, ['Replace', 'Keep both', 'Skip']);
-        if (choice === 'Skip' || !choice) continue;
-        if (choice === 'Keep both') c = duplicateCharacter(c, { id: newId(), now: Date.now() });
-        else c = replaceCharacter(existing, c);
-      }
-      await store.characters.put(c);
-      added++;
+    let plan;
+    try {
+      plan = await planImport(await store.characters.all(), characters, { ask: app.ask, newId, now: Date.now() });
+      await store.characters.putAll(plan.save);
+    } catch (e) {
+      say(`Could not save: ${e.message}. Nothing was changed.`);
+      return;
     }
     await redraw();
-    app.notice([`Imported ${added} of ${characters.length}.`, ...notes].join(' '));
+    app.notice([`Added ${plan.added} of ${characters.length}.`, ...plan.told, ...notes].join(' '));
   }
 
   const picker = h('input', {
@@ -38,12 +39,14 @@ export async function listView(app, root) {
       const file = picker.files[0];
       picker.value = '';
       if (!file) return;
+      let parsed;
       try {
-        const { characters, notes } = parseImport(file.name, new Uint8Array(await file.arrayBuffer()), Date.now());
-        await addAll(characters, notes);
+        parsed = parseImport(file.name, new Uint8Array(await file.arrayBuffer()), Date.now());
       } catch (e) {
         say(`${e.message} Nothing was changed.`);
+        return;
       }
+      await addAll(parsed.characters, parsed.notes);
     },
   });
 
@@ -98,11 +101,12 @@ export async function listView(app, root) {
     );
   };
 
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const hint = h('p', { class: 'muted' }, backupHint(lastBackup(), chars, Date.now()));
+  const ios = isIos(navigator);
   replace(root,
     h('h1', {}, 'Characters'),
     ios && !matchMedia('(display-mode: standalone)').matches
-      ? h('p', { class: 'note' }, 'On iPhone, add this page to the Home Screen before you type a character: the installed app may keep its own storage. iPhone browsers cannot send to the box.')
+      ? h('p', { class: 'note' }, 'On iPhone, add this page to the Home Screen before you type a character: the installed app may keep its own storage. iPhone and iPad cannot send to the box: back up there and import the file on a computer or Android phone.')
       : null,
     h('div', { class: 'row' },
       button('New character', async () => {
@@ -111,7 +115,11 @@ export async function listView(app, root) {
         location.hash = `#/edit/${c.id}`;
       }, { class: 'primary' }),
       button('Import file', () => picker.click()),
-      chars.length ? button('Back up all', () => download('characters.turnkeep.json', exportJson(chars), 'application/json')) : null,
+      chars.length ? button('Back up all', () => {
+        download(`turnkeep-backup-${new Date().toISOString().slice(0, 10)}.turnkeep.json`, exportJson(chars), 'application/json');
+        noteBackup();
+        hint.textContent = backupHint(lastBackup(), chars, Date.now());
+      }) : null,
       button('Add example (Mara Vale)', async () => {
         const bytes = encodePack(MARA);
         const c = fromPack(decodePack(bytes), bytes, Date.now());
@@ -119,6 +127,7 @@ export async function listView(app, root) {
       }),
       picker,
     ),
+    chars.length ? hint : null,
     note,
     chars.length ? h('ul', { class: 'cards' }, chars.map(card))
       : h('p', {}, 'No characters yet. Make one, import a file, or add the example.'),

@@ -43,10 +43,12 @@ export function duplicateCharacter(/** @type {Character} */ c, { id, now }) {
   return copy;
 }
 
-/** An imported record taking the place of one already here keeps the highest revision ever known. */
+/** An imported record taking the place of one already here keeps the highest revision ever known and the latest box reading. */
 export function replaceCharacter(/** @type {Character} */ existing, /** @type {Character} */ incoming) {
   const maxRev = Math.max(existing.maxRev || 0, existing.published?.rev || 0, incoming.maxRev || 0, incoming.published?.rev || 0);
-  return maxRev ? { ...incoming, maxRev } : incoming;
+  const lastPlay = (existing.lastPlay?.readAt ?? -Infinity) > (incoming.lastPlay?.readAt ?? -Infinity)
+    ? existing.lastPlay : incoming.lastPlay;
+  return { ...incoming, lastPlay, ...(maxRev ? { maxRev } : {}) };
 }
 
 /** Typed text the box will show differently (pack document 1.4: the player sees this before a push). */

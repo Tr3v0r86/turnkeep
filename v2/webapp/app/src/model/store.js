@@ -12,6 +12,8 @@ export function createMemoryStore() {
       async all() { return [...characters.values()].map((c) => structuredClone(c)); },
       async get(/** @type {string} */ id) { return structuredClone(characters.get(id) ?? null); },
       async put(/** @type {any} */ c) { characters.set(c.id, structuredClone(c)); },
+      /** All or none. */
+      async putAll(/** @type {any[]} */ list) { for (const c of structuredClone(list)) characters.set(c.id, c); },
       async delete(/** @type {string} */ id) { characters.delete(id); },
     },
     boxes: {
@@ -46,6 +48,11 @@ export async function openStore() {
       tx.onerror = tx.onabort = () => reject(tx.error);
     });
   let asked = false;
+  const askToPersist = () => {
+    if (asked) return;
+    asked = true;
+    navigator.storage?.persist?.().catch(() => {});
+  };
   return {
     persistent: true,
     characters: {
@@ -53,10 +60,22 @@ export async function openStore() {
       get: async (/** @type {string} */ id) => (await run('characters', 'readonly', (s) => s.get(id))) ?? null,
       async put(/** @type {any} */ c) {
         await run('characters', 'readwrite', (s) => s.put(c));
-        if (!asked) {
-          asked = true;
-          navigator.storage?.persist?.().catch(() => {});
-        }
+        askToPersist();
+      },
+      /** All or none: one transaction. */
+      async putAll(/** @type {any[]} */ list) {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('characters', 'readwrite');
+          tx.oncomplete = resolve;
+          tx.onabort = () => reject(tx.error ?? new Error('storage error'));
+          try {
+            for (const c of list) tx.objectStore('characters').put(c);
+          } catch (e) {
+            tx.abort();
+            reject(e);
+          }
+        });
+        askToPersist();
       },
       delete: (/** @type {string} */ id) => run('characters', 'readwrite', (s) => s.delete(id)),
     },

@@ -1,8 +1,8 @@
 // @ts-check
 // File export, import and the hand-off link. Parsing never changes anything; the caller saves afterwards.
-import { toBase64Url, fromBase64Url, equal, PackError } from '../core/bytes.js';
+import { toBase64Url, fromBase64Url, toHex, fromHex, equal, PackError } from '../core/bytes.js';
 import { encodePack, decodePack, encodePlay, decodePlay, TOP, IDENT, RULES, CORE, CAST } from '../core/pack.js';
-import { newCharacter, blankDraft, blankApp, toPack, mintPack, fromPack } from './character.js';
+import { newCharacter, blankDraft, blankApp, toPack, mintPack, fromPack, duplicateCharacter, replaceCharacter } from './character.js';
 
 const FORMAT = 'turnkeep-backup';
 
@@ -42,6 +42,13 @@ function shapedDraft(/** @type {any} */ draft) {
   const out = shaped(blank, draft);
   const pact = draft?.cast?.pact;
   out.cast.pact = pact ? shaped({ level: null, max: null }, pact) : null;
+  // Text fields hold text or nothing: the screens sort, cut and clean them as strings.
+  const textOnly = (/** @type {any} */ obj, /** @type {(string|number)[]} */ keys) => {
+    for (const k of keys) if (obj[k] !== undefined && typeof obj[k] !== 'string') obj[k] = null;
+  };
+  textOnly(out.ident, ['name', 'ancestry', 'cls']);
+  for (const row of out.res) textOnly(row, [1]);
+  for (const row of out.quick) textOnly(row, [2, 3]);
   return out;
 }
 
@@ -65,8 +72,19 @@ function shapedLastPlay(/** @type {any} */ last, /** @type {any} */ pack) {
   }
 }
 
-const shapedPublished = (/** @type {any} */ p) =>
-  (p && Number.isInteger(p.rev) && p.rev >= 1 && typeof p.hex === 'string' && /^([0-9a-f]{2})+$/.test(p.hex) ? { rev: p.rev, hex: p.hex } : null);
+/** The claimed revision decides who wins a merge, so the bytes beside it must be that character at that revision. */
+function shapedPublished(/** @type {any} */ p, /** @type {string} */ cid) {
+  if (p === null || p === undefined) return null;
+  if (typeof p.hex === 'string' && /^([0-9a-f]{2})+$/.test(p.hex)) {
+    try {
+      const pack = decodePack(fromHex(p.hex));
+      if (pack.cid === cid && pack.rev === p.rev) return { rev: p.rev, hex: p.hex };
+    } catch (e) {
+      if (!(e instanceof PackError)) throw e;
+    }
+  }
+  throw new Error('The backup file has a broken entry.');
+}
 
 function refused(/** @type {any} */ e) {
   if (!(e instanceof PackError)) throw e;
@@ -119,7 +137,7 @@ function fromEntry(/** @type {any} */ entry, /** @type {number} */ now) {
     }
     c.lastPlay = shapedLastPlay(entry.lastPlay, decodePack(encodePack(entry.pack)));
   }
-  c.published = shapedPublished(entry.published);
+  c.published = shapedPublished(entry.published, c.id);
   if (Number.isInteger(entry.maxRev) && entry.maxRev >= 1 && entry.maxRev <= 0xffffffff) c.maxRev = entry.maxRev;
   return c;
 }
@@ -149,6 +167,100 @@ export function parseImport(name, u8, now = 0) {
   }
   if (json && Array.isArray(json.v) && json.cid) return { characters: [fromCanonical(json, now)], notes: unknownNotes(json) };
   throw new Error('That file is neither a Turnkeep backup nor a character. Version 1 character files are not supported yet.');
+}
+
+const contents = (/** @type {any} */ c) => JSON.stringify([c.draft, c.app.auto, c.app.castAbility]);
+
+/** Typed changes that were never sent or exported, so no revision number covers them. */
+function hasUnsent(/** @type {any} */ c) {
+  if (!c.published) return true;
+  const { pack, issues } = toPack(c, c.published.rev);
+  return issues.length > 0 || toHex(encodePack(pack)) !== c.published.hex;
+}
+
+/**
+ * An imported character with the id of one already here. The higher revision wins. A local character
+ * that the file replaces is always kept as a copy when it differs: a revision counts sends, not how
+ * recent an edit is. A losing file is copied only if it holds changes that were never sent.
+ * On equal revisions with different contents there is no winner and the player must choose.
+ * @param {any} existing @param {any} incoming @param {{id:string, now:number}} copyAs id for the copy, if one is needed
+ * @param {any[]} [stored] everything stored, so the same copy is not made twice
+ * @returns {{action:'updated'|'kept'|'same'|'ask', save:any[], message:string}}
+ */
+export function mergeCharacter(existing, incoming, copyAs, stored = []) {
+  const name = existing.draft.ident.name || 'Unnamed character';
+  const here = existing.published?.rev || 0;
+  const file = incoming.published?.rev || 0;
+  const same = contents(existing) === contents(incoming);
+  const rev = (/** @type {number} */ n) => (n ? `revision ${n}` : 'never sent');
+  if (here === file) {
+    if (!same) return { action: 'ask', save: [], message: `${name} is here and in the file with the same revision (${rev(here)}) but different contents.` };
+    // Nothing to change except the highest revision and the latest box reading either side has seen.
+    const merged = replaceCharacter(incoming, existing);
+    const news = (merged.maxRev || 0) > Math.max(here, existing.maxRev || 0) || merged.lastPlay !== existing.lastPlay;
+    return { action: 'same', save: news ? [merged] : [], message: `${name} was already up to date.` };
+  }
+  const fileWins = file > here;
+  const [winner, loser] = fileWins ? [incoming, existing] : [existing, incoming];
+  const save = [replaceCharacter(loser, winner)];
+  let message = fileWins
+    ? `${name}: the file is newer (revision ${file}, here ${rev(here)}), so it replaced the one here.`
+    : `${name}: the one here is newer (revision ${here}, file ${rev(file)}), so it was kept.`;
+  if (!same && (fileWins || hasUnsent(loser))) {
+    const copy = duplicateCharacter(loser, copyAs);
+    copy.draft.ident.name = `${(loser.draft.ident.name || name).slice(0, 15)} copy`;
+    const already = stored.some((c) => c.id !== existing.id && contents(c) === contents(copy));
+    if (!already) save.push(copy);
+    message += ` The ${fileWins ? 'one that was here' : "file's version"} is ${already ? 'already ' : ''}saved as ${copy.draft.ident.name}.`;
+  }
+  return { action: fileWins ? 'updated' : 'kept', save, message };
+}
+
+/**
+ * Everything an import would write, worked out before anything is written so that it can be saved at once.
+ * @param {any[]} stored @param {any[]} incoming
+ * @param {{ask:(message:string, choices:string[])=>Promise<any>, newId:()=>string, now:number}} opts
+ * @returns {Promise<{save:any[], added:number, told:string[]}>}
+ */
+export async function planImport(stored, incoming, { ask, newId, now }) {
+  const all = new Map(stored.map((c) => [c.id, c]));
+  const changed = new Set();
+  const put = (/** @type {any} */ c) => { all.set(c.id, c); changed.add(c.id); };
+  let added = 0;
+  const told = [];
+  for (const c of incoming) {
+    const existing = all.get(c.id);
+    if (!existing) {
+      put(c);
+      added++;
+      continue;
+    }
+    const merge = mergeCharacter(existing, c, { id: newId(), now }, [...all.values()]);
+    if (merge.action !== 'ask') {
+      merge.save.forEach(put);
+      told.push(merge.message);
+      continue;
+    }
+    const name = existing.draft.ident.name || 'Unnamed character';
+    const choice = await ask(merge.message, ['Use the file', 'Keep the one here', 'Keep both']);
+    if (choice === 'Use the file') {
+      put(replaceCharacter(existing, c));
+      told.push(`${name}: replaced by the file.`);
+    } else if (choice === 'Keep both') {
+      put(duplicateCharacter(c, { id: newId(), now }));
+      told.push(`${name}: both kept.`);
+    } else told.push(`${name}: kept the one here.`);
+  }
+  return { save: [...changed].map((id) => all.get(id)), added, told };
+}
+
+/** The "last backup" line. A backup counts when "Back up all" was tapped. */
+export function backupHint(/** @type {number} */ last, /** @type {any[]} */ chars, /** @type {number} */ now) {
+  if (!last) return 'No backup made yet. Characters exist only in this browser.';
+  const days = Math.max(0, Math.floor((now - last) / 86_400_000));
+  const when = days === 0 ? 'less than a day ago' : days === 1 ? '1 day ago' : `${days} days ago`;
+  const changed = chars.filter((c) => c.updatedAt > last).length;
+  return `Last backup of all characters: ${when}.${changed ? ` ${changed} changed or added since.` : ''}`;
 }
 
 export const handoffHash = (/** @type {Uint8Array} */ bytes) => '#pack=' + toBase64Url(bytes);

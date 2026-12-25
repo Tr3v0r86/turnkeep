@@ -1,7 +1,7 @@
 name: Publish Turnkeep
 on:
   push:
-    branches: [main]
+    branches: [v2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,24 +18,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-      - run: node site/setup.js
-      - run: python3 tools/test_release.py
-      - run: python3 -m unittest tools/character/tests/test_pack.py
-        working-directory: firmware
-      - name: Check portable firmware logic
-        working-directory: firmware
-        run: |
-          cc -std=c11 -Wall -Wextra -Werror -Iapps/character/core/include apps/character/core/test_character_core.c apps/character/core/character_core.c -o /tmp/core
-          /tmp/core
-          cc -std=c11 -Wall -Wextra -Werror -Iboards/tdisplay-s3/main boards/tdisplay-s3/test/test_button_filter.c boards/tdisplay-s3/main/button_filter.c -o /tmp/buttons
-          /tmp/buttons
-      - run: python3 tools/release.py
+          node-version: '24'
+      - run: npm test
+        working-directory: v2/webapp/app
+      - run: rm -r test tools PLAN.md
+        working-directory: v2/webapp/app
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - id: upload
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: site
-      - uses: actions/deploy-pages@v4
-        id: deployment
+          path: v2/webapp/app
+      - id: deployment
+        uses: actions/deploy-pages@v4

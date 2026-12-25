@@ -47,6 +47,12 @@ test('no external URL is loaded', () => {
   }
 });
 
+test('every path is relative, so the app works under a subfolder such as /turnkeep/', () => {
+  for (const f of [...shipped.filter((x) => /\.(js|html|css|webmanifest)$/.test(x)), 'sw.js']) {
+    assert.doesNotMatch(read(f), /(src|href)\s*=\s*["']\/|url\(\s*["']?\/|(from|fetch\(|register\()\s*["']\/|"(src|start_url|scope)":\s*"\//, f);
+  }
+});
+
 test('the service worker cache name matches the files (run: node tools/stamp.mjs)', () => {
   assert.match(read('sw.js'), new RegExp(`const CACHE = '${cacheName()}';`));
 });
