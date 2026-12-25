@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turnkeep case CAD review</title>
-<meta name="claude:search" content="A 3D model of the Turnkeep dice and character case, as printed: base, lid, bezel, magnets, board, battery, dice and mini stand-ins. Turn it, pull the parts apart, cut a section, and click any spot to pin a comment on what needs changing. A CAD review viewer with a parts list on the left and the model on the right.">
+<meta name="claude:search" content="A 3D model of the Turnkeep dice and character case, print 2 (not yet printed): base, lid, bezel, magnets, board, battery, dice and mini stand-ins. Turn it, pull the parts apart, cut a section, and click any spot to pin a comment on what needs changing. A CAD review viewer with a parts list on the left and the model on the right.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: a one-screen bench. Narrow control rail on the left, the model fills the rest, a readout strip under it. */
@@ -96,8 +96,8 @@ button:hover, select:hover { border-color: var(--muted); }
 <body>
 <aside id="rail" data-uncommentable>
   <section>
-    <h1>Turnkeep case, as printed</h1>
-    <p class="dims" id="dims">107.1 x 66.7 x 28.8 mm</p>
+    <h1>Turnkeep case, print 2 (not yet printed)</h1>
+    <p class="dims" id="dims">115.8 x 66.7 x 28.8 mm</p>
     <p class="hint">X runs from the left end, Y from the USB face, Z up from the table.</p>
   </section>
 
@@ -338,7 +338,8 @@ button:hover, select:hover { border-color: var(--muted); }
       if (p.z <= tol) extra = ', underside';
       else if (Math.abs(p.z - w.floor) <= tol) extra = ', floor';
       else if (Math.abs(p.z - w.base_rim) <= tol) extra = ', top rim';
-      else if (p.z > w.base_rim + tol) extra = ', locating tab';
+      else if (p.z > w.base_rim + tol) extra = p.y <= M.inner.y0 + tol || p.y >= M.inner.y1 - tol
+        ? ', raised wall' : ', locating tab';
     } else if (gid === 'lid') {
       if (p.z >= M.size.h - tol) extra = ', outside top';
       else if (Math.abs(p.z - (M.size.h - w.roof)) <= tol) extra = ', inside (tray floor)';

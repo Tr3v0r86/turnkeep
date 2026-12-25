@@ -1,4 +1,4 @@
-"""Can the bezel and cell actually be put in? Searched in cross section."""
+"""Can the bezel, cell, guard and switch actually be put in? Searched in cross section."""
 import heapq
 
 import numpy as np
@@ -48,7 +48,7 @@ def toe_insertion(base, bezel, board, start_tilt=0):
     queue, parent = [(0.0, start)], {start: None}
     while queue:
         _, state = heapq.heappop(queue)
-        if min(moved(m, state).bounds[1] for _, _, m in cases) > P.BASE_RIM + 0.3:
+        if min(moved(m, state).bounds[1] for _, _, m in cases) > P.BOARD_RIM + 0.3:
             path = []
             while state is not None:
                 path.append((state[0] / 10, state[1] / 10, 2 * state[2]))
@@ -159,23 +159,14 @@ def body_swing(base, bezel, board):
     return worst
 
 
-def cell_path(base):
-    """Cell lowered left of its seat, then slid right. Returns worst overlap."""
-    cell = parts.cell_dummy()
-    worst = 0.0
-    for lift in (15, 12, 9, 6, 3, 1, 0):
-        worst = max(worst, volume(cell.translate(parts.V(-P.CELL_DROP_SHIFT, 0, lift)), base))
-    for step in range(1, 8):
-        dx = -P.CELL_DROP_SHIFT * (1 - step / 7)
-        worst = max(worst, volume(cell.translate(parts.V(dx, 0, 0)), base))
-    return worst
+def lift_path(body, obstacles, lifts=(15, 12, 10, 8, 6, 4, 2, 1, 0.5, 0)):
+    """Lowered straight down into the seated position. Returns worst overlap."""
+    return max(volume(body.translate(parts.V(0, 0, z)), o) for z in lifts for o in obstacles)
 
 
 def switch_path(base):
-    """Switch lowered behind the front ledges with the cell seated, then slid forward."""
+    """Switch lowered into the empty base behind the front corbel, then slid forward."""
     body = parts.switch_dummy()
-    obstacles = [base, parts.cell_dummy()]
     moves = [(P.SW_ENTRY_SHIFT, lift) for lift in (18, 15, 12, 9, 6, 3, 1, 0)]
     moves += [(P.SW_ENTRY_SHIFT * (1 - i / 10), 0) for i in range(1, 11)]
-    return max(volume(body.translate(parts.V(0, dy, dz)), o)
-               for dy, dz in moves for o in obstacles)
+    return max(volume(body.translate(parts.V(0, dy, dz)), base) for dy, dz in moves)

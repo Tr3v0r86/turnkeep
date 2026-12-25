@@ -52,6 +52,14 @@ def coupon_b2():
     return coupon_b(P.D + 1)
 
 
+def coupon_dock():
+    """Right rear corner of base and lid: the two right hand dock pockets. Two solids."""
+    crop = parts.box(P.W - 20, P.W + 1, P.D - 8, P.D + 1, -1, 60)
+    base = parts.only_solid(parts.base().intersect(crop))
+    lid = parts.only_solid(parts.lid().intersect(crop))
+    return cq.Compound.makeCompound([to_bed(base), to_bed(lid, flip=True, at=(24, 0))])
+
+
 def coupon_c():
     """Trial base: everything up to the rim, so dice meet the cells at their widest."""
     tray = parts.base().intersect(parts.box(-1, P.W + 1, -1, P.D + 1, -1, P.BASE_RIM))

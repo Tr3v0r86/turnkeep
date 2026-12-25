@@ -15,17 +15,22 @@ V = parts.V
 
 COLOURS = {
     "base": (214, 208, 190), "lid": (140, 155, 180), "bezel": (90, 90, 100),
-    "shelf": (200, 165, 60), "die": (190, 75, 60), "mini": (175, 115, 165),
+    "guard": (200, 165, 60), "die": (190, 75, 60), "mini": (175, 115, 165),
     "pcb": (60, 130, 80), "glass": (40, 45, 60), "board": (110, 165, 125),
     "cell": (225, 205, 120), "felt": (150, 190, 150), "mag": (30, 30, 30),
+    "dock": (190, 110, 30), "pins": (200, 160, 40),
 }
 
 
 def colour(name):
     if name in P.DIE_OUTLINES:
         return COLOURS["die"]
+    if name.startswith("mag_dock"):
+        return COLOURS["dock"]
     if name.startswith("mag"):
         return COLOURS["mag"]
+    if name.startswith("pins"):
+        return COLOURS["pins"]
     return COLOURS.get(name, COLOURS["board"])
 
 
@@ -144,17 +149,22 @@ def line_svg(shape, name, direction):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    base, lid, bezel, shelf = parts.base(), parts.lid(), parts.bezel(), parts.shelf()
+    base, lid, bezel, guard = parts.base(), parts.lid(), parts.bezel(), parts.guard()
     dummies = parts.content_dummies()
     mags_b, mags_l = parts.magnets("base"), parts.magnets("lid")
+    dock_b, dock_l = parts.dock_magnets("base"), parts.dock_magnets("lid")
+    mags_b = {**mags_b, **dock_b}
+    mags_l = {**mags_l, **dock_l}
+    dummies.update(parts.pin_dummies())      # real-length rows for the pictures
     board = ["pcb", "glass", "usb", "rear_parts", "button_left", "button_right"]
     dice = [(n, dummies[n]) for n in P.DIE_OUTLINES]
-    contents = dice + [("mini", dummies["mini"]), ("cell", dummies["cell"]), ("shelf", shelf),
+    contents = dice + [("mini", dummies["mini"]), ("cell", dummies["cell"]), ("guard", guard),
                        ("switch", dummies["switch"])] \
-        + [(n, dummies[n]) for n in board] + list(mags_b.items())
+        + [(n, dummies[n]) for n in board + ["pins_left", "pins_right"]] + list(mags_b.items())
     labels = [((*P.die_centre(n), 30), n) for n in P.DIE_OUTLINES]
     labels += [((P.LX0 + 17, 21, 30), "mini")]
     labels += [((x, y, 30), k) for k, (x, y) in P.STATIONS.items()]
+    labels += [((x, P.D - 1.5, 30), "dock") for x in P.DOCK_X]
     top = ((0, 0, 1), (0, 1, 0))
 
     shaded([("base", base)] + contents, *top, OUT / "plan.png", labels=labels,
@@ -171,16 +181,38 @@ def main():
     filled_section(closed, "y", 4.0, OUT / "section_y4.png",
                    "Section Y 4: d4, mini, toes, buttons, USB, d8")
     filled_section(closed, "x", P.MID, OUT / "section_x68.png",
-                   "Section X %.1f along the board (Y right, USB left; gold strip = shelf)" % P.MID)
+                   "Section X %.1f along the board (Y right, USB left; gold = guard)" % P.MID)
     filled_section(closed, "x", P.BX0 + 1.0, OUT / "section_toe.png",
                    "Section through left toe and button (Y right)")
+
+    filled_section(closed, "y", 20.0, OUT / "section_y20.png",
+                   "Section Y 20: header pins, guard rails, cell")
+    filled_section(closed, "x", P.MID - 8.0, OUT / "section_support.png",
+                   "Section through the left end supports (Y right)")
+    filled_section(closed, "x", P.DOCK_X[0], OUT / "section_dock_x.png",
+                   "Section through the left dock discs (Y right = back wall)")
+
+    tray_d = parts.docked_tray(lid)
+    docked = [("base", base), ("bezel", bezel), ("lid", tray_d)] \
+        + [(n, s) for n, s in dock_b.items()] \
+        + [(n, parts.docked_tray(s)) for n, s in dock_l.items()]
+    shaded(docked, (-0.45, -0.75, 0.75), (0, 0, 1), OUT / "docked.png", scale=6,
+           title="Tray docked behind the base")
+    shaded(docked, (0, 0, 1), (0, 1, 0), OUT / "docked_plan.png", scale=6,
+           title="Docked, plan")
+    filled_section(docked, "x", P.DOCK_X[0], OUT / "section_docked.png",
+                   "Docked, section through the left pair (base left, tray right)")
+    shaded([("base", base)], (0.45, 0.8, 0.5), (0, 0, 1), OUT / "base_back.png",
+           title="Base, back wall")
+    shaded([("guard", guard.rotate(V(0, 0, 0), V(0, 1, 0), 180))], (-0.6, -0.6, 0.55), (0, 0, 1),
+           OUT / "guard.png", scale=10, title="Guard, as printed")
 
     def up(shape, dz):
         return shape.translate(V(0, 0, dz))
 
     exploded = [("base", base)] + list(mags_b.items()) + dice + [("mini", dummies["mini"])]
-    exploded += [("cell", up(dummies["cell"], 22)), ("shelf", up(shelf, 27))]
-    exploded += [(n, up(dummies[n], 36)) for n in board]
+    exploded += [("cell", up(dummies["cell"], 22)), ("guard", up(guard, 30))]
+    exploded += [(n, up(dummies[n], 40)) for n in board + ["pins_left", "pins_right"]]
     exploded += [("bezel", up(bezel, 48)), ("lid", up(lid, 80))]
     exploded += [(n, up(s, 80)) for n, s in mags_l.items()]
     shaded(exploded, (-0.55, -0.75, 0.6), (0, 0, 1), OUT / "exploded.png", scale=6,

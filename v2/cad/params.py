@@ -2,7 +2,8 @@
 
 X from the left end face, Y from the front (USB) face, Z up from the table.
 Source: ../case/r3-compact/CONCEPT.md and PLAN.md in this folder.
-Dice, miniature, board and cell are NOT measured. Edit them here after measuring.
+Print 2. Cell thickness is the owner's figure; dice, miniature, board, header pins and
+cell width and length are NOT measured. Edit them here after measuring.
 """
 import math
 
@@ -111,8 +112,8 @@ BOARD_BAY_W = 26.6
 GLASS_W, GLASS_L, GLASS_T = 26.0, 49.9, 5.2
 GLASS_FROM_USB = 6.66               # behind PCB edge (v1 faceplate)
 ACTIVE_W, ACTIVE_L = 22.6, 42.6
-REAR_DEPTH = 3.5                    # rear components below PCB
-REAR_X_INSET, REAR_FROM_USB, REAR_L = 1.95, 6.2, 46.0
+REAR_DEPTH = 3.5                    # tallest part below the PCB, JST plug fitted: MEASURE
+REAR_FROM_USB, REAR_L = 6.2, 46.0
 BTN_SPACING = 18.1
 BTN_FROM_USB = 2.3
 BTN_SIZE = 4.0
@@ -122,23 +123,38 @@ USB_NOTCH_W, USB_NOTCH_H = 13.0, 7.0
 BTN_TRAVEL = 0.25                   # switch travel (assumed)
 # USB is taken to sit on the display side (assumed)
 
-# ---------------------------------------------------------------- cell and shelf
-CELL_W, CELL_L, CELL_H = 20.0, 50.0, 6.0     # 602050
+# ---------------------------------------------------------------- header pins (ASSUMED, not measured)
+PIN_ROW_SPACING = 22.86                      # between the two rows
+PIN_COUNT, PIN_PITCH = 12, 2.54
+PIN_STRIP_W, PIN_STRIP_H = 2.54, 2.5         # black strip under the PCB
+PIN_SQ = 0.64
+PIN_TIP = 8.5                                # tips below the PCB underside
+PIN_CLEAR = 0.25                             # least gap from any printed part to a pin
+PIN_JOINT_H, PIN_JOINT_D = 1.5, 1.7          # solder joints on the display side
+PIN_JOINT_FROM_USB = 5.0                     # no joint nearer the USB end than this (buttons are there)
+
+# ---------------------------------------------------------------- cell and guard
+CELL_W, CELL_L, CELL_H = 20.0, 50.0, 9.0     # CELL_H: owner's thickness, confirm before printing
 CELL_PAD = 0.3
-CELL_SWELL = 0.5
-CELL_FROM_FRONT = 2.0                        # Y of cell front face
-CELL_SEAT_GAP = 0.1
-CELL_DROP_SHIFT = 2.8                        # dropped this far left, then slid right
-SHELF_T = 0.8
-SHELF_SIDE_GAP = 0.1
-SHELF_Y0, SHELF_Y1 = 2.9, 53.0
-SHELF_NOTCH_X, SHELF_NOTCH_Y = 2.0, 6.1
-SEAT_LEFT_W, SEAT_RIGHT_W = 0.8, 0.4
-SEAT_LEFT_Y0, SEAT_RIGHT_Y0 = 10.0, 3.0
+CELL_SWELL = 1.0
+CELL_FROM_FRONT = 6.0                        # Y of cell front face, behind the switch
+GUARD_T = 0.8                                # printed plate between cell and chips
+GUARD_AIR = 0.4                              # guard to the parts under the PCB
+GUARD_BED_CHAMFER = 0.4                      # top side edges: print spread and pin lead-in
+GUARD_RAIL_T = 0.65                          # hanging side rails that cover the pin tips
+GUARD_RAIL_COVER = 1.0                       # rails reach this far below the pin tips
+GUARD_RAIL_R = 0.3                           # rounded rail lower edges
+GUARD_NOTCH_HALF_W = 5.3                     # rear lead notch
 
 # ---------------------------------------------------------------- board supports
-LEDGE_PROJ, LEDGE_LIP = 1.5, 0.6
-LEDGE_L = 5.0                                # Y positions are derived below
+SUP_X = (6.5, 9.5)                           # |x| from the board centre line, all end supports
+SUP_UNDER_PCB = 1.5                          # reach under each end of the PCB
+SUP_LIP = 0.6                                # front left corbel over the switch
+CELL_SIDE_PLAY = 0.15                        # cell to each floor rib
+LEFT_RIB_WIRE_GAP = 1.8                      # left ribs stop short of the divider: cell lead route
+CELL_SIDE_RIB_Y = (18.0, 46.0)
+CELL_SIDE_RIB_L, CELL_SIDE_RIB_TOP = 3.0, 5.0
+STEP_GAP_X = 0.5                             # raised base wall to lid window
 STOP_W, STOP_LIP = 3.0, 1.2
 
 # ---------------------------------------------------------------- openings
@@ -147,7 +163,7 @@ SWITCH_Z = (2.0, 5.0)
 SCOOP_X_OFFSET, SCOOP_W = 1.5, 14.0          # from strip B left face
 SCOOP_DEPTH, SCOOP_Z0 = 0.8, 13.4
 RESET_Y = (10.7, 17.4)
-RESET_Z = (9.0, 12.5)
+# RESET_Z follows the board, see the derived block
 
 # ---------------------------------------------------------------- switch (NOT CHOSEN: envelope only)
 SW_W, SW_D, SW_H = 5.0, 4.0, 4.5             # body without actuator and pins
@@ -155,18 +171,25 @@ SW_X_OFFSET = 0.9                            # from board bay left face
 SW_RAIL_H = 2.5
 SW_ENTRY_SHIFT = 7.4                         # lowered this far back, then slid to the front wall
 
-# ---------------------------------------------------------------- cell and shelf stops
-CELL_RIB_GAP, CELL_RIB_H = 0.5, 3.0          # rib behind the cell
-SHELF_STOP_GAP, SHELF_STOP_L = 0.1, 1.2
-SHELF_STOP_W, SHELF_STOP_TOP_GAP = 2.0, 0.2
-CELL_NUB_Y = (32.0, 36.0)
-
 # ---------------------------------------------------------------- magnets
 MAG_D, MAG_T = 6.0, 3.0
 POST_D = 7.6
 MAG_IN = 4.0                                 # centre from outer face
 S5_BEHIND_D4 = 3.0                           # S5 centre ahead of d4 bay back
 EPOXY = 0.4
+DIV_POST_GAP = 0.5                           # S6, S7 post to the mini strip divider
+DIV_MAG_RECESS = 0.0                         # raise to soften the pull at S6, S7 (lid discs)
+FENCE_T = 0.9                                # stops the mini rattling beside S6, S7
+
+# ---------------------------------------------------------------- side dock (tray behind the base)
+DOCK_Z = 4.5                                 # magnet centre above the table, base and tray
+DOCK_X_IN = 12.0                             # magnet centre from each end face
+DOCK_POCKET_D = 6.2
+DOCK_RECESS, DOCK_GLUE = 0.1, 0.1
+DOCK_SKIN = 0.8                              # plastic inward of the pocket
+DOCK_BOSS_W = 8.0
+DOCK_CREST = 0.3                             # teardrop flat above the circle
+D8_GIVE = 1.1                                # strip B cross walls moved forward for the dock boss
 
 # ---------------------------------------------------------------- bezel
 BEZEL_T = 1.0
@@ -176,28 +199,31 @@ WINDOW_INSET_X, WINDOW_INSET_Y = 1.4, 1.0    # from glass edges
 WINDOW_CHAMFER = 0.4
 HINGE_W = 2.0                                # centre strip
 PADDLE_AHEAD, PADDLE_BEHIND = 1.3, 3.3       # tongue ends from button centre
-PADDLE_TIP = 1.5                             # from board bay face
+PADDLE_TIP = 2.5                             # from board bay face, clear of the toe root
 PADDLE_SLOT = 0.5
 PADDLE_T = 0.6
 NIB_D, NIB_GAP = 2.4, 0.2                    # NIB_GAP: free travel before the switch
-TOE_W, TOE_T = 1.9, 0.8                      # PLAN: 4.0 wide, which the buttons trap
+TOE_W, TOE_T = 1.7, 1.6                      # width set by the buttons; T is the tip thickness
+TOE_ROOT_L = 5.5                             # Y length at the plate (tapered gusset)
 TOE_GAP_X = 0.1
 TOE_OVER_PCB = 0.4
 NUB_Y_TIP = 1.0
 NUB_FLAT = 0.1                               # both nub faces are 45 degrees
 TOE_POCKET_D = 0.8
 TOE_PLAY = 0.2                               # pocket over and under the nub
-SNAP_W, SNAP_T = 8.0, 0.7                    # PLAN: 0.8, which the PCB edge blocks
-SNAP_GAP = 0.25                              # hook end of leg to back wall
-SNAP_HOOK = 0.55                             # beyond the leg
+SNAP_W = 10.0
+SNAP_ROOT_T, SNAP_LOW_T = 1.0, 0.55          # tapered leg: root, lower part
+SNAP_GAP = 0.20                              # hook end of leg to back wall
+SNAP_HOOK = 0.50                             # beyond the leg
 SNAP_LEN, SNAP_HOOK_H = 10.0, 1.5            # hook bottom below plate; hook height
-SNAP_RELIEF = 0.2                            # lower leg thinned on the PCB side
-SNAP_RELIEF_OVER = 0.6                       # relief reaches this far above the PCB
-SNAP_GUSSET = 0.6                            # 45 degree root gusset
+SNAP_TAPER_OVER = 0.6                        # taper starts this far above the PCB
+SNAP_GUSSET = 0.8                            # 45 degree root gusset
+SNAP_JOG_Z = -0.1                            # dogleg start, from BOARD_RIM (leg clear of the lid)
 SNAP_PLAY = 0.1                              # rear lift before the hook is stopped
 SNAP_POCKET_D = 0.6
-SNAP_POCKET_W = 8.4
-LUG_W, LUG_L, LUG_DROP, LUG_GAP = 1.2, 1.6, 2.2, 0.1
+SNAP_POCKET_W = 10.4
+LUG_W, LUG_L, LUG_DROP, LUG_GAP = 1.6, 1.6, 2.2, 0.1
+HANG_MIN = 1.6                               # thinnest hanging feature (snap leg excepted)
 
 # ---------------------------------------------------------------- OPTIONS
 BEZEL_SCREWS = False
@@ -208,7 +234,8 @@ SCREW_BOSS_D, SCREW_PILOT_D, SCREW_PILOT_DEPTH, SCREW_HOLE_D = 4.4, 1.7, 6.0, 2.
 MINI_BAY_W = MINI_W + 2 * MINI_CLEAR
 MINI_BAY_L = MINI_L + 2 * MINI_CLEAR
 
-STRIP_L = max(MINI_BAY_W, CELL["d20"][0])
+STRIP_L = max(MINI_BAY_W, CELL["d20"][0],
+              up01(2 * MINI_CLEAR + MINI_W + POST_D + DIV_POST_GAP))   # S7 beside the mini
 
 _NEED_A = CELL["d4"][1] + CELL["d6"][1] + CELL["d10"][1] + 2 * DIV
 _NEED_L = MINI_BAY_L + DIV + CELL["d20"][1]
@@ -243,7 +270,7 @@ def _strip_a_ok(width):
 def _strip_b_ok(width):
     """d8, d12 and d% against posts S3 and S4; x is from the strip's left face."""
     spare = (DEPTH - _NEED_B) / 2
-    d8_y1 = IY0 + CELL["d8"][1] + spare
+    d8_y1 = IY0 + CELL["d8"][1] + spare - min(D8_GIVE, max(spare, 0))
     d12_y0 = d8_y1 + DIV
     dpct_y0 = d12_y0 + CELL["d12"][1] + DIV
     x = width + END_W - MAG_IN
@@ -284,7 +311,7 @@ _d4_y1 = IY0 + CELL["d4"][1]
 _d6_y0 = _d4_y1 + DIV
 _d6_y1 = _d6_y0 + CELL["d6"][1]
 _spare_b = DEPTH - _NEED_B
-_d8_y1 = IY0 + CELL["d8"][1] + _spare_b / 2
+_d8_y1 = IY0 + CELL["d8"][1] + _spare_b / 2 - min(D8_GIVE, max(_spare_b / 2, 0))
 _d12_y0 = _d8_y1 + DIV
 _d12_y1 = _d12_y0 + CELL["d12"][1]
 _mini_y1 = IY0 + MINI_BAY_L
@@ -292,7 +319,7 @@ BAYS = {
     "d4": (AX0, AX1, IY0, _d4_y1),
     "d6": (AX0, AX1, _d6_y0, _d6_y1),
     "d10": (AX0, AX1, _d6_y1 + DIV, IY1),
-    "mini": (LX0, LX1, IY0, _mini_y1),
+    "mini": (LX0, LX0 + MINI_BAY_W, IY0, _mini_y1),
     "d20": (LX0, LX0 + CELL["d20"][0], _mini_y1 + DIV, IY1),
     "board": (BX0, BX1, IY0, IY1),
     "d8": (CX0, CX1, IY0, _d8_y1),
@@ -321,18 +348,37 @@ STATIONS = {
     "S3": (W - MAG_IN, MAG_IN),
     "S4": (W - MAG_IN, D - MAG_IN),
     "S5": (MAG_IN, _d4_y1 - S5_BEHIND_D4),
+    "S6": (LX1 - DIV_POST_GAP - POST_D / 2, D - MAG_IN),
+    "S7": (LX1 - DIV_POST_GAP - POST_D / 2, MAG_IN),
 }
+DIV_STATIONS = ("S6", "S7")
+
+# side dock
+DOCK_R = DOCK_POCKET_D / 2
+DOCK_DEPTH = DOCK_RECESS + MAG_T + DOCK_GLUE
+DOCK_Y_IN = D - DOCK_DEPTH - DOCK_SKIN
+DOCK_TOP = DOCK_Z + DOCK_R + DOCK_CREST + DOCK_SKIN     # boss height above the table
+DOCK_X = (DOCK_X_IN, W - DOCK_X_IN)
+DOCK_BOSS_X = [(DOCK_X[0] - DOCK_BOSS_W / 2, AX1 + DIV / 2),      # joined to the S2 post
+               (DOCK_X[1] - DOCK_BOSS_W / 2, W - MAG_IN)]         # joined to the S4 post
+TRAY_H = H - LID_RIM
 
 # electronics Z stack
 CELL_Z0 = FLOOR + CELL_PAD
 CELL_Z1 = CELL_Z0 + CELL_H
-SHELF_Z0 = CELL_Z1 + CELL_SWELL
-SHELF_Z1 = SHELF_Z0 + SHELF_T
-PCB_Z0 = SHELF_Z1 + REAR_DEPTH
+GUARD_Z0 = CELL_Z1 + CELL_SWELL
+GUARD_Z1 = GUARD_Z0 + GUARD_T
+PCB_Z0 = GUARD_Z1 + GUARD_AIR + REAR_DEPTH
 PCB_Z1 = PCB_Z0 + PCB_T
 GLASS_Z1 = PCB_Z1 + GLASS_T
 BEZEL_Z0 = GLASS_Z1 + BEZEL_GAP
 BEZEL_Z1 = BEZEL_Z0 + BEZEL_T
+BOARD_RIM = PCB_Z1 + 2.5                     # raised front and back walls across the board bay
+BOARD_DIV_TOP = BOARD_RIM + 2.2
+STEP_X = (LX1, CX0)
+PIN_STRIP_Z = (PCB_Z0 - PIN_STRIP_H, PCB_Z0)
+PIN_TIP_Z = PCB_Z0 - PIN_TIP
+RESET_Z = (PCB_Z0 - 3.1, PCB_Z0 + 0.4)
 
 # electronics plan
 PCB_Y0 = IY0 + PCB_FRONT_GAP
@@ -344,22 +390,31 @@ GLASS_Y1 = GLASS_Y0 + GLASS_L
 BTN_X = (MID - BTN_SPACING / 2, MID + BTN_SPACING / 2)
 BTN_Y = PCB_Y0 + BTN_FROM_USB
 PADDLE_Y = (BTN_Y - PADDLE_AHEAD, BTN_Y + PADDLE_BEHIND)
-LEDGE_Y = [(PCB_Y0 + 0.7, PCB_Y0 + 0.7 + LEDGE_L), (PCB_Y1 - 2.6 - LEDGE_L, PCB_Y1 - 2.6)]
-CELL_X1 = BX1 - SEAT_RIGHT_W - CELL_SEAT_GAP
-CELL_X0 = CELL_X1 - CELL_W
+# guard, supports and ribs follow the measured pins and cell
+GUARD_HALF_W = math.floor((PIN_ROW_SPACING / 2 - PIN_SQ / 2 - PIN_CLEAR) * 20 + 1e-6) / 20
+GUARD_Y = (PCB_Y0 + SUP_UNDER_PCB + 0.3, PCB_Y1 - SUP_UNDER_PCB - 0.3)
+GUARD_RAIL_H = GUARD_Z0 - (PIN_TIP_Z - GUARD_RAIL_COVER)
+GUARD_NOTCH_Y = CELL_FROM_FRONT + CELL_L + 1.0
+SUP_SEAT_Y = CELL_FROM_FRONT - 0.5           # front guard seat and cell stop end here
+REAR_SEAT_Y = CELL_FROM_FRONT + CELL_L + 0.5    # rear guard seat and cell stop start here
+CELL_SIDE_RIB_X = CELL_W / 2 + CELL_SIDE_PLAY   # |x| of the floor ribs beside the cell
+# rear parts stand-in: inside the pin strips
+REAR_X_INSET = up01(PCB_W / 2 - (PIN_ROW_SPACING / 2 - PIN_STRIP_W / 2)) + 0.1
+CELL_X0 = MID - CELL_W / 2
+CELL_X1 = CELL_X0 + CELL_W
 NOTCH_X = (MID - USB_NOTCH_W / 2, MID + USB_NOTCH_W / 2)
 USB_CENTRE_Z = PCB_Z1 + USB_H / 2
 NOTCH_Z = (USB_CENTRE_Z - USB_NOTCH_H / 2, USB_CENTRE_Z + USB_NOTCH_H / 2)
 
 # bezel heights, all from the board stack
 NIB_Z0 = PCB_Z1 + BTN_H + NIB_GAP
-TOE_Z0 = min(PCB_Z1 + TOE_OVER_PCB, BASE_RIM - 1.9)
+TOE_Z0 = min(PCB_Z1 + TOE_OVER_PCB, BOARD_RIM - 1.9)
 NUB_H = IY0 - NUB_Y_TIP                     # nub engagement, also the rise of each face
 NUB_WALL_TOP = TOE_Z0 + 2 * NUB_H + NUB_FLAT    # top of the nub where it crosses the wall face
 TOE_POCKET_Z = (TOE_Z0 - TOE_PLAY, NUB_WALL_TOP + TOE_PLAY)
 SNAP_HOOK_Z = (BEZEL_Z0 - SNAP_LEN, BEZEL_Z0 - SNAP_LEN + SNAP_HOOK_H)
 SNAP_POCKET_Z = (SNAP_HOOK_Z[0] - 0.2, SNAP_HOOK_Z[1] - SNAP_GAP + SNAP_PLAY)
-SNAP_RELIEF_TOP = PCB_Z1 + SNAP_RELIEF_OVER     # thin from the leg tip up to here
+SNAP_TAPER_Z0 = PCB_Z1 + SNAP_TAPER_OVER        # thin from the leg tip up to here
 LUG_Z0 = BEZEL_Z0 - LUG_DROP
 
 # switch envelope

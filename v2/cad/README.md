@@ -1,129 +1,153 @@
-# Turnkeep v2 Strip-Box Compact: CAD
+# Turnkeep v2 Strip-Box Compact: CAD, print 2
 
-CadQuery model of `../case/r3-compact/CONCEPT.md`, built to `PLAN.md` and then fixed after review. Where this file and `PLAN.md` differ, this file and `params.py` are current. Closed box 107.1 x 66.7 x 28.8 mm.
+CadQuery model of `../case/r3-compact/CONCEPT.md`, built to `PLAN.md`, then revised after the first print to `PLAN-PRINT2.md`. Where this file and a plan differ, this file and `params.py` are current. Closed box **115.8 x 66.7 x 28.8 mm** (print 1: 107.1 x 66.7 x 28.8).
 
-**Nothing has been printed. Dice, miniature, board, cell and switch are not measured, and no switch is chosen.** Every check is on the model only.
+**Print 2 is unprinted. Every check is on the model only.** Dice, miniature, board, header pins, parts under the board, cell width and length and switch are not measured, and no switch is chosen.
+
+**Confirm before printing: the battery thickness.** The recorded answer read "0.9mm"; this model takes it as 9.0 mm (`CELL_H`, third value on the `CELL_W, CELL_L, CELL_H` line).
+
+## What print 2 changes
+
+| Note | Change |
+|---|---|
+| Bezel toes broke | Toes are tapered blocks, 1.7 wide, 1.6 thick at the tip and 5.5 long at the plate (were 0.8 thick). Lugs 1.6 wide. Snap leg tapered 0.55 to 1.0 thick, 10 wide. |
+| Header pins | Board sits on end supports between the two pin rows; ledges and FR4 shelf are gone. |
+| Battery thicker | Bay for 9.0 plus 1.0 swell, printed cell guard with side rails over the pin tips, 0.4 of air above the guard, board 3.9 higher. Front and back walls are raised to 19.7 across the board bay only, with matching windows in the lid. Case height is unchanged. |
+| Side dock | The lid, turned over its back edge as the tray, snaps to the base back wall with two more pairs of 6 x 3 discs. |
+| More closure magnets | S6 and S7 on the back and front walls beside the board bay divider. Seven closure pairs. The box is 8.1 wider for S7 beside the mini and 0.6 for the dock boss. |
+
+Two hanging parts are thinner than 1.6: the snap leg (0.55 to 1.0; a 1.6 leg could not flex) and the two 0.9 ribs that rest along the board dividers (0.7 tall, continuous).
+
+## Heights (Z from the table)
+
+Cell 1.3 to 10.3 (swell to 11.3), guard 11.3 to 12.1, parts under the board 12.5 to 16.0, PCB 16.0 to 17.2, bezel top 23.6, lid felt 26.6.
 
 ## Run
 
-From this folder, in this order (a few minutes in all):
+From this folder, in this order (several minutes in all):
 
     "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B build.py
     "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B verify.py
     "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B render.py
+    "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B export_view.py
+    powershell -ExecutionPolicy Bypass -File make_plates.ps1
 
 `verify.py` reads the STLs that `build.py` wrote and exits 1 on any FAIL.
 
 | File | Holds |
 |---|---|
-| `params.py` | measured sizes and design numbers; the layout is derived |
-| `parts.py` | base, lid, bezel, shelf, dummies, magnets |
+| `params.py` | measured, assumed and design numbers; the layout is derived |
+| `parts.py` | base, lid, bezel, guard, dummies, magnets, docked tray |
 | `coupons.py`, `build.py` | coupons and exports |
 | `verify.py`, `assembly_checks.py`, `geom.py` | checks and measuring helpers |
-| `render.py` | pictures |
+| `render.py`, `export_view.py` | pictures and the comment viewer model |
+| `make_plates.ps1` | Bambu Studio plates in `out/print/` |
 
-Output in `out/`: STL in print orientation (base floor down, lid roof down, bezel outer face down), STEP in closed-box coordinates, `assembly.step`, `shelf.dxf` (0.8 FR4, cut not printed), `validation.md` and `.json`, `renders/`.
+Output in `out/`: STL in print orientation (base floor down, lid roof down, bezel outer face down, guard plate down), STEP in closed-box coordinates, `assembly.step`, `validation.md` and `.json`, `renders/`. `out/print1_stale/` holds the old print 1 plates and shelf drawing; do not print from it.
 
-## Re-cutting dice cells from measurements
+## Magnets
 
-Lay each die on a face. Measure across it as below, and its height from table to top. Change only these lines in `params.py`, then run the three scripts.
+18 discs, 6 x 3 N42: 14 closure, 4 side dock.
 
-| Die | Parameter | What to measure | Height |
+| Disc pair | X | Y | Z (faces) |
 |---|---|---|---|
-| d4 | `D4_EDGE` | edge length | `D4_H` |
-| d6 | `D6_SIDE` | side | `D6_H` |
-| d8 | `D8_TIPS` | tip to opposite tip of the solid | `D8_H` |
-| d10 | `D10_FLATS` | narrow width of the lying outline | `D10_H` |
-| d12 | `D12_FLATS` | face to opposite face | `D12_H` |
-| d20 | `D20_FLATS` | face to opposite face | `D20_H` |
-| d% | `DPCT_FLATS` | as d10 | `DPCT_H` |
+| S1 | 4.0 | 4.0 | 16.0 |
+| S2 | 20.05 | 62.7 | 16.0 |
+| S3 | 111.8 | 4.0 | 16.0 |
+| S4 | 111.8 | 62.7 | 16.0 |
+| S5 | 4.0 | 19.6 | 16.0 |
+| S6 | 57.9 | 62.7 | 16.0 |
+| S7 | 57.9 | 4.0 | 16.0 |
+| Dock left, right | 12.0, 103.8 | back face | 4.5 above the table |
 
-- Trace the lying d10 and compare with `D10_HALF` (three points, the other three are their negatives, at 14.5 flats). Its shape is an estimate; editing the flats only scales it.
-- Cells are the outline plus `DIE_CLEAR` (0.5) per side, rounded up to 0.1.
-- Strips A and B now widen by themselves (up to 6 mm) until every die is `POST_CLEAR` (0.5) from the magnet posts, so a larger die makes the box wider instead of hitting a post. The d20 and depth-limited strips make the box deeper.
+**Polarity: every base disc shows N outward, every lid disc shows S outward**, at the seam and at the dock. Glue all base discs first, each against one marked master disc. After cure, let each lid disc snap onto its base partner and glue it with the touching face showing. Do one at a time; neighbours pull.
 
-Box size for some larger dice (arithmetic sweep):
+The dock pockets open outward. The discs are held by glue in tension: roughen them and use epoxy. Calculated pull for the two dock pairs at the 0.2 face gap is about 17 N, and about 59 N for the seven closure pairs (ideal coaxial discs). Expect less in practice. Before gluing S6 and S7 try the lid with the other five; if seven is too stiff, raise `DIV_MAG_RECESS` before printing the lid.
 
-| Change | Box W x D |
-|---|---|
-| d8 tips 25 / 27 | 107.9 / 109.5 x 66.7 |
-| d10 flats 16 / 17 | 108.4 x 66.7 / 109.4 x 67.8 |
-| d% flats 16 | 108.6 x 66.7 |
-| d12 flats 20 | 108.3 x 66.7 |
-| d20 flats 22 | 107.1 x 68.3 |
+The dock is for use on a table. Do not lift the case by the tray. It docks one way only: lid turned over its back edge, against the base back wall. The USB face stays free.
 
-Once any measured input differs from CONCEPT, the CONCEPT size and bay comparisons report WARN, not FAIL.
-
-## Other measurements
-
-1. Miniature lying on its side: `MINI_W`, `MINI_L`, `MINI_H`.
-2. PCB: `PCB_L`, `PCB_W`, `PCB_T`. Glass: `GLASS_*`. Active area position against the glass.
-3. Buttons: `BTN_SPACING`, `BTN_FROM_USB`, `BTN_SIZE`, `BTN_H`, `BTN_TRAVEL`. Nibs, tongues and their strain follow.
-4. USB-C: side of the PCB, height (`USB_H`), cable plug body. The notch is centred on the connector.
-5. Rear components: `REAR_*`, and how close they come to the long edges and ends (ledges reach 0.9 under the PCB near both ends).
-6. Cell size and lead exit; JST plug reach: `CELL_*`. The rear cell rib has a 12 mm gap for leads.
-7. Switch: `SW_W`, `SW_D`, `SW_H`, then the slot (`SWITCH_*`).
-
-Board stack limit: toes, nubs, hook, lugs, pocket heights, tongue position and ledges follow the board. The toe pocket is capped under the base rim, so the PCB top can rise 0.6 in total (`PCB_T` plus `REAR_DEPTH`). Beyond that the toes would reach the PCB and verify fails.
-
-## Coupons, in print order
-
-1. `coupon_a`: S3 corner of base and lid, three of each. Ticks on the end face: 1, 2, 3 = base pocket 6.10, 6.15, 6.20 and lid 6.20, 6.25, 6.30. Measure: magnet fit, and that the thin post rings (0.68 to 0.73) printed closed. Set `MAG_POCKET_BASE_D`, `MAG_POCKET_LID_D`.
-2. `coupon_b2`: the full electronics column and whole bezel. With the real board, measure or check:
-   - the board sits on the four ledges; end play; USB against the notch;
-   - both buttons click, with no preload (`NIB_GAP` is 0.2 free travel);
-   - snap the bezel in and out **at least 10 times**, then look for whitening or cracks at the leg root. The leg must not press the PCB edge;
-   - lift at rear (should stop by about 0.1) and front (by about 0.2).
-   Its dividers lack the cross walls of the real base, so it flexes more. `coupon_b` (first 30 mm only) is a shorter test of seat, buttons and toes; it has no rear hold.
-3. Choose the switch and fit it to the coupon before the next step.
-4. `coupon_c`: trial base, cut at the rim (15.8), so every die, the mini and the cell meet their cells at full width. CONCEPT's first test print is the full base; this is nearly all of it.
-
-If the snap leg breaks, set `BEZEL_SCREWS = True` (two M2 x 6).
-
-## Print settings
-
-Features under 0.8: post rings 0.68 (lid) and 0.73 (base), snap leg 0.7 thinned to 0.5 in its lower part, button tongues 0.6 (three 0.2 layers). With a 0.4 nozzle turn on thin-wall or variable-line-width (Arachne) slicing and check the preview shows all of them.
+**Antenna:** the S6 discs sit about 3 mm from the corner of the board at its far end, where the antenna is taken to be (not confirmed). The cell also now ends 7.6 from that end (print 1: 11.6). Test Wi-Fi or Bluetooth range with the case closed and open.
 
 ## Assembly
 
-1. Put 0.3 double-sided foam tape under the cell (`CELL_PAD`). Lower the cell 2.8 left of its seat and slide it right. Tape holds it in X; ribs stop it in Y.
-2. **Switch after the cell**: lower it about 7 mm behind the front wall, slide it forward into the slot, fix with a drop of hot glue behind it. It cannot be lowered straight into place (ledges above), and fitted first it would block the cell.
-3. Shelf, then board.
-4. Bezel: raise the rear about 10 degrees, lower the toes 0.6 behind their pockets, slide them forward, swing down until the rear snaps.
+1. Glue magnets (above).
+2. **Switch first**: lower it about 7 mm behind the front wall, slide it forward into the slot under the front left support, fix with a drop of hot glue behind it.
+3. Cell, straight down onto 0.3 double-sided foam tape (`CELL_PAD`), centred between the floor ribs, leads toward the back. Run the switch lead under the rear left support and forward along the left wall, past the short floor ribs.
+4. Guard straight down, rails beside the cell, leads through its rear notch. Centre cell and guard by eye.
+5. Plug in, then the board straight down, a pin row each side of the guard.
+6. Bezel: raise the rear about 10 degrees, lower the toes 0.6 behind their pockets, slide them forward, swing down until the rear snaps. Do not pry the snap leg against the board.
+
+## Print settings
+
+Bambu A1 mini, 0.4 nozzle, PLA Matte, 0.20 layers, no supports. The plates carry 220 C, Arachne, supports off, and 4 walls on the bezel plate. **Check these after opening, because reselecting a preset in Bambu Studio puts walls back to Classic.** The plates say "Cool Plate": pick the plate that is on the printer. Check the preview shows the post rings (0.67 to 0.72), guard rails 0.65, button tongues 0.6 and the snap leg (0.55 in its lower part). Use less fan for the bezel. Paint the seam away from both back walls. Layers cross the toes and the snap leg.
+
+If the bezel does not click, run a blade along the ceiling of the snap pocket in the back wall. If a dock disc will not enter, set `DOCK_POCKET_D = 6.3` and rebuild.
+
+## Plates, in print order
+
+| Plate | Test |
+|---|---|
+| `1_coupon_a_magnet_station` | S3 corner of base and lid, three pocket sizes (ticks 1, 2, 3 = base 6.10, 6.15, 6.20 and lid 6.20, 6.25, 6.30). |
+| `2_coupon_b_electronics` | `coupon_b2` (full electronics column and whole bezel), `coupon_b` (first 30 mm), guard. With the real board, cell and switch: pins clear the guard and supports; board sits level; lead fits; both buttons click with no preload, also with the board pushed to each side; snap the bezel in and out at least 10 times and look for whitening at the leg root and toes. |
+| `3_coupon_c_fit_tray` | Trial base cut at 15.8. Dice and mini fit, in plan. |
+| `4_coupon_dock` | Right rear corner of base and lid: discs enter, the two pieces snap back to back. |
+| `5_case_base_lid` | The case. |
+| `6_case_bezel_x2_guard` | Two bezels (flex one first) and the guard. |
+
+If the bezel snap fails, `BEZEL_SCREWS = True` (two M2 x 6; the screw boss moved clear of S6; the full checks and renders were not run with it on).
+
+## Measure before trusting the model
+
+| What | Parameter | Assumed |
+|---|---|---|
+| Cell thickness, width, length | `CELL_H`, `CELL_W`, `CELL_L` | 9.0, 20, 50 |
+| Tallest part under the PCB, JST plug fitted | `REAR_DEPTH` | 3.5, plus 0.4 air (`GUARD_AIR`) |
+| Pin row spacing | `PIN_ROW_SPACING` | 22.86. With a 20 wide cell the railed guard needs at least 22.84 (rail 0.2 from the cell, 0.25 from the pins). Below that, use a flat guard with no rails. |
+| Pin tip below PCB, strip height | `PIN_TIP`, `PIN_STRIP_H` | 8.5, 2.5 |
+| Pin position along the board | (none: full length kept clear underneath) | the viewer and renders draw 12 pins centred; the reset slot is clear of the strips only if so |
+| Solder joints on the display side | `PIN_JOINT_H`, `PIN_JOINT_FROM_USB` | 1.5 high, none nearer than 5.0 to the USB end. A joint nearer than that may touch a toe. |
+| PCB underside at each end | `SUP_X`, `SUP_UNDER_PCB` | bare for 1.5 from each end, 6.5 to 9.5 from the centre line |
+| Glass start, buttons | `GLASS_FROM_USB`, `BTN_*` | as print 1. Glass nearer than 5.6 to the PCB end needs a shorter toe root. |
+| Dice and mini | as before | |
+
+Guard width and rails, support seats, rear notch and floor ribs follow the cell and pin numbers. Rerun `verify.py` after any change: a cell and pin spacing that cannot work together shows as a FAIL.
+
+Dice: change `D4_EDGE`, `D6_SIDE`, `D8_TIPS`, `D10_FLATS`, `D12_FLATS`, `D20_FLATS`, `DPCT_FLATS` and the matching `_H`, then rerun. Strips widen by themselves until each die is 0.5 from the posts. The dock boss to dice distance is checked, not solved.
 
 ## Warnings from verify.py
 
-- Bezel volume 0.78 cm3 against the concept's 1.5 (-48 percent). The concept figure was an estimate; the window removes most of the plate. Geometry was not tuned to match.
+- Three CONCEPT comparisons (box, bezel top 23.6, bay table): print 2 departs from the concept on purpose.
+- Peeling the lid about its left rim, post S7 brushes the top front corner of the miniature stand-in (1.21 mm3). Peeling about the back rim, the lid front wall meets its top front edge (up to 21 mm3 at 6 degrees). The stand-in is a full block and the mini lies loose, so a real one should move or miss. Lifting the lid straight off is clear.
+- Base 26.0, lid 20.0, bezel 0.85 cm3 against concept estimates 22.7, 18.0, 1.5. Geometry is not tuned to match.
+- Snap leg pried against the board: 1.02 percent strain against a 1.0 working limit (0.75 free gap). The swing window allows 0.88, which is 1.2 percent.
 
-## Deviations from CONCEPT
+## Deviations from the print 2 plans and costs
 
-None changes the overall size.
-
-| Item | CONCEPT or PLAN | Now | Why |
+| Item | Plan | Now | Why |
 |---|---|---|---|
-| `TOE_W` | 4.0 | 1.9 | A 4.0 toe sits beside a button and the bezel could not go in. |
-| Toe and nub | Z 13.9, one 45 degree face | Z 13.7, both faces 45 degrees | The flat holding face printed unsupported. |
-| Snap leg | straight, 0.8 | 0.7, lower part 0.5, root gusset 0.6, offset 0.2 inward above the rim | Room to pass the PCB edge; lid wall clearance; root strength. |
-| `SNAP_HOOK`, `SNAP_GAP` | 0.7, 0.3 | 0.55, 0.25 | Same. Engagement is 0.3, the minimum. |
-| Snap pocket roof | 10.4 | 10.05 | Rear of the bezel could lift 0.45. |
-| Bezel end gaps | 0.3 | 0.45 | The divider tabs (0.3) locate the lid, not the bezel. |
-| Button tongues | 0.8 thick, 4.0 centre strip, 0.3 gap | 0.6, 2.0, 0.2 | Strain per press 1.3 percent down to 0.62. |
-| Cell and shelf | not held in Y | rear ribs, shelf stops, a left nub, foam tape | Cell could slide 13 mm. |
-| Switch | slot only | rail, envelope, assembly step | See not verified. |
-| S5 corner | | small void filled | Sealed cavity. |
-| Screw option | boss 1.9 off the walls | strip B boss 1.5 off | Left a sealed sliver. |
-| Divider at S5 | boss hole only | also cut to the end wall above the rim | Thin spike. |
-| Board, window | `drawing.svg` | see `PLAN.md` decisions | Buttons 2.3 in, glass 6.66 in, window 23.2 wide, cell moved 0.1, ledges and end stops, pockets 6.15 and 6.25, reset slot, no finger scallops. |
+| Toe width | 1.9 | 1.7 | 1.9 hit a button when the board sat 0.3 off centre. |
+| Air above the guard | none | 0.4 | The guard must not be lifted by the board's parts. |
+| Guard | square edges | 0.4 chamfer on the top side edges | First-layer spread and pin lead-in. |
+| Floor ribs by the cell | 0.3 from the cell | 0.15 | Cell and board off centre in opposite directions could jam pins on the guard. |
+| Rear left support | column | 45 degree corbel, left ribs 1.8 short of the divider | The cell lead had no way to the switch. The cell is now stopped toward the back on the right side only. |
+| Mini fence | solid | notched at the reset slot | It blocked the reset tool. |
+| Dock boss top | 8.4 | 8.7 | Only 0.5 of plastic over the pocket. |
+| Raised dividers | 0.3 slot at the raised walls | joined | A 0.3 slot strings or half welds. |
+| Snap leg dogleg | starts 0.1 above the raised wall | 0.1 below it (`SNAP_JOG_Z`) | Was 0.35 from the lid; now 0.45. |
+| `MINI_CORNER_FREE` | optional narrower box | not built | The mini is modelled as a full block. About 8 mm of width could come back if the real one leaves the front right corner of its bay empty. |
+| `D8_GIVE` | fixed 1.1 | 1.1, limited by the spare depth | Larger dice would otherwise overfill the d8 cell. |
+| Viewer group id | | the guard keeps the id `shelf` | The viewer uses it. |
+
+Rim depth of the docked tray over its felt: 10.4, **6.5** across the two 29.4 lid windows, **4.3** across the 13 mm USB notch on the far side. A rolling die can escape there.
 
 ## Not verified
 
-- No print, fit, warp, heat, shake, magnet pull or thumb-force test.
-- **The switch is not chosen.** `SW_*` is a placeholder body 5.0 x 4.0 x 4.5 with no actuator or pins. Check the real part fits it, that its actuator reaches through the 1.6 wall, and that its wires clear the shelf.
-- The snap window is a 2D model: a smooth cantilever, rigid board, no print tolerance. It is 0.22 with the board 0.2 back. Coupon b2 with the real board decides it.
-- Strain figures are smooth-beam values; printed outer face down, layer lines cross the snap leg.
-- The toe search is in cross section.
-- Cell leads, JST plug and USB cable body are not modelled.
+- No print, fit, warp, heat, shake, magnet pull or thumb force test of print 2.
+- Whether the print 1 rear snap leg survived is unknown. Modelled peak strain is 0.68 percent at the 0.50 deflection needed; smooth beam estimate, layers cross the leg.
+- The front hook strength is limited by the thin plate strip beside each button slot (about 2.5 N per toe at an assumed 30 MPa), not by the toe itself. It is still well above the print 1 toe (about 0.9 N).
+- The snap window is a 2D model: 0.40 nominal, 0.22 with the board fully back. Print tolerance could use up the latter.
+- **The switch is not chosen.** Its body is a placeholder with no actuator, pins or wires.
+- The guard is located by the cell, the pins and the end supports only. JST plug, cell leads and USB cable body are not modelled; the lead route is checked as a 1.8 square path.
+- Guard rails (0.65) and the 2D toe insertion search are untested on a real printer.
+- The plates are arranged and preset, not sliced.
 - Window shows glass border lengthwise; the active area position is unknown.
-- `BEZEL_SCREWS = True` passes the checks but its renders have not been looked at.
-- Peeling the lid about the back rim may brush the miniature; open it from the scoop.
-- Reset slot needs the lid and mini out and a bent clip; its position comes from v1.
