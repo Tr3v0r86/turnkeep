@@ -72,7 +72,7 @@ Remove: `LEDGE_*`, `SEAT_*`, `CELL_RIB_*`, `SHELF_STOP_*`, `CELL_NUB_Y`, `CELL_D
 
 Update fixed values: rim probes, bezel top 19.7, toe and snap wall probe heights (+3.5), `nominal_inputs`, shelf stops, `cell_path`. In `assembly_checks.py`, `toe_insertion` uses `BOARD_RIM`.
 
-**Run now, scratch mock only** (`C:/Users/trevo/AppData/Local/Temp/claude/s/197813866569/scratchpad/print2/mock.py`; full-length pin rows, print 1 bezel): base and lid each one valid solid; static overlaps 0; board, guard, cell, switch, lid lift and peel paths 0; a 0.35 lid shift meets base before bezel; toe path found; snap window 0.40 nominal, 0.22 with board back; base 23.2 cm3, guard 1.3.
+**Run now, scratch mock only** (`a scratch script, mock.py`; full-length pin rows, print 1 bezel): base and lid each one valid solid; static overlaps 0; board, guard, cell, switch, lid lift and peel paths 0; a 0.35 lid shift meets base before bezel; toe path found; snap window 0.40 nominal, 0.22 with board back; base 23.2 cm3, guard 1.3.
 
 ## 5. Reconcile with other areas
 

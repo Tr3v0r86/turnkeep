@@ -96,7 +96,7 @@ Keep `SNAP_RELIEF_TOP` (rename `SNAP_TAPER_Z0`), `SNAP_LEN`, `NUB_*`, `TOE_W`. `
 
 Rewrite `snap_strain` and the root gusset probe. Move the fixed Z 14.5 and 9.5 wall probes onto the pocket heights.
 
-**Run now** (`b_final.py`, `b_strain.py` in `C:/Users/trevo/AppData/Local/Temp/claude/s/197813866569/scratchpad/print2`): the full geometry above, at print 1 heights, whose relations plan A keeps. One valid solid, 0.86 cm3; overlap with base and board 0; both insertion searches pass; window 0.40 and 0.22; swing needs 0.50; body swing 0; front lift stopped. **Not run:** plan A's raised geometry, pins, overhangs.
+**Run now** (`b_final.py`, `b_strain.py` in a scratch folder): the full geometry above, at print 1 heights, whose relations plan A keeps. One valid solid, 0.86 cm3; overlap with base and board 0; both insertion searches pass; window 0.40 and 0.22; swing needs 0.50; body swing 0; front lift stopped. **Not run:** plan A's raised geometry, pins, overhangs.
 
 ## 5. Reconcile
 

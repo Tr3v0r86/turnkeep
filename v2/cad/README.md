@@ -31,10 +31,10 @@ Cell 1.3 to 10.3 (swell to 11.3), guard 11.3 to 12.1, parts under the board 12.5
 
 From this folder, in this order (several minutes in all):
 
-    "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B build.py
-    "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B verify.py
-    "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B render.py
-    "C:/Users/trevo/.venvs/turnkeep-cad/Scripts/python.exe" -B export_view.py
+    python -B build.py
+    python -B verify.py
+    python -B render.py
+    python -B export_view.py
     powershell -ExecutionPolicy Bypass -File make_plates.ps1
 
 `verify.py` reads the STLs that `build.py` wrote and exits 1 on any FAIL.
