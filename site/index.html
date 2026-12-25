@@ -1,10 +1,458 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turnkeep — an open-source character case</title><meta name="description" content="Build an offline character case. Download editable CAD, printable parts, firmware and wrap patterns, with an honest prototype build guide."><meta name="theme-color" content="#183b46"><style>
-@font-face{font-family:"Bricolage Grotesque";src:url(assets/bricolage.ttf);font-weight:100 900;font-display:swap}@font-face{font-family:"IBM Plex Mono";src:url(assets/mono.ttf);font-weight:400;font-display:swap}.stage img{width:100%;display:block;border-radius:12px}.stage{margin:0 -20px 0 10px}.hero-grid{grid-template-columns:36% 64%}.light a:visited{color:#765069}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnkeep v2: a pocket character case</title>
+<meta name="description" content="Turnkeep v2 is a small printed magnetic case for one tabletop character: seven dice, a mini and a screen that tracks health and rests. Load a character from a free web app.">
+<meta name="theme-color" content="#183b46">
+<link rel="stylesheet" href="art-direction.css">
+<script src="mobile.js" defer></script>
+<script src="product-view.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="proposal">Open hardware · Version 2 in build · Maker release, not a finished product</div>
+<div class="wrap">
+<header>
+<a class="mark" href="#main"><span aria-hidden="true"></span>Turnkeep</a>
+<details class="mobile-fold mobile-menu" open>
+<summary>Menu</summary>
+<nav aria-label="Page">
+<a href="#case">The case</a>
+<a href="#interface">The interface</a>
+<a href="#app">Load a character</a>
+<a href="#coming">Coming</a>
+<a href="./app/">Open the web app</a>
+</nav>
+</details>
+</header>
+</div>
 
-:root{--felt:#183b46;--deep:#102a33;--ivory:#f0f1e8;--brass:#e2b96f;--ink:#17323b;--muted:#b7cdd0}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--felt);color:var(--ivory);font:18px/1.55 'Bricolage Grotesque',sans-serif}a{color:inherit;text-underline-offset:5px}a:visited{color:#e9c7db}button{font:inherit;cursor:pointer}button,a{touch-action:manipulation}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #edb653;outline-offset:5px}.skip{position:absolute;left:16px;top:-80px;background:var(--ivory);color:var(--ink);padding:12px}.skip:focus{top:40px;z-index:10}.proposal{padding:8px 24px;background:#e2b96f;color:#17323b;text-align:center;font-size:16px}.wrap{max-width:1400px;margin:auto;padding:0 64px}header{display:flex;justify-content:space-between;align-items:center;gap:32px;padding:27px 0}.mark{font-size:26px;font-weight:700;text-decoration:none;letter-spacing:-1px}.mark span{display:inline-block;border:2px solid var(--brass);width:23px;height:23px;transform:rotate(-8deg);vertical-align:-2px;margin-right:12px;border-radius:3px 3px 8px 3px}nav{display:flex;gap:30px;flex-wrap:wrap}nav a{text-decoration:none;font-size:17px}nav a:hover{text-decoration:underline}.hero{padding:28px 0 48px;position:relative}.hero h1{font-size:clamp(78px,13vw,178px);font-weight:600;letter-spacing:-.045em;line-height:1;margin:0 0 26px}.hero-grid{display:grid;grid-template-columns:36% 64%;align-items:center;gap:0}.intro{position:relative;z-index:1}.intro h2{font-size:clamp(32px,3.2vw,45px);font-weight:500;line-height:1.15;letter-spacing:-1.8px;margin:0 0 22px;max-width:400px}.intro p{color:var(--muted);max-width:365px}.actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:28px}.button{display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:12px 23px;background:var(--brass);color:var(--ink)!important;text-decoration:none;border:0;border-radius:4px;font-weight:600}.quiet{min-height:44px;display:inline-flex;align-items:center}.stage{margin:-55px -35px -10px -35px;position:relative}.stage svg{width:100%;display:block}.caption{font-size:16px;color:var(--muted);margin-top:8px}.stage .caption{text-align:right;margin-right:30px}.status{display:flex;gap:15px;border-top:1px solid #52717b;padding-top:23px;margin-top:30px;align-items:baseline;font-size:16px}.status strong{color:var(--brass);white-space:nowrap}.status p{margin:0;color:var(--muted);max-width:820px}.light{background:var(--ivory);color:var(--ink)}.section{padding:90px 0}.section h2{font-size:clamp(36px,4.3vw,62px);font-weight:500;line-height:1.1;letter-spacing:-2px;margin:0 0 25px}.section p{max-width:65ch}.section-head{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:45px}.section-head p{max-width:440px;margin:0}.explore-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:70px;align-items:start}.part-visual{background:#e0e7e6;border-radius:20px 20px 90px 20px;padding:18px}.part-visual img{width:100%;mix-blend-mode:multiply}.light .caption{color:#415f67}.part-list{list-style:none;padding:0;margin:0}.part-list li{padding:22px 0;border-bottom:1px solid #b6c7c9}.part-list h3{font-size:25px;margin:0 0 8px;line-height:1.15;font-weight:600}.part-list p{margin:0;color:#415f67}.count{font-family:'IBM Plex Mono',monospace;font-size:16px;color:#4b6770}.screen-row{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;padding:75px 0 20px}.screen{background:#091f28;border:10px solid #315560;box-shadow:0 20px 0 #112e38;border-radius:24px;padding:35px 25px}.screen img{width:100%;image-rendering:pixelated;display:block}.screen-copy h3{font-size:32px;line-height:1.15;margin:0}.screen-copy p{color:var(--muted)}.current{color:var(--brass);font-size:16px}.subnav{display:flex;flex-wrap:wrap;gap:12px 25px;margin:30px 0 45px;font-size:17px}.subnav a{min-height:44px;display:flex;align-items:center}.guide-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:80px}.guide-grid h3{font-size:30px;line-height:1.2;margin:0 0 20px}.facts{margin:0}.facts div{display:grid;grid-template-columns:1fr 1.15fr;padding:14px 0;border-top:1px solid #b6c7c9;gap:18px}.facts dt{color:#415f67}.facts dd{margin:0}.mono{font-family:'IBM Plex Mono',monospace;font-size:16px}.note{background:#d9e2de;padding:24px;margin-top:28px;border-radius:5px}.note p{margin:6px 0}.steps{padding-left:25px}.steps li{padding:0 0 26px 10px}.steps strong{display:block;font-size:22px}.steps p{margin:8px 0}.build-appendix{margin-top:45px;border-top:1px solid #b6c7c9}.build-appendix summary{padding:20px 0;cursor:pointer;font-size:21px}.file-choice{display:grid;grid-template-columns:1fr 1fr;gap:0;border-block:1px solid #607b82;margin:40px 0}.file-choice article{padding:35px 35px 35px 0}.file-choice article+article{border-left:1px solid #607b82;padding-left:40px}.file-choice h3{font-size:29px;margin:0 0 10px}.file-choice p{color:var(--muted)}.pending{font-size:16px;color:var(--brass)}.files-table{width:100%;border-collapse:collapse}.files-table td,.files-table th{text-align:left;padding:18px 12px 18px 0;border-bottom:1px solid #52717b}.files-table th{font-weight:500;color:var(--muted)}.files-table td:first-child{font-weight:600}.files-table td:last-child{color:var(--brass)}.license-row{display:flex;gap:20px;justify-content:space-between;padding-top:30px;flex-wrap:wrap}.license-row p{font-size:16px;color:var(--muted);margin:0}.journal{display:grid;grid-template-columns:1fr 1.25fr;gap:80px}.journal article{padding:24px 0;border-top:1px solid #b6c7c9}.journal article:first-child{padding-top:0;border-top:0}.journal h3{font-size:28px;margin:6px 0}.journal article p{margin:8px 0;color:#415f67}.journal time{font-size:16px;color:#415f67}.source{background:#dbe5df;padding:35px;border-radius:8px;margin-top:35px}.source h3{margin:0;font-size:27px}.source p{margin:8px 0}.footer{background:var(--deep);padding:40px 0}.footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer p{font-size:16px;color:var(--muted);margin:0}.light a:visited{color:#765069}details[open] summary{font-weight:600}svg text{font-family:'Bricolage Grotesque',sans-serif}.preview-note{font-size:16px;max-width:75ch;color:var(--muted)}@media(max-width:900px){.wrap{padding:0 28px}header{align-items:start}.hero-grid{grid-template-columns:1fr}.intro{max-width:600px}.intro h2,.intro p{max-width:550px}.stage{margin:0}.hero h1{font-size:clamp(70px,17vw,135px)}.explore-grid,.screen-row,.guide-grid,.journal{gap:35px}.section-head{display:block}.section-head p{max-width:650px}.status{display:block}.status strong{display:block;margin-bottom:8px}.stage .caption{text-align:left}.section{padding:64px 0}}@media(max-width:640px){.wrap{padding:0 22px}header{display:block;padding:23px 0}nav{gap:8px 20px;margin-top:14px}nav a{display:inline-flex;align-items:center;min-height:44px}.hero{padding-top:8px}.hero h1{margin-bottom:22px}.intro h2{font-size:32px}.hero-grid .stage{grid-row:1}.stage{margin:0 -12px 20px}.explore-grid,.screen-row,.guide-grid,.journal,.file-choice{grid-template-columns:1fr}.screen-row{padding-top:60px}.section h2{letter-spacing:-1.5px}.section-head{margin-bottom:30px}.file-choice article,.file-choice article+article{padding:28px 0;border-left:0}.file-choice article+article{border-top:1px solid #607b82}.files-table thead{display:none}.files-table tr{display:block;padding:18px 0;border-bottom:1px solid #52717b}.files-table td{display:block;border:0;padding:3px 0;overflow-wrap:anywhere}.files-table td[data-label]::before{content:attr(data-label) ': ';color:var(--muted)}.facts div{grid-template-columns:1fr;gap:3px}.screen{padding:20px 14px}.journal{gap:30px}.section{padding:55px 0}.proposal{text-align:left}.source{padding:22px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-.hero-grid>*{min-width:0}.stage img{max-width:100%;height:auto}.part-visual img{height:auto}.stage{margin:0 0 0 20px}@media(max-width:900px){.stage{margin:0 0 20px}}.setup-invite{padding:32px;background:#dce5df;border-radius:16px;align-self:start}.qr-frame{display:inline-block;background:white;padding:14px;border-radius:8px}.qr-frame img{display:block}.setup-invite .caption{color:#415f67}.concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}.concept-grid figure{margin:0}.concept-grid img{width:100%;height:auto;border-radius:12px}.concept-grid h3{font-size:30px;margin:24px 0 10px}.concept-grid p{color:var(--muted)}.materials{border-collapse:collapse;width:100%;font-size:16px}.materials td,.materials th{text-align:left;vertical-align:top;border-bottom:1px solid #b6c7c9;padding:18px 14px 18px 0}.materials a{display:inline-block;min-height:44px}.materials-scroll{overflow-x:auto}.source hr{border:0;border-top:1px solid #a4b7b0;margin:25px 0}@media(max-width:640px){.concept-grid{grid-template-columns:1fr;gap:45px}.setup-invite{padding:24px}.materials thead{display:none}.materials tr{display:block;border-bottom:1px solid #b6c7c9;padding:16px 0}.materials td,.materials th{display:block;border:0;padding:4px 0}}.round-study{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin:65px 0 35px}.round-study img{width:100%;height:auto;border-radius:12px}.round-study h3{font-size:30px}.round-study p{color:var(--muted)}.roadmap{list-style:none;padding:0;margin:0}.roadmap li{display:grid;grid-template-columns:65px 1fr 220px;gap:30px;padding:28px 0;border-top:1px solid #b6c7c9}.roadmap h3{font-size:29px;line-height:1.15;margin:0 0 10px}.roadmap p{margin:0;color:#415f67;max-width:60ch}.road-number{font-size:24px;color:#607c80}.road-status{font-size:16px;color:#415f67;padding-top:4px}@media(max-width:640px){.round-study{grid-template-columns:1fr;gap:12px}.roadmap li{grid-template-columns:35px 1fr;gap:16px}.road-status{grid-column:2}.roadmap h3{font-size:25px}}</style><link rel="stylesheet" href="art-direction.css"><script src="mobile.js" defer></script><script src="product-view.js" defer></script></head><body><a class="skip" href="#main">Skip to content</a><div class="proposal">Open hardware · Experimental maker release · v0.1.0-prototype.6</div><div class="wrap"><header><a class="mark" href="#main"><span aria-hidden="true"></span>Turnkeep</a><details class="mobile-fold mobile-menu" open><summary>Menu</summary><nav aria-label="Project"><a href="#case">The case</a><a href="#build">Build</a><a href="setup.html">Setup demo</a><a href="#files">Files</a><a href="#roadmap">Roadmap</a><a href="#source">Source</a></nav></details></header></div><main id="main"><div class="wrap"><section class="hero" id="case"><h1>Turnkeep</h1><div class="hero-grid"><div class="intro"><h2>Bring the game<br> back to the table.</h2><p>Real dice. Paper notes. Offline character tracking, built into your case.</p><div class="actions"><a class="button" href="setup.html">Try the phone setup</a><a class="quiet" href="#build">Build this prototype</a></div><p class="caption">Open source. Free forever.</p></div><figure class="stage" data-product-stage><svg class="product-art" viewBox="0 0 800 640" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="410" cy="300" r="265" stroke-dasharray="3 12"/><path d="M75 110h90m-45-45v90M635 505h90m-45-45v90M680 110l-35 20v40l35 20 35-20v-40zM680 110v80m-35-60 70 40m0-40-70 40"/><path d="M20 370C80 190 160 330 200 150S440 70 500 85 690 80 775 215" stroke-dasharray="5 8"/><path d="M100 570h175m330-465h120"/></g></svg><img src="assets/product-hero.png" width="2100" height="1600" alt="Actual Turnkeep CAD model, open and docked, with the real firmware screen"><div class="view-controls" role="group" aria-label="Product view"><button type="button" aria-pressed="true" data-image="assets/product-hero.png" data-alt="Actual Turnkeep CAD model open with the real firmware screen" data-caption="Actual CAD + actual firmware UI. Rendered materials are illustrative.">Open case</button><button type="button" aria-pressed="false" data-image="assets/product-closed.png" data-alt="Actual Turnkeep CAD model with its lid closed" data-caption="The same CAD assembly, packed for the next session.">Packed</button><button type="button" aria-pressed="false" data-image="assets/product-exploded.png" data-alt="Exploded view of the actual Turnkeep CAD parts" data-caption="Actual parts, separated for inspection. Exploded offsets are illustrative.">Exploded</button><button type="button" aria-pressed="false" data-image="assets/kit-layout.png" data-alt="Turnkeep parts layout: actual CAD case and screen parts with illustrative ESP32 board, LiPo, fasteners, magnets, felt and leather" data-caption="Example parts layout. Actual CAD and UI; purchased components illustrative. Kit contents not final.">Part list</button></div><figcaption class="caption" data-view-caption aria-live="polite">Actual CAD + actual firmware UI. Rendered materials are illustrative.</figcaption></figure></div><aside class="status"><strong>Prototype in progress</strong><p>Offline tracking works today. Phone import and sync are still prototypes.</p></aside></section></div>
-<section class="section light" id="inside"><div class="wrap"><div class="section-head"><h2>Open it.<br> Understand it.</h2><p>Dice, miniature, pen. Everything at the table, in one case.</p></div><div class="explore-grid"><figure style="margin:0"><div class="part-visual"><img loading="lazy" src="assets/module.png" width="1800" height="1400" alt="CAD exploded view of the original v0.3 faceplate, buttons, insulating supports and adjustable rear carrier; electronics omitted"></div><figcaption class="caption">Current v0.3 screen module • Original parts, electronics omitted • Physical fit pending</figcaption></figure><details class="mobile-fold" open><summary>Explore the case details</summary><ol class="part-list"><li><span class="count">The lid</span><h3>Pack away. Dock for play.</h3><p>The removable lid flips into a magnetically docked rolling tray. Both pieces rest on the table.</p></li><li><span class="count">The interior</span><h3>Dice, a miniature, a pen.</h3><p>Seven dice pockets and dedicated storage. Check the pocket dimensions against your own pieces.</p></li><li><span class="count">The display corner</span><h3>Made to be opened again.</h3><p>A removable faceplate and four adjustable insulating supports keep the electronics serviceable.</p></li><li><span class="count">The finish</span><h3>Two pieces. Your finish.</h3><p>Connected wrap patterns cover the lid and base. The screen surround stays painted.</p></li></ol></details></div><details class="build-appendix"><summary>Look closer: closed case and exploded parts</summary><div class="concept-grid"><figure><img src="assets/closed.png" width="1800" height="1400" loading="lazy" alt="Actual CAD geometry of the current Turnkeep case closed"><figcaption>Closed case · Current geometry, electronics omitted</figcaption></figure><figure><img src="assets/exploded.png" width="1800" height="1400" loading="lazy" alt="Exploded CAD view of the current body, L-shaped lid and screen module"><figcaption>Every original part · Exploded spacing is illustrative</figcaption></figure></div><p><a href="https://github.com/Tr3v0r86/turnkeep/blob/main/hardware/case-assembly.step">Download the editable current-case STEP</a></p></details></div></section>
-<section class="section"><div class="wrap"><div class="screen-row"><div class="screen"><img loading="lazy" src="assets/screen.png" width="320" height="170" alt="Actual simulator view of synthetic character Mara Vale: 40 of 40 hit points, AC 18, slots 3 of 3, surge 1 of 1"></div><div class="screen-copy"><span class="current">Working prototype firmware</span><h2 style="margin-top:12px">Less scrolling.<br> More playing.</h2><p>Two buttons for health, actions and resources. Works offline; keeps your counters through sleep.</p><p class="caption">Actual simulator capture using a synthetic character. Phone setup is planned; battery runtime has not been measured.</p></div></div></div></section>
-<section class="section light" id="setup"><div class="wrap"><div class="section-head"><h2>Prep on your phone.<br> Play at the table.</h2><p>Import before play. Sync after. Try the setup concept.</p></div><div class="guide-grid"><div><details class="mobile-fold" open><summary>How setup will work</summary><ol class="steps"><li><strong>Boot. Scan. Connect.</strong><p>The proposed setup screen shows a QR code. Your phone opens a local pairing flow for your Turnkeep.</p></li><li><strong>Bring your character.</strong><p>Paste a D&amp;D Beyond character link or photograph your paper sheet. Review the important fields before anything reaches the box.</p></li><li><strong>Play at the table.</strong><p>Put the phone away. Keep real dice and paper in the game; let Turnkeep track the small things.</p></li><li><strong>Keep the story moving.</strong><p>After the session, export changes. When you level up, review an updated sheet and replace the character on the device.</p></li></ol></details></div><div class="setup-invite"><div class="qr-frame"><img src="assets/setup-qr.svg" width="190" height="190" alt="QR code linking to the Turnkeep phone setup demonstration"></div><h3>Try the setup demo.</h3><p>Open here, or scan from another device.</p><a class="button" href="setup.html">Open the setup prototype</a><p class="caption">Sample character only. Beyond import, photo recognition and device sync are not connected yet.</p></div></div></div></section><section class="section light" id="build"><div class="wrap"><div class="section-head"><h2>Make your own.</h2><p>Print, assemble, finish. Start with the fit checks: this is experimental hardware.</p></div><nav class="subnav" aria-label="Build guide"><a href="#before">Before you start</a><a href="#steps">Print and finish</a><a href="#assembly">Assemble and power</a><a href="#recovery">Use and recover</a></nav><details class="mobile-fold" open><summary>Specifications and build steps</summary><div class="guide-grid"><div id="before"><h3>The prototype at a glance</h3><dl class="facts"><div><dt>Bare shell</dt><dd><span class="mono">166 × 110 × 36 mm</span><br> Nominal v0.2 geometry</dd></div><div><dt>Display</dt><dd>1.9-inch T-Display-S3<br> <span class="mono">320 × 170 · non-touch</span></dd></div><div><dt>Controls</dt><dd>Two front buttons</dd></div><div><dt>Measured board memory</dt><dd>16 MB flash<br> 8 MB PSRAM</dd></div><div><dt>Current matched parts</dt><dd>v0.2 body and lid<br> v0.3 screen module</dd></div><div><dt>Runtime / finished mass</dt><dd>Not yet measured</dd></div></dl><div class="note"><strong>Before you buy parts</strong><p>Check the exact board, battery connector and polarity. Use the hardware bill of materials. Battery model, capacity, polarity and supplier pricing still require your own verification.</p></div></div><div id="steps"><h3>From files to first fit</h3><ol class="steps"><li><strong>Choose a matched file set</strong><p>Building from scratch and repairing an existing case use different packages. Keep each set together.</p></li><li><strong>Print the fit checks first</strong><p>Test your inserts, magnets and moving parts before committing to a full print.</p></li><li><strong>Dry-fit the screen module</strong><p>Confirm seating and independent button movement. Never use the screws to bend the board into place.</p></li><li><strong>Finish after fit passes</strong><p>Trial-fit the two exterior paper nets at 100% scale, then test a scrap of the actual covering material.</p></li></ol><a class="button" href="#files">See the release contents</a><p><a href="#materials">Find materials on AliExpress</a></p></div></div></details><div class="build-appendix"><details id="assembly"><summary>Assembly and power: the critical checks</summary><p>Install heat-set inserts with electronics and battery removed. Support-adjustment screws push insulating tips; metal must not touch the PCB. Stop at first light contact. Preserve USB and removable-deck service access. Sleep is software sleep, not battery disconnection.</p><p><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware">Read the hardware assembly guide and bill of materials</a> before printing or powering the case.</p></details><details id="materials"><summary>Materials and sourcing</summary><p>These links search AliExpress for each specification. Listings, variants, prices and shipping change; no seller or exact listing has been qualified. Check dimensions and quantities before ordering. No affiliate links.</p><div class="materials-scroll"><table class="materials"><caption>Full-build bill of materials</caption><thead><tr><th>Material</th><th>Quantity / size</th><th>Check before buying</th><th>Source</th></tr></thead><tbody><tr><th scope="row">LilyGo T-Display-S3</th><td>1 · 1.9-inch ST7789, non-touch</td><td>Choose the original non-touch version, not AMOLED, Pro or a different panel.</td><td><a href="https://www.aliexpress.com/w/wholesale-lilygo-t-display-s3-1.9-st7789-non-touch.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">Protected LiPo battery</th><td>1 · envelope ≤57 × 39 × 8 mm</td><td>Exact cell, connector and polarity are not selected. Measure and verify against your board before ordering.</td><td><a href="https://www.aliexpress.com/w/wholesale-3.7v-protected-lithium-polymer-battery.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">M2 heat-set inserts</th><td>12 · length 4 mm, outer diameter 3.2 mm</td><td>Eight module inserts plus four body inserts.</td><td><a href="https://www.aliexpress.com/w/wholesale-m2-heat-set-insert-4mm-3.2mm.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">M2 × 8 mm screws</th><td>8</td><td>Four case fasteners plus four support adjusters.</td><td><a href="https://www.aliexpress.com/w/wholesale-m2-8mm-pan-head-screws.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">M2 × 10 mm screws</th><td>4</td><td>Carrier mounts.</td><td><a href="https://www.aliexpress.com/w/wholesale-m2-10mm-pan-head-screws.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">6 × 2 mm disc magnets</th><td>10</td><td>Closure and docking; dry-fit polarity before gluing.</td><td><a href="https://www.aliexpress.com/w/wholesale-6x2mm-neodymium-disc-magnets.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">3 × 2 mm disc magnets</th><td>6</td><td>Closure magnets.</td><td><a href="https://www.aliexpress.com/w/wholesale-3x2mm-neodymium-disc-magnets.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">PLA / PLA Matte</th><td>1 spool · 1.75 mm</td><td>Printer/material tolerances need coupon testing.</td><td><a href="https://www.aliexpress.com/w/wholesale-1.75mm-pla-matte-filament.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">Felt</th><td>2 mm sheet</td><td>Pocket floors; editable templates included.</td><td><a href="https://www.aliexpress.com/w/wholesale-2mm-felt-sheet.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">Exterior PVC covering</th><td>Optional · 1 mm sheet</td><td>Two-piece exterior pattern is provisional; trial-fit paper first.</td><td><a href="https://www.aliexpress.com/w/wholesale-1mm-pvc-faux-leather-sheet.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">Adhesive</th><td>For magnets and coverings</td><td>Select adhesive compatible with your chosen printed material and covering.</td><td><a href="https://www.aliexpress.com/w/wholesale-plastic-metal-epoxy-adhesive-craft.html" rel="noopener noreferrer">Search AliExpress</a></td></tr><tr><th scope="row">Soft battery pad</th><td>Thin, nonconductive sheet</td><td>Support the cell gently; preserve clearance and avoid compression.</td><td><a href="https://www.aliexpress.com/w/wholesale-thin-eva-foam-sheet.html" rel="noopener noreferrer">Search AliExpress</a></td></tr></tbody></table></div><p>Useful tools: <a href="https://www.aliexpress.com/w/wholesale-temperature-controlled-soldering-iron.html">temperature-controlled iron</a> with <a href="https://www.aliexpress.com/w/wholesale-heat-set-insert-tip.html">insert tip</a>, <a href="https://www.aliexpress.com/w/wholesale-digital-caliper.html">calipers</a>, <a href="https://www.aliexpress.com/w/wholesale-precision-screwdriver-set.html">matching screwdriver</a> and <a href="https://www.aliexpress.com/w/wholesale-craft-knife-cutting-mat.html">cutting tools</a>. Use the fastener head you actually buy. A 3D printer with a 180 mm build envelope is required.</p></details><details id="recovery"><summary>Use and recovery: what is proven</summary><p>Initial assembled orientation, navigation, sleep and wake on both buttons have passed with HP retained. Repeated cycles, inaccessible-reset recovery, battery endurance, standby current and thermal tests remain open. Published recovery instructions must be verified on the named board before a ready-to-flash package ships.</p></details></div></div></section>
-<section class="section" id="files"><div class="wrap"><div class="section-head"><h2>Yours to build.</h2><p>Print it, inspect it, change it. Editable sources belong beside the finished exports.</p></div><p class="pending">Experimental release · Body/lid v0.2 + screen module v0.3 · Source and exports included</p><div class="file-choice"><article><h3>Build a new case</h3><p>The body, lid, current screen module, patterns, firmware and complete build guide in one matched set.</p><a class="button" href="https://github.com/Tr3v0r86/turnkeep/releases/download/v0.1.0-prototype.6/turnkeep-source.zip">Download project</a></article><article><h3>Repair an existing v0.2 case</h3><p>Keep the body and lid. Replace the faceplate, carrier, two buttons and four insulating supports together.</p><a class="quiet" href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware">Open the matched hardware files →</a></article></div><details class="mobile-fold" open><summary>Browse all source files</summary><table class="files-table"><caption style="text-align:left;margin-bottom:18px">Public file library</caption><thead><tr><th>What you need</th><th>Formats</th><th>What it includes</th><th>Status</th></tr></thead><tbody><tr><td><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware/stl">Print the case</a></td><td data-label="Formats">STL</td><td>Matched body, lid and v0.3 module</td><td>Open source ↗</td></tr><tr><td><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware">Edit the design</a></td><td data-label="Formats">STEP / Python</td><td>Original parts and parameter sources</td><td>Open source ↗</td></tr><tr><td><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/firmware">Build the firmware</a></td><td data-label="Formats">C / JSON / Python</td><td>Board project, simulator and pack tools</td><td>Open source ↗</td></tr><tr><td><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware/upholstery">Cut the covering</a></td><td data-label="Formats">PDF / Python</td><td>Two connected exterior wrap nets</td><td>Open source ↗</td></tr><tr><td><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware/ASSEMBLY.md">Explore the details</a></td><td data-label="Formats">Images / documentation</td><td>Actual geometry, assembly and known limits</td><td>Open source ↗</td></tr></tbody></table></details><div class="license-row"><p>Every release: version, compatibility, file sizes and checksums.</p><p><a href="https://github.com/Tr3v0r86/turnkeep/blob/main/LICENSE.md">Licenses: CERN-OHL-P · MIT · CC BY 4.0</a></p></div></div></section>
-<section class="section" id="evolution"><div class="wrap"><div class="section-head"><h2>Same table.<br> Different possibilities.</h2><p>The design keeps evolving, and this page evolves with it. These future form studies explore more space for the things that matter.</p></div><div class="concept-grid"><figure><img src="assets/cyd-concept.png" width="1800" height="1400" loading="lazy" alt="Conceptual larger Turnkeep case with a color display envelope"><figcaption><h3>Turnkeep with CYD</h3><p>A larger color-display concept, with room to see more at a glance. Enclosure and display placement study only; electronics and fit are not validated.</p><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware/concepts">Explore the concept CAD</a></figcaption></figure><figure><img src="assets/epaper-concept.png" width="1800" height="1400" loading="lazy" alt="Conceptual Turnkeep case with a colour e-paper display envelope"><figcaption><h3>Turnkeep with colour e-paper</h3><p>A colour e-paper direction for a quieter companion. Panel selection, refresh behavior, power and enclosure fit remain open.</p><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware/concepts">Explore the concept CAD</a></figcaption></figure></div><figure class="round-study"><img src="assets/round-concept.png" width="1800" height="1400" loading="lazy" alt="Conceptual Turnkeep case with a round display envelope"><figcaption><h3>A round-screen edition</h3><p>A compact circular view of the essentials. A quick form study for a future storage system; board, controls and readable interface still to be developed.</p><a href="https://github.com/Tr3v0r86/turnkeep/tree/main/hardware/concepts">Open the round-display concept files</a></figcaption></figure><p class="caption">Concept CAD is shared for exploration. It is not part of the matched v0.2 / v0.3 printable case release.</p></div></section><section class="section light" id="roadmap"><div class="wrap"><div class="section-head"><h2>What comes next.</h2><p>An evolving storage system for nerds, for when your hobby is building things for your hobbies.</p></div><ol class="roadmap"><li><span class="road-number" aria-hidden="true">01</span><div><h3>Character import</h3><p>Bring your character in. Validate the essentials, review uncertain fields and put a trusted pack on the current device. D&amp;D Beyond and photo import are the intended routes.</p></div><span class="road-status">Development priority</span></li><li><span class="road-number" aria-hidden="true">02</span><div><h3>CYD edition</h3><p>More display space for the same offline companion. Select the board, engineer the fit and prove the build at a real table.</p></div><span class="road-status">Concept CAD shared</span></li><li><span class="road-number" aria-hidden="true">03</span><div><h3>Phone companion</h3><p>Boot, scan, review and transfer. After play, export changes; when you level up, replace the sheet deliberately. Real device pairing is next work.</p></div><span class="road-status">Interactive prototype ready</span></li><li><span class="road-number" aria-hidden="true">04</span><div><h3>Made-to-order builds</h3><p>Custom assembled, tested boxes and build-it-yourself kits. Final kit contents, pricing, lead times and ordering follow a repeatable physical build.</p></div><span class="road-status">Coming soon from Trevor</span></li><li><span class="road-number" aria-hidden="true">05</span><div><h3>Colour e-paper</h3><p>A quieter, paper-like display. Explore refresh, readability and power before turning the concept into a supported case.</p></div><span class="road-status">Early form study</span></li><li><span class="road-number" aria-hidden="true">06</span><div><h3>Round display</h3><p>A different shape for the essentials. Explore a compact circular interface and another way to keep your hobby together.</p></div><span class="road-status">Early form study</span></li></ol><p>Development order, not release dates. <a href="https://github.com/Tr3v0r86/turnkeep/blob/main/docs/roadmap.md">Read the milestones and acceptance checks</a>.</p></div></section><section class="section" id="get-turnkeep"><div class="wrap"><div class="section-head"><h2>Make it your way.</h2><p>From free files to a custom build. Choose your starting point.</p></div><figure class="kit-layout"><a href="assets/kit-layout.png" aria-label="View the kit parts image at full size"><img src="assets/kit-layout.png" width="2000" height="1200" loading="lazy" alt="Example Turnkeep kit laid out on a workbench: actual CAD body, rolling lid, faceplate, carrier, buttons and supports, with an illustrative ESP32 display board showing the actual UI, LiPo battery, screws, heat-set inserts, magnets, felt and leather blanks"></a><figcaption>Example kit. Actual CAD and UI; other components illustrative. Contents not final. Tap the image for a closer look.</figcaption></figure><div class="build-options"><article><span class="option-status">Coming soon from Trevor</span><h3>Custom, ready to play.</h3><p>Assembled and tested by Trevor, with your choice of colours and finish.</p><p>Pricing and lead times to come.</p></article><article><span class="option-status">Kit coming soon</span><h3>The pieces. Your handiwork.</h3><p>Printed parts, display board, LiPo, hardware, felt and leather. You assemble and finish.</p><p>Tools and adhesives separate. Contents and pricing to come.</p><a href="#build">Explore the build guide</a></article><article><span class="option-status">Free files, available now</span><h3>Start from scratch.</h3><p>Print your own parts. Source your own electronics. Choose your own materials. Change anything.</p><p>The CAD, firmware and patterns stay open and free forever.</p><a href="#files">Get the files</a> · <a href="#materials">Source the materials</a></article></div></div></section><section class="section light" id="journal"><div class="wrap"><div class="journal"><div><h2>Make it yours.</h2><p>Make it. Modify it. Copy it. Reinvent it. Make it yours.</p><div class="source" id="source"><h3>Free forever. Open by design.</h3><p>The files, firmware and build guides stay free. Fork the project, inspect the geometry or improve a build step. This website grows with the design.</p><p><a href="https://github.com/Tr3v0r86/turnkeep">Explore Turnkeep on GitHub →</a></p><hr><h3>Built by Trevor. Or built by you.</h3><p>Custom assembled boxes and build-it-yourself kits are coming soon. <a href="#get-turnkeep">Explore the options</a>.</p><p><a class="button" href="https://buymeacoffee.com/padlano" rel="noopener noreferrer">Buy Trevor a coffee</a></p><p class="caption">Optional support for the project. Not a preorder or payment for a box or kit.</p></div></div><details class="mobile-fold" open><summary>Notes from the workbench</summary><div><article><time datetime="2026-09-19">19 September 2026</time><h3>An offline character, yours to edit</h3><p>The character interface runs on the assembled display. Navigation, sleep and both wake buttons passed initial checks. The public pack tool validates JSON and generates the compiled character data; the included example is synthetic.</p></article><article><time datetime="2026-09-19">19 September 2026</time><h3>Four supports, individually adjusted</h3><p>The matched v0.3 repair replaces a screen assembly that did not seat reliably. Geometry checks pass; physical fit acceptance remains open.</p></article><article><time datetime="2026-09-19">19 September 2026</time><h3>Two connected wrap patterns</h3><p>One for the lid, one for the base. The PDF is generated and checked; paper and material trials come next.</p></article><article><span class="count">Next on the bench</span><h3>Fit. Recover. Play a full session.</h3><p>Measure the finished case and power behavior, validate recovery and record a complete tabletop session before making stronger claims.</p></article></div></details></div></div></section></main><footer class="footer"><div class="wrap"><p>Turnkeep • A project by Trevor Cardozo</p><p>Open source · <a href="https://github.com/Tr3v0r86/turnkeep/releases/download/v0.1.0-prototype.6/manifest.json">Release checksums</a></p><a href="#main">Back to the case</a></div></footer></body></html>
+<main id="main">
+<div class="wrap">
+<section class="hero" id="what">
+<h1>Turnkeep</h1>
+<div class="hero-grid">
+<div class="intro">
+<h2>Bring the game<br> back to the table.</h2>
+<p>A pocket case for one character. It holds your dice and your mini, and a small screen keeps track of health and rests. Real dice, no phone at the table.</p>
+<div class="actions">
+<a class="button" href="./app/">Open the web app</a>
+<a class="quiet" href="#app">How to load a character</a>
+</div>
+<p class="caption">Open source. Free forever. No account.</p>
+</div>
+<div class="stage" data-product-stage>
+<figure class="view" data-view="open">
+<svg role="img" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 800 620" font-family="'Bricolage Grotesque', sans-serif" stroke-linejoin="round" stroke-linecap="round">
+  <title>Turnkeep v2 with the rolling tray docked</title>
+  <desc>The inverted lid docks behind the base. Seven dice pockets surround a miniature bay and a portrait display with minus and plus buttons.</desc>
+  <defs>
+    <g id="case-open-mag" stroke="#17323b" stroke-width="1.5">
+      <circle r="15"/>
+      <circle r="11.5" fill="#52717b"/>
+      <circle r="9" fill="#b7cdd0" stroke="none"/>
+    </g>
+    <g id="case-open-die" stroke="#17323b" stroke-width="2">
+      <path fill="#b8483a" d="M-28 -14L0 -30L28 -14V15L0 31L-28 15Z"/>
+      <path fill="#102a33" opacity=".28" d="M0 31V2L28 -14V15Z"/>
+      <path fill="none" d="M-28 -14L0 2L28 -14M0 2V31"/>
+      <g fill="#f0f1e8" stroke="none">
+        <ellipse cy="-14" rx="4.5" ry="3"/>
+        <circle cx="-20" cy="-3" r="3"/>
+        <circle cx="-9" cy="16" r="3"/>
+        <circle cx="8" cy="16" r="3"/>
+        <circle cx="14" cy="6" r="3"/>
+        <circle cx="20" cy="-4" r="3"/>
+      </g>
+    </g>
+    <g id="case-open-gem" stroke="#17323b" stroke-width="2">
+      <path fill="#b8483a" d="M-30 -11L-5 -33L25 -20L31 10L7 30L-22 21Z"/>
+      <path fill="#102a33" opacity=".26" d="M-22 21L20 8L25 -20L31 10L7 30Z"/>
+      <path fill="none" d="M-30 -11L-6 -18L25 -20L20 8L7 30L-22 21L-6 -18L20 8L-22 21M20 8L31 10"/>
+      <path fill="none" stroke="#f0f1e8" stroke-width="3" d="M-6 -5L4 -2L-5 7"/>
+    </g>
+  </defs>
+  <g stroke="#17323b" stroke-width="1.8">
+    <!-- Outer walls -->
+    <path fill="#5b6577" d="M84 185V221Q84 226 89 232L204 373Q211 382 221 378L575 233V191Z"/>
+    <path fill="#857f70" d="M217 348V390Q217 395 222 401L338 543Q345 552 355 548L709 403Q714 401 714 396V357Z"/>
+    <path fill="#a9a394" opacity=".55" d="M217 348V390Q217 395 222 401L338 543L338 501Z"/>
+    <g transform="matrix(.866 -.354 .5 .612 78 184)" fill="#7f8ea3" stroke-width="2.3">
+      <rect width="431" height="267" rx="10"/>
+      <rect x="6" y="7" width="419" height="253" rx="5" fill="#5b6577"/>
+      <path d="M6 51H402V260H6Z"/>
+      <path fill="none" d="M402 51L425 9"/>
+      <path fill="#5b6577" d="M214 0H248V7H214ZM300 0H332V7H300Z"/>
+      <use xlink:href="#case-open-mag" x="16" y="16"/>
+      <use xlink:href="#case-open-mag" x="16" y="78"/>
+      <use xlink:href="#case-open-mag" x="415" y="16"/>
+      <use xlink:href="#case-open-mag" x="80" y="251"/>
+      <use xlink:href="#case-open-mag" x="199" y="251"/>
+      <use xlink:href="#case-open-mag" x="415" y="251"/>
+      <g transform="translate(0 267)" fill="#a9a394">
+        <rect width="431" height="267" rx="10"/>
+        <rect x="6" y="7" width="419" height="253" rx="4" fill="#857f70"/>
+        <path fill="#17323b" opacity=".26" stroke="none" d="M6 7H425V260H401V54H6ZM6 97H80V119H6ZM6 175H80V198H6ZM329 82H425V105H329ZM329 184H425V207H329ZM80 100H216V127H80Z"/>
+        <path d="M78 7H82V98H216V102H82V260H78V177H6V173H78V101H6V97H78ZM187 7H191V98H187Z"/>
+        <path d="M216 7H221V260H216ZM326 7H331V81H425V85H331V183H425V187H331V260H326Z"/>
+        <use xlink:href="#case-open-mag" x="80" y="16"/>
+        <use xlink:href="#case-open-mag" x="199" y="16"/>
+        <use xlink:href="#case-open-mag" x="415" y="16"/>
+        <use xlink:href="#case-open-mag" x="16" y="189"/>
+        <use xlink:href="#case-open-mag" x="16" y="251"/>
+        <use xlink:href="#case-open-mag" x="415" y="251"/>
+        <g fill="#102a33">
+          <rect x="224" y="12" width="99" height="245" rx="6"/>
+          <rect x="229" y="22" width="89" height="184" rx="3" fill="#000000" stroke="#52717b"/>
+        </g>
+        <g fill="#e8e6e1" stroke="none" font-weight="700">
+          <text x="235" y="44" font-size="15">Mara Vale</text>
+          <text x="273" y="101" text-anchor="middle" font-size="64">40</text>
+          <text x="235" y="122" font-size="15" fill="#8a8a86">of 40</text>
+          <path fill="#4fd07a" d="M235 130H253V137H235ZM255 130H273V137H255ZM275 130H293V137H275ZM295 130H312V137H295Z"/>
+          <text x="235" y="157" font-size="15">AC 18</text>
+          <path stroke="#52717b" d="M235 165H312M235 179H268M235 192H268"/>
+          <circle cx="284" cy="179" r="4"/><circle cx="296" cy="179" r="4"/><circle cx="308" cy="179" r="4"/>
+          <circle cx="284" cy="192" r="4"/><circle cx="296" cy="192" r="4"/><circle cx="308" cy="192" r="4"/>
+        </g>
+        <rect x="232" y="216" width="34" height="32" rx="5" fill="#5b6577"/>
+        <rect x="281" y="216" width="34" height="32" rx="5" fill="#5b6577"/>
+        <path stroke="#f0f1e8" stroke-width="4" d="M241 232H257M290 232H306M298 224V240"/>
+      </g>
+      <path stroke="#e2b96f" stroke-width="4" d="M33 267H67M366 267H400"/>
+    </g>
+    <path fill="#102a33" d="M568 446L595 435V444L568 455Z"/>
+    <use xlink:href="#case-open-die" x="273" y="357"/>
+    <use xlink:href="#case-open-gem" x="354" y="321"/>
+    <use xlink:href="#case-open-gem" x="364" y="462"/>
+    <use xlink:href="#case-open-die" x="602" y="283"/>
+    <use xlink:href="#case-open-gem" x="647" y="349"/>
+    <!-- Miniature -->
+    <g transform="translate(433 410)" fill="#e2b96f" stroke-width="2.2">
+      <path d="M-32 -5V3A32 16 0 0 0 32 3V-5Z"/>
+      <ellipse cy="-5" rx="32" ry="16"/>
+      <path d="M-24 -8Q-5 -27 -11 -46H11Q5 -27 24 -8C21 5 -21 5 -24 -8Z"/>
+      <rect x="-16" y="-51" width="32" height="9" rx="4"/>
+      <circle cy="-65" r="18"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#e2b96f" stroke-width="1.7">
+    <path d="M47 93H140L247 193M751 149H656L543 212M50 414H183L266 366M196 566H297L414 418M747 253H697L520 296M720 500H654L578 392"/>
+    <g fill="#e2b96f" stroke="#17323b">
+      <circle cx="247" cy="193" r="4"/><circle cx="543" cy="212" r="4"/>
+      <circle cx="266" cy="366" r="4"/><circle cx="414" cy="418" r="4"/>
+      <circle cx="518" cy="288" r="4"/><circle cx="578" cy="392" r="4"/>
+    </g>
+  </g>
+  <g fill="#f0f1e8" font-size="21" font-weight="600">
+    <text x="47" y="81">Rolling tray</text>
+    <text x="751" y="137" text-anchor="end">Magnetic dock</text>
+    <text x="50" y="402">7 dice</text>
+    <text x="196" y="554">Mini</text>
+    <text x="747" y="241" text-anchor="end">Screen</text>
+    <text x="720" y="529" text-anchor="end">Minus and plus</text>
+  </g>
+</svg>
+</figure>
+<figure class="view" data-view="closed" hidden>
+<svg role="img" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 800 560" font-family="'Bricolage Grotesque', sans-serif" stroke-linejoin="round">
+  <title>Turnkeep v2 closed case</title>
+  <desc>The magnetic lid sits on the base above the front USB opening. The case measures 107.7 x 66.7 x 28.8 mm.</desc>
+  <g stroke="#17323b" stroke-width="1.7">
+    <path fill="#857f70" d="M62 216V316Q62 321 67 327L211 503Q219 514 232 509L666 332Q673 329 673 323V226Z"/>
+    <path fill="#a9a394" d="M62 216V316Q62 321 67 327L211 503Q215 508 220 509V405Z"/>
+    <path fill="#a9a394" d="M62 256V262Q62 267 67 273L211 449Q219 460 232 455L445 368V355L478 342V351L535 328V319L569 305V318L666 278Q673 275 673 269V263Z"/>
+    <path fill="#5b6577" d="M62 216V258Q62 263 67 269L211 445Q219 456 232 451L443 365V352L480 337V346L533 324V315L571 300V313L666 274Q673 271 673 265V222Z"/>
+    <path fill="#7f8ea3" opacity=".55" d="M62 216V258Q62 263 67 269L211 445Q215 450 220 451V410Z"/>
+    <path fill="#7f8ea3" d="M69 210L503 33Q515 28 523 39L668 216Q679 229 666 234L232 411Q219 416 211 405L67 229Q56 215 69 210Z"/>
+    <path fill="none" stroke="#b7cdd0" stroke-width="1.2" d="M67 224L213 402Q220 411 231 407L666 230"/>
+    <g transform="matrix(1 -.409 0 1 490 379)">
+      <rect width="36" height="16" rx="3" fill="#a9a394"/>
+      <rect x="4" y="3" width="28" height="10" rx="4" fill="#102a33"/>
+      <path stroke="#b7cdd0" d="M12 8H24"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#52717b" stroke-width="1.3">
+    <path d="M54 326L15 342M207 513L170 528M222 520L222 553M679 334V369M680 228H737M680 328H737"/>
+  </g>
+  <g fill="none" stroke="#e2b96f" stroke-width="1.6">
+    <path d="M25 338L178 525M19 340L31 336M172 527L184 523"/>
+    <path d="M222 545L679 358M217 540L227 550M674 353L684 363"/>
+    <path d="M724 228V328M718 234L730 222M718 334L730 322"/>
+  </g>
+  <g fill="#f0f1e8" font-size="20" font-weight="600" text-anchor="middle">
+    <text transform="translate(88 443) rotate(50.7)">66.7 mm</text>
+    <text transform="translate(460 476) rotate(-22.25)">107.7 mm</text>
+    <text transform="translate(751 278) rotate(-90)">28.8 mm</text>
+  </g>
+</svg>
+</figure>
+<figure class="view" data-view="cad" hidden>
+<img src="assets/v2-cad-docked.webp" width="1011" height="766" alt="CAD model of the Turnkeep v2 base with the lid turned over and docked behind it as a tray">
+</figure>
+<div class="view-controls" role="group" aria-label="Product view">
+<button type="button" aria-pressed="true" data-show="open" data-caption="Illustration drawn from the CAD model. Open, with the lid docked behind the base as a rolling tray.">Open</button>
+<button type="button" aria-pressed="false" data-show="closed" data-caption="Illustration drawn from the CAD model. Closed, it is 107.7 x 66.7 x 28.8 mm.">Closed</button>
+<button type="button" aria-pressed="false" data-show="cad" data-caption="The CAD model itself: base in front, lid docked behind as the tray. Electronics, dice and mini left out.">CAD model</button>
+</div>
+<p class="caption" data-view-caption aria-live="polite">Illustration drawn from the CAD model. Open, with the lid docked behind the base as a rolling tray.</p>
+</div>
+</div>
+<aside class="status">
+<strong>Version 2, in build</strong>
+<p>Working today on a real box: the new firmware, and sending a character from a PC by USB cable and by Bluetooth. Not finished: phone testing, the newest case print, and everything under <a href="#coming">Coming</a>.</p>
+</aside>
+</section>
+</div>
+
+<section class="section light" id="case">
+<div class="wrap">
+<div class="section-head">
+<h2>Seven dice. One mini.<br> One hand.</h2>
+<p>Version 1 was heavy and thick. Version 2 starts again from the contents and wraps them as tightly as a printer allows.</p>
+</div>
+<div class="explore-grid">
+<figure>
+<div class="part-visual"><img loading="lazy" src="assets/v2-cad-exploded.webp" width="801" height="975" alt="Exploded CAD view of Turnkeep v2: lid above, then the button cap, display board and battery guard, above the base holding seven dice and a mini"></div>
+<figcaption class="caption">CAD model, exploded. Dice (red), mini (purple), board and battery are stand-in blocks.</figcaption>
+</figure>
+<details class="mobile-fold" open>
+<summary>Explore the case</summary>
+<ol class="part-list">
+<li><span class="count">The size</span><h3>107.7 x 66.7 x 28.8 mm.</h3><p>About a third of the volume of the first Turnkeep. The height is set by the mini.</p></li>
+<li><span class="count">The lid</span><h3>Lifts off. Becomes the tray.</h3><p>No hinge and no slide. Turn the lid over and it snaps to the back of the base by magnets, so tray and box sit on the table as one piece.</p></li>
+<li><span class="count">The inside</span><h3>A place for each thing.</h3><p>Seven dice pockets, a bay for one mini, and a LilyGo T-Display-S3 with its battery underneath. The screen sits face up in the base, so you can read it while you play.</p></li>
+<li><span class="count">The magnets</span><h3>Sixteen small discs.</h3><p>Twelve hold the lid shut and four hold the tray dock. All are 6 x 3 mm. There is no covering on the outside, so nothing sits between them.</p></li>
+</ol>
+</details>
+</div>
+<details class="appendix">
+<summary>Look closer: closed and from above</summary>
+<div class="cad-grid">
+<figure><div class="part-visual"><img loading="lazy" src="assets/v2-cad-closed.webp" width="1055" height="644" alt="CAD model of the closed Turnkeep v2 case, lid on base, with the USB opening on the front wall"></div><figcaption class="caption">Closed. The stepped seam on the front leaves room for the board and its USB port.</figcaption></figure>
+<figure><div class="part-visual"><img loading="lazy" src="assets/v2-cad-docked-plan.webp" width="699" height="854" alt="Plan view of the CAD model: the tray docked along the back of the base, with dice pockets either side of the board bay"></div><figcaption class="caption">From above, tray docked. Dice pockets and the mini bay sit either side of the board.</figcaption></figure>
+</div>
+</details>
+<div class="note">
+<strong>Where the case is</strong>
+<p>It has been test printed and revised from that print. The newest revision, with a small cap over the two buttons, is modelled and not printed yet, and several parts are still modelled from assumed sizes. Treat the files as work in progress.</p>
+<p><a href="https://github.com/Tr3v0r86/turnkeep/tree/v2/v2/cad">CAD source, STEP and STL files</a></p>
+</div>
+</div>
+</section>
+
+<section class="section" id="interface">
+<div class="wrap">
+<div class="section-head">
+<h2>Two buttons.<br> No menus.</h2>
+<p>The screen stands upright. The left button is minus and the right button is plus, always.</p>
+</div>
+<ul class="screens">
+<li><figure><span class="device"><img loading="lazy" src="assets/v2-screen-main.png" width="340" height="640" alt="Main screen for the example character Mara Vale: 27 of 40 hit points with 5 temporary, AC 18, DC 13, one spell slot and two Second Wind uses left"></span><figcaption><h3>The sheet</h3><p>Health in the biggest type on the screen. Armour class, save DC and your first resources below.</p></figcaption></figure></li>
+<li><figure><span class="device"><img loading="lazy" src="assets/v2-screen-pending-damage.png" width="340" height="640" alt="The same screen with 2 damage counted in and not yet applied; it shows the health before the change"></span><figcaption><h3>Count it in</h3><p>Tap minus for each point of damage, or hold to count in fives. The number applies itself after a pause.</p></figcaption></figure></li>
+<li><figure><span class="device"><img loading="lazy" src="assets/v2-screen-pools.png" width="340" height="640" alt="Pools page listing spell slots, Second Wind, Action Surge and hit dice with pips, and an undo row"></span><figcaption><h3>Pools</h3><p>Tap both buttons for spell slots, class resources and hit dice. Minus spends one, plus gives it back.</p></figcaption></figure></li>
+<li><figure><span class="device"><img loading="lazy" src="assets/v2-screen-rest.png" width="340" height="640" alt="Rest sheet showing what a short rest and a long rest would restore"></span><figcaption><h3>Rests</h3><p>Hold both buttons. The sheet shows what each rest gives back. Minus takes a short rest, plus a long one.</p></figcaption></figure></li>
+</ul>
+<div class="gesture-grid">
+<div>
+<span class="tag">The Ledger interface</span>
+<h3 style="font-size:32px;margin-top:12px">Works like a till.</h3>
+<p>Build a number, pause, and it is entered. A slip is one tap to undo. The character lives on the box, so it works with no phone and no network.</p>
+<p class="caption">Screens are captures from the firmware simulator, using the made-up character Mara Vale. The real panel may render type slightly differently. Battery life has not been measured.</p>
+</div>
+<dl class="facts">
+<div><dt>Tap minus or plus</dt><dd>Damage or healing, one point at a time</dd></div>
+<div><dt>Hold minus or plus</dt><dd>Counts in fives</dd></div>
+<div><dt>Tap both</dt><dd>Undo the last entry while it is fresh; otherwise open the pools page</dd></div>
+<div><dt>Hold both</dt><dd>Open the rest sheet, then pick short or long</dd></div>
+<div><dt>Hold both again on the rest sheet</dt><dd>Open the link window to receive a character</dd></div>
+</dl>
+</div>
+</div>
+</section>
+
+<section class="section light" id="app">
+<div class="wrap">
+<div class="section-head">
+<h2>Prep in a browser.<br> Play on the box.</h2>
+<p>The web app is where you make and edit a character. It sends the sheet to the box, then you can close it.</p>
+</div>
+<figure class="flow">
+<svg role="img" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 900 360" font-family="'Bricolage Grotesque', sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title>Sending a character to Turnkeep v2</title>
+  <desc>Edit a character in the web app, send it over Bluetooth or USB, and play offline on the box.</desc>
+  <defs>
+    <g id="flow-arrow" stroke="#e2b96f" fill="none" stroke-width="2.5">
+      <path d="M0 0H103L92 -8M103 0L92 8"/>
+    </g>
+    <circle id="flow-disc" r="6" fill="#b7cdd0" stroke="#17323b" stroke-width="2"/>
+  </defs>
+  <g fill="none" stroke="#52717b">
+    <path stroke-dasharray="4 6" d="M32 132H868M150 14V249M450 14V249M750 14V249"/>
+    <path d="M66 248H234M366 248H534M666 248H834"/>
+  </g>
+  <use xlink:href="#flow-arrow" x="251" y="132"/>
+  <use xlink:href="#flow-arrow" x="530" y="132"/>
+  <g stroke="#b7cdd0" fill="#102a33">
+    <rect x="87" y="29" width="126" height="206" rx="17" stroke-width="2.5"/>
+    <rect x="95" y="49" width="110" height="166" rx="5" stroke="#52717b"/>
+    <path stroke-width="3" d="M139 39H161M134 225H166"/>
+  </g>
+  <g fill="#f0f1e8" font-weight="700">
+    <text x="104" y="76" font-size="17">Mara Vale</text>
+    <text x="104" y="122" font-size="38">40</text>
+    <text x="158" y="121" font-size="15" fill="#b7cdd0">of 40</text>
+  </g>
+  <path fill="none" stroke="#52717b" stroke-width="1.5" d="M105 85H195M105 135H195M105 173H195"/>
+  <path fill="none" stroke="#b7cdd0" stroke-width="3" d="M105 153H143M105 192H143"/>
+  <g fill="#e2b96f">
+    <circle cx="162" cy="153" r="4"/><circle cx="176" cy="153" r="4"/><circle cx="190" cy="153" r="4"/>
+    <circle cx="162" cy="192" r="4"/><circle cx="176" cy="192" r="4"/><circle cx="190" cy="192" r="4"/>
+  </g>
+  <g fill="none" transform="translate(450 132)">
+    <circle r="61" stroke="#52717b" stroke-width="1.5"/>
+    <path stroke="#b7cdd0" stroke-width="2" d="M0 -67V-55M0 55V67M-67 0H-55M55 0H67"/>
+    <g transform="rotate(-42)" stroke-width="6">
+      <path stroke="#e2b96f" d="M-6 -15H-22A15 15 0 0 0 -22 15H-6"/>
+      <path stroke="#e2b96f" d="M6 -15H22A15 15 0 0 1 22 15H6"/>
+      <path stroke="#f0f1e8" d="M-15 0H15"/>
+    </g>
+  </g>
+  <g transform="translate(644 66)" stroke="#17323b" stroke-width="2">
+    <rect width="212" height="132" rx="6" fill="#a9a394" stroke="#b7cdd0"/>
+    <rect x="4" y="4" width="204" height="124" rx="3" fill="#857f70"/>
+    <path fill="none" stroke="#a9a394" stroke-width="4" d="M40 4V128M4 49H107M4 86H40M93 4V49M107 4V128M162 4V128M162 42H208M162 92H208"/>
+    <use xlink:href="#flow-disc" x="40" y="8"/><use xlink:href="#flow-disc" x="98" y="8"/>
+    <use xlink:href="#flow-disc" x="204" y="8"/><use xlink:href="#flow-disc" x="204" y="124"/>
+    <use xlink:href="#flow-disc" x="8" y="93"/><use xlink:href="#flow-disc" x="8" y="124"/>
+    <g fill="#b8483a">
+      <rect x="10" y="15" width="23" height="23" rx="4"/>
+      <path d="M50 25L65 12L83 22L80 40L58 41ZM50 25L80 40L65 12"/>
+      <rect x="172" y="55" width="26" height="26" rx="4"/>
+    </g>
+    <path stroke="#f0f1e8" stroke-width="5" d="M17 22h.1M26 31h.1M179 62h.1M185 68h.1M191 74h.1"/>
+    <g fill="#e2b96f">
+      <circle cx="73" cy="88" r="21"/>
+      <circle cx="73" cy="88" r="11"/>
+    </g>
+    <rect x="110" y="5" width="49" height="122" rx="3" fill="#102a33"/>
+    <rect x="113" y="10" width="43" height="83" fill="#000000"/>
+    <text x="134" y="47" text-anchor="middle" fill="#e8e6e1" stroke="none" font-size="29" font-weight="700">40</text>
+    <path stroke="#4fd07a" stroke-width="4" d="M118 56H124M127 56H133M136 56H142M145 56H151"/>
+    <path stroke="#8a8a86" d="M118 69H130M118 80H130"/>
+    <path stroke="#e8e6e1" stroke-width="3" d="M139 69h.1M145 69h.1M151 69h.1M139 80h.1M145 80h.1M151 80h.1"/>
+    <rect x="114" y="100" width="18" height="18" rx="4" fill="#5b6577"/>
+    <rect x="137" y="100" width="18" height="18" rx="4" fill="#5b6577"/>
+    <path stroke="#f0f1e8" d="M119 109H127M142 109H150M146 105V113"/>
+  </g>
+  <g text-anchor="middle" fill="#f0f1e8" font-weight="700" font-size="24">
+    <text x="150" y="283">Web app</text>
+    <text x="450" y="283">Bluetooth or USB</text>
+    <text x="750" y="283">Your box</text>
+  </g>
+  <g text-anchor="middle" fill="#b7cdd0" font-size="19">
+    <text x="150" y="315">Edit your character</text>
+    <text x="450" y="315">Send it</text>
+    <text x="750" y="315">Play offline</text>
+  </g>
+</svg>
+<figcaption class="caption">Illustration. Web app to box, by Bluetooth or a USB cable.</figcaption>
+</figure>
+<div class="guide-grid">
+<details class="mobile-fold" open>
+<summary>How to load a character</summary>
+<ol class="steps">
+<li><strong>Open the web app.</strong><p>Make a character, or tap "Add example (Mara Vale)" to start from a made-up one. A preview shows how the box will draw it.</p></li>
+<li><strong>Tap "Send to box".</strong><p>Choose Bluetooth or USB cable. No box yet? Choose "Simulated box" and try the whole journey in the browser.</p></li>
+<li><strong>Open the link window on the box.</strong><p>Hold both buttons until the rest sheet shows, let go, then hold both again. The screen shows LINK and a four character code. A box with no character opens its window by itself when it starts.</p></li>
+<li><strong>Pick your box.</strong><p>Over Bluetooth it is listed as Turnkeep and the same code. The sheet transfers and the box shows your character. Damage already taken is kept when you send an updated sheet.</p></li>
+</ol>
+</details>
+<div class="app-card">
+<h3>No account. Your device keeps it.</h3>
+<p>Characters are stored in your browser, on your device. Nothing is uploaded. "Back up all" saves a file you can import on another device.</p>
+<p><a class="button" href="./app/">Open the web app</a></p>
+<div class="link-pair">
+<span class="device"><img loading="lazy" src="assets/v2-screen-link.png" width="340" height="640" alt="Box screen showing LINK, the code 1A2B and 58 seconds left"></span>
+<span class="device"><img loading="lazy" src="assets/v2-screen-receiving.png" width="340" height="640" alt="Box screen showing RECEIVING at 61 percent"></span>
+</div>
+<p class="caption">The link window and a transfer, from the firmware simulator.</p>
+</div>
+</div>
+<div class="note">
+<strong>What is tested</strong>
+<p>Sending from a PC to a real box works over a USB cable and over Bluetooth. Phones have not been tested yet. Sending needs a browser with Web Bluetooth or Web Serial, such as Chrome or Edge. Safari and Firefox, and so every iPhone browser, can edit and back up but cannot send. The Bluetooth link is not encrypted.</p>
+</div>
+</div>
+</section>
+
+<section class="section" id="coming">
+<div class="wrap">
+<div class="section-head">
+<h2>What is coming.</h2>
+<p>Designed and being built now. None of this is in the box yet, and details may change.</p>
+</div>
+<div class="party">
+<span class="device">
+<svg role="img" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 170 320" font-family="'Bricolage Grotesque', sans-serif" font-size="20" fill="#e8e6e1">
+  <title>Planned party screen</title>
+  <desc>One nearby member, Bram Thorn, has 27 of 40 hit points.</desc>
+  <path fill="#000000" d="M0 0H170V320H0Z"/>
+  <text x="6" y="23" font-weight="700">PARTY</text>
+  <text x="165" y="23" text-anchor="end" fill="#8a8a86">1 near</text>
+  <text x="8" y="51" font-weight="700">Bram Thorn</text>
+  <path fill="#26262a" d="M8 62H78V72H8Z"/>
+  <path fill="#4fd07a" d="M8 62H55V72H8Z"/>
+  <text x="164" y="73" text-anchor="end" font-weight="700">27/40</text>
+  <text x="85" y="295" text-anchor="middle" font-weight="700">both: close</text>
+  <text x="85" y="316" text-anchor="middle" fill="#8a8a86">party AE1C</text>
+</svg>
+</span>
+<div>
+<span class="tag">Party link · design, in build</span>
+<h3 style="font-size:32px;margin-top:12px">See how your party is doing.</h3>
+<p>Boxes near each other will show each other's name and health on a party screen. Everyone types the same party code in the web app once. After that the boxes talk straight to each other by radio: no phone, no Wi-Fi network, no pairing.</p>
+<p>Only a name and health are shared, sealed with the party code, and only boxes with the same code can read them. Expected range is about a room. Nothing has run on a radio yet.</p>
+<p class="caption">Mock-up of the planned party screen, with the made-up character Bram Thorn.</p>
+</div>
+</div>
+<details class="mobile-fold" open>
+<summary>Everything else in build</summary>
+<ul class="coming-grid">
+<li><h3>Death saves</h3><p>A full screen for passes and fails at 0 hit points.</p></li>
+<li><h3>Concentration reminder</h3><p>Shows the save DC when you take damage while concentrating.</p></li>
+<li><h3>Dice roller</h3><p>Roll one die on the screen, from d4 to d100, when your dice are out of reach.</p></li>
+<li><h3>Initiative</h3><p>Set your initiative. It shows on your sheet and on the party screen.</p></li>
+<li><h3>DM view</h3><p>Set a box as the DM's in the web app and it shows the whole party.</p></li>
+<li><h3>Party-wide rest</h3><p>Propose a long rest from the party screen. Each box asks its player.</p></li>
+<li><h3>Portraits</h3><p>Add a portrait in the web app. The box shows it when the screen rests.</p></li>
+<li><h3>Level-up helper</h3><p>The web app lists what changes at the next level. Apply, then send.</p></li>
+<li><h3>Session log</h3><p>After a session the web app sums up damage, healing and rests.</p></li>
+<li><h3>Print card</h3><p>A one page paper sheet of your character, printed from the web app.</p></li>
+<li><h3>Power off</h3><p>Keep holding both buttons, about three seconds, to turn the box off.</p></li>
+<li><h3>Phones and the next print</h3><p>Android testing, and the case revision with the button cap.</p></li>
+</ul>
+</details>
+</div>
+</section>
+</main>
+
+<footer class="footer">
+<div class="wrap">
+<div>
+<h2>Make it. Modify it. Make it yours.</h2>
+<p>The CAD, firmware and web app stay free and open. Turnkeep is a project by Trevor Cardozo. Hardware is under CERN-OHL-P, code under MIT, documents and images under CC BY 4.0.</p>
+<p>Turnkeep is not affiliated with any game publisher. Example characters are made up.</p>
+</div>
+<ul>
+<li><a href="https://github.com/Tr3v0r86/turnkeep/tree/v2">Version 2 source on GitHub</a></li>
+<li><a href="https://github.com/Tr3v0r86/turnkeep/releases/tag/v0.1.0-prototype.6">Version 1 files and build guide</a></li>
+<li><a href="https://github.com/Tr3v0r86/turnkeep/blob/main/LICENSE.md">Licences</a></li>
+<li><a href="https://buymeacoffee.com/padlano" rel="noopener noreferrer">Buy Trevor a coffee</a> <span class="caption">(optional support, not a preorder)</span></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

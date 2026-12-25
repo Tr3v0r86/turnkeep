@@ -23,12 +23,21 @@ jobs:
           node-version: '24'
       - run: npm test
         working-directory: v2/webapp/app
-      - run: rm -r test tools PLAN.md
-        working-directory: v2/webapp/app
+      # Published layout: site/ is the root (/turnkeep/), the web app sits under it (/turnkeep/app/).
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          cp -r site/. _site/
+          test ! -e _site/app
+          cp -r v2/webapp/app _site/app
+          rm -r _site/app/test _site/app/tools _site/app/PLAN.md
+          test -f _site/index.html
+          test -f _site/app/index.html
+          test -f _site/app/sw.js
       - uses: actions/configure-pages@v5
       - id: upload
         uses: actions/upload-pages-artifact@v3
         with:
-          path: v2/webapp/app
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

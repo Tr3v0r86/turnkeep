@@ -44,10 +44,10 @@ For a drop and resume, choose "20 byte frames" and press "Drop link" while the b
 
 ## Publishing
 
-`.github/workflows/pages.yml` publishes this folder to GitHub Pages on a push to `v2`. All paths are relative. Before the first push, the repository owner must:
+`.github/workflows/pages.yml` publishes the product page in `site/` to GitHub Pages on a push to `v2`, with this folder copied under it as `app/` (minus `test`, `tools` and `PLAN.md`), so the app is served at `https://trevorcardozo.com/turnkeep/app/`. All paths are relative, and the service worker's scope is the `app/` folder. Before the first push, the repository owner must:
 
 - add `v2` to the branches allowed by the `github-pages` environment (Settings, Environments), or the deploy is refused;
-- confirm that v2 replaces v1 at `https://trevorcardozo.com/turnkeep/`;
+- confirm that the v2 page replaces v1 at `https://trevorcardozo.com/turnkeep/`;
 - disable or change the publish workflow on `main`, or any later push there puts v1 back.
 
 Browser storage belongs to the whole `trevorcardozo.com` origin, so other pages on that domain can reach it.
