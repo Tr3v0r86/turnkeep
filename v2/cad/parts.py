@@ -111,11 +111,6 @@ def _dividers():
     nook = b["d20"][1]
     if P.LX1 - nook > P.DIV:
         walls.append(box(nook, nook + P.DIV, b["d20"][2] - 0.1, y1, z0, z1))
-    # fence between the mini and the free slot behind posts S6, S7
-    fx = b["mini"][1]
-    if P.LX1 - fx > P.FENCE_T:
-        walls.append(box(fx, fx + P.FENCE_T, P.STATIONS["S7"][1], b["mini"][3] + 0.1,
-                         z0, z1))
     return walls
 
 
@@ -205,10 +200,9 @@ def base(mag_d=P.MAG_POCKET_BASE_D):
     footprint = outline(0, 40)
     posts = [cyl(x, y, P.FLOOR - 0.1, P.BASE_RIM, P.POST_D).intersect(footprint)
              for x, y in P.STATIONS.values()]
-    # S6, S7 posts are joined to the divider so no sealed sliver is left
-    x = P.STATIONS["S6"][0]
-    for y0, y1 in ((P.STATIONS["S6"][1], P.IY1 + 0.1), (P.IY0 - 0.1, P.STATIONS["S7"][1])):
-        posts.append(box(x, P.LX1 + 0.05, y0, y1, P.FLOOR - 0.1, P.BASE_RIM))
+    # the S6 post is joined to the divider so no sealed sliver is left
+    x, y = P.STATIONS["S6"]
+    posts.append(box(x, P.LX1 + 0.05, y, P.IY1 + 0.1, P.FLOOR - 0.1, P.BASE_RIM))
     body = fuse(body, *_dividers(), *posts)
 
     # tabs: above the rim keep only what sits inside the lid, clear of its bosses
@@ -242,9 +236,6 @@ def base(mag_d=P.MAG_POCKET_BASE_D):
     cuts.append(box(scoop, scoop + P.SCOOP_W, -1, P.SCOOP_DEPTH, P.SCOOP_Z0, P.BASE_RIM + 0.01))
     if P.RESET_SLOT:
         cuts.append(box(P.LX1 - 0.01, P.BX0 + 0.01, *P.RESET_Y, *P.RESET_Z))
-        fx = P.BAYS["mini"][1]                  # notch the fence so a tool can reach
-        cuts.append(box(fx - 0.01, fx + P.FENCE_T + 0.01, *P.RESET_Y, P.RESET_Z[0],
-                        P.DIV_TOP + 1))
     body = cut(body, *cuts)
 
     if P.BEZEL_SCREWS:

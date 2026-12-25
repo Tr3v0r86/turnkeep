@@ -96,8 +96,8 @@ def size_checks(made):
     concept = all(close(a, b, 0.05) for a, b in zip(size, (107.1, 66.7, 28.8)))
     check(1, "matches CONCEPT 107.1 x 66.7 x 28.8", concept, "%.2f x %.2f x %.2f" % size,
           warn=not nominal_inputs())
-    print2 = all(close(a, b, 0.05) for a, b in zip(size, (115.8, 66.7, 28.8)))
-    check(1, "matches print 2 size 115.8 x 66.7 x 28.8", print2, "%.2f x %.2f x %.2f" % size,
+    print2 = all(close(a, b, 0.05) for a, b in zip(size, (107.7, 66.7, 28.8)))
+    check(1, "matches print 2 size 107.7 x 66.7 x 28.8", print2, "%.2f x %.2f x %.2f" % size,
           warn=not nominal_dice())
     top = made["bezel"].BoundingBox().zmax
     check(1, "bezel top matches CONCEPT 19.7", close(top, 19.7), f"{top:.2f}",
@@ -353,7 +353,7 @@ def motion_checks(made, dummies, mags):
           lifted and max(peel.values()) <= VOL_TOL,
           f"worst {max(peel.values()):.4f} mm3 over tilts {list(peel)} deg")
     check(8, "peeling lid misses the mini (full-block stand-in)", brush <= VOL_TOL,
-          f"post S7 brushes its top front corner, worst {brush:.2f} mm3; mini is loose"
+          f"lid brushes its top corner, worst {brush:.2f} mm3; mini is loose"
           if brush > VOL_TOL else "clear", warn=True)
 
     b0, b1 = V(0, P.D, P.LID_RIM), V(1, P.D, P.LID_RIM)
@@ -418,7 +418,7 @@ def wall_checks(made):
                 ends.append((x, P.D + 3, z))
             outside += [inside_length(part, (x, y, z), end) for end in ends]
             dx = 1 if name in ("S1", "S2", "S5") else -1
-            dy = 1 if name in ("S1", "S3", "S5", "S7") else -1
+            dy = 1 if name in ("S1", "S3", "S5") else -1
             step = 4.5 / math.sqrt(2)
             z_ring = 15.5 if part is base else 17.5
             ring.append(inside_length(part, (x, y, z_ring), (x + dx * step, y + dy * step, z_ring)))

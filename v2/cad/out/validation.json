@@ -1,6 +1,6 @@
 {
  "box_mm": [
-  115.8,
+  107.7,
   66.7,
   28.8
  ],
@@ -9,19 +9,19 @@
    "check": 1,
    "name": "closed bbox",
    "status": "PASS",
-   "measured": "115.80 x 66.70 x 28.80"
+   "measured": "107.70 x 66.70 x 28.80"
   },
   {
    "check": 1,
    "name": "matches CONCEPT 107.1 x 66.7 x 28.8",
    "status": "WARN",
-   "measured": "115.80 x 66.70 x 28.80"
+   "measured": "107.70 x 66.70 x 28.80"
   },
   {
    "check": 1,
-   "name": "matches print 2 size 115.8 x 66.7 x 28.8",
+   "name": "matches print 2 size 107.7 x 66.7 x 28.8",
    "status": "PASS",
-   "measured": "115.80 x 66.70 x 28.80"
+   "measured": "107.70 x 66.70 x 28.80"
   },
   {
    "check": 1,
@@ -33,7 +33,7 @@
    "check": 1,
    "name": "CONCEPT bay table",
    "status": "WARN",
-   "measured": "worst difference 8.700"
+   "measured": "worst difference 1.100"
   },
   {
    "check": 2,
@@ -157,9 +157,9 @@
   },
   {
    "check": 4,
-   "name": "7 pocket pairs coaxial",
+   "name": "6 pocket pairs coaxial",
    "status": "PASS",
-   "measured": "7 base, 7 lid, identical=True"
+   "measured": "6 base, 6 lid, identical=True"
   },
   {
    "check": 4,
@@ -181,7 +181,7 @@
   },
   {
    "check": 5,
-   "name": "all 666 pairs of parts, dummies and magnets",
+   "name": "all 595 pairs of parts, dummies and magnets",
    "status": "PASS",
    "measured": "0 overlaps"
   },
@@ -333,7 +333,7 @@
    "check": 8,
    "name": "closed lid shifted 0.35 meets the base tabs before the bezel or contents (mini aside)",
    "status": "PASS",
-   "measured": "base/other +X -X +Y -Y: 0.064/0.000 0.128/0.000 0.192/0.000 0.192/0.000"
+   "measured": "base/other +X -X +Y -Y: 0.064/0.000 0.128/0.000 0.192/0.000 0.128/0.000"
   },
   {
    "check": 8,
@@ -344,8 +344,8 @@
   {
    "check": 8,
    "name": "peeling lid misses the mini (full-block stand-in)",
-   "status": "WARN",
-   "measured": "post S7 brushes its top front corner, worst 1.21 mm3; mini is loose"
+   "status": "PASS",
+   "measured": "clear"
   },
   {
    "check": 8,
@@ -357,7 +357,7 @@
    "check": 8,
    "name": "back rim peel misses the mini (full-block stand-in)",
    "status": "WARN",
-   "measured": "lid front wall meets its top front edge: 1 deg 0.00 3 deg 4.86 6 deg 21.15 10 deg 0.00 mm3"
+   "measured": "lid front wall meets its top front edge: 1 deg 0.00 3 deg 4.86 6 deg 21.02 10 deg 0.00 mm3"
   },
   {
    "check": 9,
@@ -446,14 +446,14 @@
   {
    "check": 11,
    "name": "base volume vs concept 22.7 cm3",
-   "status": "WARN",
-   "measured": "25.98 cm3 (+14 percent), PETG 33.0 g, ASA 27.8 g"
+   "status": "PASS",
+   "measured": "23.81 cm3 (+5 percent), PETG 30.2 g, ASA 25.5 g"
   },
   {
    "check": 11,
    "name": "lid volume vs concept 18.0 cm3",
-   "status": "WARN",
-   "measured": "19.95 cm3 (+11 percent), PETG 25.3 g, ASA 21.3 g"
+   "status": "PASS",
+   "measured": "18.47 cm3 (+3 percent), PETG 23.5 g, ASA 19.8 g"
   },
   {
    "check": 11,
@@ -465,7 +465,7 @@
    "check": 11,
    "name": "total at solid density",
    "status": "INFO",
-   "measured": "46.78 cm3, PETG 59.4 g, ASA 50.1 g"
+   "measured": "43.13 cm3, PETG 54.8 g, ASA 46.1 g"
   },
   {
    "check": 12,
@@ -507,67 +507,67 @@
    "check": 14,
    "name": "layout follows edit PCB_T 1.6",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit PCB_L 62",
    "status": "PASS",
-   "measured": "die to post 0.52, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.4 x 67.9"
+   "measured": "die to post 0.52, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.3 x 67.9"
   },
   {
    "check": 14,
    "name": "layout follows edit REAR_DEPTH 4.0",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit BTN 3.3 in, 2.2 high",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit PIN_ROW_SPACING 23.2",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.28, rail to cell 0.35, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.28, rail to cell 0.35, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit PIN_TIP 9.0",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit CELL_W 19.5",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.45, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.45, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit CELL_L 48",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit D8 24.5",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 116.2 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 108.1 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit D10 15.5",
    "status": "PASS",
-   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.8 x 66.7"
+   "measured": "die to post 0.57, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.7 x 66.7"
   },
   {
    "check": 14,
    "name": "layout follows edit DPCT 15.5",
    "status": "PASS",
-   "measured": "die to post 0.55, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 115.9 x 66.7"
+   "measured": "die to post 0.55, nib gap 0.20, toe lip 0.60, toe over PCB 0.40, guard to pin 0.26, rail to cell 0.20, box 107.8 x 66.7"
   },
   {
    "check": 14,
@@ -579,7 +579,7 @@
    "check": 14,
    "name": "layout follows edit CELL_H 10",
    "status": "PASS",
-   "measured": "box unchanged 115.8 x 66.7 x 28.8, felt over bezel 2.00"
+   "measured": "box unchanged 107.7 x 66.7 x 28.8, felt over bezel 2.00"
   },
   {
    "check": 15,
@@ -723,13 +723,7 @@
    "check": 17,
    "name": "S6: dice >= 0.5, mini >= 0.3, lid boss to bezel >= 0.45, notch >= 2",
    "status": "PASS",
-   "measured": "die 10.74, mini 18.38, bezel 0.50, notch 8.20"
-  },
-  {
-   "check": 17,
-   "name": "S7: dice >= 0.5, mini >= 0.3, lid boss to bezel >= 0.45, notch >= 2",
-   "status": "PASS",
-   "measured": "die 30.09, mini 0.30, bezel 0.50, notch 8.20"
+   "measured": "die 3.72, mini 18.00, bezel 0.50, notch 8.20"
   },
   {
    "check": 17,
@@ -753,7 +747,7 @@
    "check": 18,
    "name": "dock discs symmetric about the middle of the box",
    "status": "PASS",
-   "measured": "X 12.0 and 103.8 of 115.8"
+   "measured": "X 12.0 and 95.7 of 107.7"
   },
   {
    "check": 18,
@@ -801,13 +795,13 @@
    "check": 18,
    "name": "tray floor taken by posts and dock bosses",
    "status": "INFO",
-   "measured": "at most 5.2 percent"
+   "measured": "at most 4.9 percent"
   },
   {
    "check": 18,
    "name": "dock pull, calculated (ideal coaxial N42, not measured)",
    "status": "INFO",
-   "measured": "17 N for two pairs at 0.2 gap; closure 59 N for 7 pairs"
+   "measured": "17 N for two pairs at 0.2 gap; closure 50 N for 6 pairs"
   }
  ],
  "pairs": [
@@ -953,11 +947,6 @@
   },
   {
    "a": "base",
-   "b": "mag_base_S7",
-   "mm3": 0
-  },
-  {
-   "a": "base",
    "b": "mag_lid_S1",
    "mm3": 0
   },
@@ -984,11 +973,6 @@
   {
    "a": "base",
    "b": "mag_lid_S6",
-   "mm3": 0
-  },
-  {
-   "a": "base",
-   "b": "mag_lid_S7",
    "mm3": 0
   },
   {
@@ -1128,11 +1112,6 @@
   },
   {
    "a": "lid",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "lid",
    "b": "mag_lid_S1",
    "mm3": 0
   },
@@ -1159,11 +1138,6 @@
   {
    "a": "lid",
    "b": "mag_lid_S6",
-   "mm3": 0
-  },
-  {
-   "a": "lid",
-   "b": "mag_lid_S7",
    "mm3": 0
   },
   {
@@ -1298,11 +1272,6 @@
   },
   {
    "a": "bezel",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "bezel",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -1329,11 +1298,6 @@
   {
    "a": "bezel",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "bezel",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -1463,11 +1427,6 @@
   },
   {
    "a": "guard",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "guard",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -1494,11 +1453,6 @@
   {
    "a": "guard",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "guard",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -1623,11 +1577,6 @@
   },
   {
    "a": "d4",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "d4",
    "b": "mag_lid_S1",
    "mm3": 0
   },
@@ -1654,11 +1603,6 @@
   {
    "a": "d4",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "d4",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -1778,11 +1722,6 @@
   },
   {
    "a": "d6",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "d6",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -1809,11 +1748,6 @@
   {
    "a": "d6",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "d6",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -1928,11 +1862,6 @@
   },
   {
    "a": "d10",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "d10",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -1959,11 +1888,6 @@
   {
    "a": "d10",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "d10",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2073,11 +1997,6 @@
   },
   {
    "a": "d20",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "d20",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2104,11 +2023,6 @@
   {
    "a": "d20",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "d20",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2213,11 +2127,6 @@
   },
   {
    "a": "d8",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "d8",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2244,11 +2153,6 @@
   {
    "a": "d8",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "d8",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2348,11 +2252,6 @@
   },
   {
    "a": "d12",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "d12",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2379,11 +2278,6 @@
   {
    "a": "d12",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "d12",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2478,11 +2372,6 @@
   },
   {
    "a": "dpct",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "dpct",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2509,11 +2398,6 @@
   {
    "a": "dpct",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "dpct",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2603,11 +2487,6 @@
   },
   {
    "a": "pcb",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "pcb",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2634,11 +2513,6 @@
   {
    "a": "pcb",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "pcb",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2723,11 +2597,6 @@
   },
   {
    "a": "glass",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "glass",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2754,11 +2623,6 @@
   {
    "a": "glass",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "glass",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2838,11 +2702,6 @@
   },
   {
    "a": "usb",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "usb",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2869,11 +2728,6 @@
   {
    "a": "usb",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "usb",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -2948,11 +2802,6 @@
   },
   {
    "a": "rear_parts",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "rear_parts",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -2979,11 +2828,6 @@
   {
    "a": "rear_parts",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "rear_parts",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3053,11 +2897,6 @@
   },
   {
    "a": "button_left",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "button_left",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3084,11 +2923,6 @@
   {
    "a": "button_left",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "button_left",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3153,11 +2987,6 @@
   },
   {
    "a": "button_right",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "button_right",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3184,11 +3013,6 @@
   {
    "a": "button_right",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "button_right",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3248,11 +3072,6 @@
   },
   {
    "a": "pins_left",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "pins_left",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3279,11 +3098,6 @@
   {
    "a": "pins_left",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "pins_left",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3338,11 +3152,6 @@
   },
   {
    "a": "pins_right",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "pins_right",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3369,11 +3178,6 @@
   {
    "a": "pins_right",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "pins_right",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3423,11 +3227,6 @@
   },
   {
    "a": "cell",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "cell",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3454,11 +3253,6 @@
   {
    "a": "cell",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "cell",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3503,11 +3297,6 @@
   },
   {
    "a": "switch",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "switch",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3534,11 +3323,6 @@
   {
    "a": "switch",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "switch",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3578,11 +3362,6 @@
   },
   {
    "a": "mini",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mini",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3609,11 +3388,6 @@
   {
    "a": "mini",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mini",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3648,11 +3422,6 @@
   },
   {
    "a": "felt",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "felt",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3679,11 +3448,6 @@
   {
    "a": "felt",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "felt",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3713,11 +3477,6 @@
   },
   {
    "a": "mag_base_S1",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S1",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3744,11 +3503,6 @@
   {
    "a": "mag_base_S1",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S1",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3773,11 +3527,6 @@
   },
   {
    "a": "mag_base_S2",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S2",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3804,11 +3553,6 @@
   {
    "a": "mag_base_S2",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S2",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3828,11 +3572,6 @@
   },
   {
    "a": "mag_base_S3",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S3",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3859,11 +3598,6 @@
   {
    "a": "mag_base_S3",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S3",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3878,11 +3612,6 @@
   },
   {
    "a": "mag_base_S4",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S4",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3909,11 +3638,6 @@
   {
    "a": "mag_base_S4",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S4",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
@@ -3923,11 +3647,6 @@
   },
   {
    "a": "mag_base_S5",
-   "b": "mag_base_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S5",
    "b": "mag_lid_S1",
    "mm3": 0.0
   },
@@ -3954,16 +3673,6 @@
   {
    "a": "mag_base_S5",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S5",
-   "b": "mag_lid_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S6",
-   "b": "mag_base_S7",
    "mm3": 0.0
   },
   {
@@ -3997,46 +3706,6 @@
    "mm3": 0.0
   },
   {
-   "a": "mag_base_S6",
-   "b": "mag_lid_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S7",
-   "b": "mag_lid_S1",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S7",
-   "b": "mag_lid_S2",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S7",
-   "b": "mag_lid_S3",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S7",
-   "b": "mag_lid_S4",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S7",
-   "b": "mag_lid_S5",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S7",
-   "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_base_S7",
-   "b": "mag_lid_S7",
-   "mm3": 0.0
-  },
-  {
    "a": "mag_lid_S1",
    "b": "mag_lid_S2",
    "mm3": 0.0
@@ -4062,11 +3731,6 @@
    "mm3": 0.0
   },
   {
-   "a": "mag_lid_S1",
-   "b": "mag_lid_S7",
-   "mm3": 0.0
-  },
-  {
    "a": "mag_lid_S2",
    "b": "mag_lid_S3",
    "mm3": 0.0
@@ -4087,11 +3751,6 @@
    "mm3": 0.0
   },
   {
-   "a": "mag_lid_S2",
-   "b": "mag_lid_S7",
-   "mm3": 0.0
-  },
-  {
    "a": "mag_lid_S3",
    "b": "mag_lid_S4",
    "mm3": 0.0
@@ -4107,11 +3766,6 @@
    "mm3": 0.0
   },
   {
-   "a": "mag_lid_S3",
-   "b": "mag_lid_S7",
-   "mm3": 0.0
-  },
-  {
    "a": "mag_lid_S4",
    "b": "mag_lid_S5",
    "mm3": 0.0
@@ -4119,26 +3773,11 @@
   {
    "a": "mag_lid_S4",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_lid_S4",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   },
   {
    "a": "mag_lid_S5",
    "b": "mag_lid_S6",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_lid_S5",
-   "b": "mag_lid_S7",
-   "mm3": 0.0
-  },
-  {
-   "a": "mag_lid_S6",
-   "b": "mag_lid_S7",
    "mm3": 0.0
   }
  ],
@@ -4576,14 +4215,14 @@
  ],
  "mass": {
   "base": {
-   "cm3": 25.98,
-   "PETG_g": 33.0,
-   "ASA_g": 27.8
+   "cm3": 23.81,
+   "PETG_g": 30.2,
+   "ASA_g": 25.5
   },
   "lid": {
-   "cm3": 19.95,
-   "PETG_g": 25.3,
-   "ASA_g": 21.3
+   "cm3": 18.47,
+   "PETG_g": 23.5,
+   "ASA_g": 19.8
   },
   "bezel": {
    "cm3": 0.85,

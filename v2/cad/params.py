@@ -177,9 +177,8 @@ POST_D = 7.6
 MAG_IN = 4.0                                 # centre from outer face
 S5_BEHIND_D4 = 3.0                           # S5 centre ahead of d4 bay back
 EPOXY = 0.4
-DIV_POST_GAP = 0.5                           # S6, S7 post to the mini strip divider
-DIV_MAG_RECESS = 0.0                         # raise to soften the pull at S6, S7 (lid discs)
-FENCE_T = 0.9                                # stops the mini rattling beside S6, S7
+DIV_POST_GAP = 0.5                           # S6 post to the mini strip divider
+DIV_MAG_RECESS = 0.0                         # raise to soften the pull at S6 (lid disc)
 
 # ---------------------------------------------------------------- side dock (tray behind the base)
 DOCK_Z = 4.5                                 # magnet centre above the table, base and tray
@@ -234,8 +233,7 @@ SCREW_BOSS_D, SCREW_PILOT_D, SCREW_PILOT_DEPTH, SCREW_HOLE_D = 4.4, 1.7, 6.0, 2.
 MINI_BAY_W = MINI_W + 2 * MINI_CLEAR
 MINI_BAY_L = MINI_L + 2 * MINI_CLEAR
 
-STRIP_L = max(MINI_BAY_W, CELL["d20"][0],
-              up01(2 * MINI_CLEAR + MINI_W + POST_D + DIV_POST_GAP))   # S7 beside the mini
+STRIP_L = max(MINI_BAY_W, CELL["d20"][0])
 
 _NEED_A = CELL["d4"][1] + CELL["d6"][1] + CELL["d10"][1] + 2 * DIV
 _NEED_L = MINI_BAY_L + DIV + CELL["d20"][1]
@@ -349,9 +347,8 @@ STATIONS = {
     "S4": (W - MAG_IN, D - MAG_IN),
     "S5": (MAG_IN, _d4_y1 - S5_BEHIND_D4),
     "S6": (LX1 - DIV_POST_GAP - POST_D / 2, D - MAG_IN),
-    "S7": (LX1 - DIV_POST_GAP - POST_D / 2, MAG_IN),
 }
-DIV_STATIONS = ("S6", "S7")
+DIV_STATIONS = ("S6",)
 
 # side dock
 DOCK_R = DOCK_POCKET_D / 2
