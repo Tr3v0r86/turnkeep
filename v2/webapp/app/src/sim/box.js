@@ -6,16 +6,30 @@ import { crc32 } from '../core/crc32.js';
 import { T, E, encodeFrame, decodeFrame } from '../core/frames.js';
 import { PackError, decodePack, decodePlay, decodeBundle, encodePlay, encodeBundle, canonPlay, freshPlay } from '../core/pack.js';
 import { reconcile, arithmetic } from '../core/rules.js';
+import { KIND } from '../core/log.js';
+import { ART_LEN, ART_REMOVE, ART_SIDE } from '../core/portrait.js';
+import { tagFor } from '../core/party.js';
 
-const CAPS = { 1: 4096, 2: 256, 3: 4353 };
-const ALLOWED_FLAGS = { 1: 1, 2: 2, 3: 2 };
+const CAPS = { 1: 4096, 2: 256, 3: 4353, 4: ART_LEN };
+const ALLOWED_FLAGS = { 1: 1, 2: 2, 3: 2, 4: 0 };
+const LOG_KEPT = 128;
 const ACK_EVERY = 8;
 
-/** @param {{epoch?:number, active?:null|{packBytes:Uint8Array, play:any}, window?:number, carrier?:'sim'|'ble'|'usb'}} [opts] */
-export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrier = 'sim' } = {}) {
+/**
+ * old: a box from before round 3, without PARTY, SETUP and objects 4 and 5.
+ * @param {{epoch?:number, active?:null|{packBytes:Uint8Array, play:any}, window?:number, carrier?:'sim'|'ble'|'usb', old?:boolean}} [opts]
+ */
+export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrier = 'sim', old = false } = {}) {
   const usb = carrier === 'usb';
   const slots = [active ? { packBytes: active.packBytes, play: active.play } : null, null];
   let act = active ? 0 : -1;
+  /** @type {Uint8Array|null} */
+  let partyKey = null;
+  let role = 0;
+  /** @type {Map<string, {crc:number, bytes:Uint8Array}>} */
+  const art = new Map();
+  /** @type {{next:number, entries:any[]}} */
+  const log = { next: 0, entries: [] };
 
   let linked = false;
   let linkMax = 20;
@@ -91,6 +105,30 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
     if (was) api.onDrop?.();
   }
 
+  function logAdd(/** @type {number} */ kind, /** @type {number} */ amount, /** @type {any} */ play) {
+    log.entries.push({ kind, arg: 0, amount, hp: play.hp, temp: play.temp || 0 });
+    log.entries.splice(0, log.entries.length - LOG_KEPT);
+    log.next++;
+  }
+  /** A different character empties the log; a new sheet for the same one is an event. */
+  function logSwitch(/** @type {string} */ oldCid, /** @type {boolean} */ sheet) {
+    if (oldCid !== activePack().cid) log.entries = [];
+    else if (sheet) logAdd(KIND.sheet, 0, current().play);
+  }
+  function logBytes() {
+    const out = new Uint8Array(16 + 8 * log.entries.length);
+    const view = new DataView(out.buffer);
+    out.set([1, log.entries.length, 8]);
+    view.setUint32(4, log.next, true);
+    out.set(fromHex(activePack().cid), 8);
+    log.entries.forEach((e, i) => {
+      const at = 16 + 8 * i;
+      out.set([e.kind, e.arg], at);
+      [e.amount, e.hp, e.temp].forEach((n, k) => view.setUint16(at + 2 + 2 * k, n, true));
+    });
+    return out;
+  }
+
   // ---- frames ----
 
   function onHello(/** @type {any} */ f) {
@@ -133,7 +171,7 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
 
   function conflict(/** @type {any} */ x) {
     if (x.expectRev !== activeRev()) return 'E_REV_CONFLICT';
-    if (x.object !== 1 && !(x.flags & 2) && x.baseSeq !== curSeq()) return 'E_SEQ_CONFLICT';
+    if ((x.object === 2 || x.object === 3) && !(x.flags & 2) && x.baseSeq !== curSeq()) return 'E_SEQ_CONFLICT';
     return null;
   }
 
@@ -141,11 +179,11 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
     if (!open) return error('E_NOT_AUTHORISED', f.txn);
     if (!newRequest(f, frame)) return;
     lastTxn = f.txn;
-    if (!CAPS[f.object]) return error('E_UNSUPPORTED', f.txn, f.object);
+    if (!(old ? [1, 2, 3] : [1, 2, 3, 4]).includes(f.object)) return error('E_UNSUPPORTED', f.txn, f.object);
     if (f.flags & ~ALLOWED_FLAGS[f.object]) return error('E_UNSUPPORTED', f.txn, f.flags);
     if (f.length === 0) return error('E_LENGTH', f.txn);
     if (f.length > CAPS[f.object]) return error('E_TOO_LARGE', f.txn, f.object);
-    if (f.object === 2 && !current()) return error('E_NO_OBJECT', f.txn, 2);
+    if ((f.object === 2 || f.object === 4) && !current()) return error('E_NO_OBJECT', f.txn, f.object);
     const x = { object: f.object, flags: f.flags, expectRev: f.expect_rev, baseSeq: f.base_seq };
     const bad = conflict(x);
     if (bad) return error(bad, f.txn);
@@ -212,46 +250,49 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
   function commit(/** @type {any} */ x) {
     if (x.offset !== x.length) throw new PackError('E_LENGTH', 0);
     if (crc32(x.buffer) !== x.crc) throw new PackError('E_CRC', 0);
+    if (x.object === 4) return commitArt(x);
     const a = current();
-    const old = activePack();
+    const was = activePack();
     const reset = x.object === 1 && (x.flags & 1) !== 0;
     if (x.object === 1 && !reset && a && equal(x.buffer, a.packBytes)) return commitAck(x.txn, 1);
 
-    let pack = old;
+    let pack = was;
     let packBytes = a?.packBytes;
     /** @type {any} */
     let supplied = null;
     if (x.object === 1) {
       packBytes = x.buffer.slice();
       pack = decodePack(packBytes);
-    } else if (x.object === 2) supplied = decodePlay(x.buffer, old);
+    } else if (x.object === 2) supplied = decodePlay(x.buffer, was);
     else ({ pack, play: supplied, packBytes } = decodeBundle(x.buffer));
     const bad = conflict(x);
     if (bad) throw new PackError(bad, 0);
 
-    const same = !!old && pack.cid === old.cid;
+    const same = !!was && pack.cid === was.cid;
     let play;
     let reasons = 0;
     if (supplied) play = { ...supplied, pack_rev: pack.rev };
     else if (same && !reset) {
-      const merged = reconcile(old, a.play, pack);
+      const merged = reconcile(was, a.play, pack);
       play = merged.state;
       if (merged.lossy) reasons |= 4;
     } else play = freshPlay(pack, 0);
     if (a) {
       if (!same) reasons |= 1;
       if (reset || x.object !== 1) reasons |= 2;
-      if (x.object !== 2 && same && pack.rev <= old.rev && !equal(packBytes, a.packBytes)) reasons |= 8;
+      if (x.object !== 2 && same && pack.rev <= was.rev && !equal(packBytes, a.packBytes)) reasons |= 8;
     }
 
     const activate = () => {
       const stored = { packBytes, play: canonPlay({ ...play, seq: seqHigh() + 1 }) };
+      const oldCid = was?.cid;
       if (x.object === 2) slots[act] = stored;
       else {
         const target = act < 0 ? 0 : 1 - act;
         slots[target] = stored;
         act = target;
       }
+      if (oldCid) logSwitch(oldCid, x.object !== 2);
       commitAck(x.txn, 0);
     };
     if (reasons) ask(x, reasons, pack, activate, play);
@@ -263,6 +304,51 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
     send('PROMPT', x.txn, { reasons, seconds: 20 });
   }
 
+  /** ROUND3-SPEC.md 4.3. A portrait changes no seq or play state. */
+  function commitArt(/** @type {any} */ x) {
+    const b = x.buffer;
+    const remove = b.length === ART_REMOVE && b[2] === 0 && b[3] === 0;
+    const full = b.length === ART_LEN && b[2] === ART_SIDE && b[3] === ART_SIDE;
+    if (!(remove || full) || b[0] !== 1 || b[1] !== 1) throw new PackError('E_DECODE', 0);
+    const cid = activePack().cid;
+    if (!equal(b.subarray(4, 12), fromHex(cid))) throw new PackError('E_CID_MISMATCH', 0);
+    if (x.expectRev !== activeRev()) throw new PackError('E_REV_CONFLICT', 0);
+    const held = art.get(cid);
+    if (remove ? !held : held?.crc === x.crc) return commitAck(x.txn, 1);
+    if (remove) art.delete(cid);
+    else {
+      if (!held && art.size === 2) art.delete([...art.keys()].find((k) => k !== cid));
+      art.set(cid, { crc: x.crc, bytes: b.slice() });
+    }
+    commitAck(x.txn, 0);
+  }
+
+  /** PARTY-LINK.md 5.1. */
+  function onParty(/** @type {any} */ f) {
+    if (!open) return error('E_NOT_AUTHORISED', f.txn);
+    if (xfer) return error('E_BUSY', f.txn);
+    if (f.op > 2 || (f.op === 1 && f.key.every((b) => b === 0))) return error('E_UNSUPPORTED', f.txn, f.op);
+    if (f.op !== 0) {
+      partyKey = f.op === 1 ? f.key.slice() : null;
+      succeeded = true;
+    }
+    send('PARTY_ACK', 0, { state: partyKey ? 1 : 0, tag: partyKey ? parseInt(tagFor(partyKey), 16) : 0 });
+  }
+
+  /** ROUND3-SPEC.md 4.1. */
+  function onSetup(/** @type {any} */ f) {
+    if (!open) return error('E_NOT_AUTHORISED', f.txn);
+    if (xfer) return error('E_BUSY', f.txn);
+    if (f.op > 1) return error('E_UNSUPPORTED', f.txn, f.op);
+    if (f.role > 1) return error('E_UNSUPPORTED', f.txn, f.role);
+    if (f.op === 1) {
+      role = f.role;
+      succeeded = true;
+    }
+    const held = current() && art.get(activePack().cid);
+    send('SETUP_ACK', 0, { features: 7, role, art_crc32: held ? held.crc : 0, log_next: log.next });
+  }
+
   function onRollback() {
     if (!open) return error('E_NOT_AUTHORISED', 0);
     if (xfer) return error('E_BUSY', 0);
@@ -270,8 +356,10 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
     xfer = { kind: 'rollback', txn: 0, age: 0, quiet: 0 };
     ask(xfer, 16, decodePack(slots[1 - act].packBytes), () => {
       const target = 1 - act;
+      const oldCid = activePack().cid;
       slots[target] = { packBytes: slots[target].packBytes, play: { ...slots[target].play, seq: seqHigh() + 1 } };
       act = target;
+      logSwitch(oldCid, false);
       xfer = null;
       suspended = null;
       succeeded = true;
@@ -283,10 +371,11 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
     if (!open) return error('E_NOT_AUTHORISED', f.txn);
     if (!newRequest(f, frame)) return;
     lastTxn = f.txn;
-    if (!CAPS[f.object]) return error('E_UNSUPPORTED', f.txn, f.object);
+    if (!(old ? [1, 2, 3] : [1, 2, 3, 5]).includes(f.object)) return error('E_UNSUPPORTED', f.txn, f.object);
     const a = current();
     if (!a) return error('E_NO_OBJECT', f.txn, f.object);
-    const data = f.object === 1 ? a.packBytes.slice() : f.object === 2 ? encodePlay(a.play) : encodeBundle(a.packBytes, encodePlay(a.play));
+    const data = f.object === 1 ? a.packBytes.slice() : f.object === 2 ? encodePlay(a.play)
+      : f.object === 5 ? logBytes() : encodeBundle(a.packBytes, encodePlay(a.play));
     const begin = send('BEGIN', f.txn, {
       object: f.object, flags: 0, length: data.length, crc32: crc32(data), expect_rev: activeRev(), base_seq: curSeq(),
     });
@@ -314,11 +403,14 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
   function handle(/** @type {Uint8Array} */ frame) {
     const f = decodeFrame(frame);
     if (f.error) return error('E_BAD_FRAME', f.txn, f.typeByte);
+    if (old && (f.type === 'PARTY' || f.type === 'SETUP')) return error('E_BAD_FRAME', f.txn, frame[0]);
     idleAge = 0;
     if (f.type === 'HELLO') return onHello(f);
     if (!hello) return error('E_BAD_STATE', f.txn, frame[0]);
     switch (f.type) {
       case 'STAT': return onStat();
+      case 'PARTY': return onParty(f);
+      case 'SETUP': return onSetup(f);
       case 'BYE':
         closeLink();
         endSession();
@@ -387,7 +479,7 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
         x.age += ms;
         x.quiet += ms;
         if (x.rejectedAgo !== null && x.rejectedAgo !== undefined) x.rejectedAgo += ms;
-        const total = x.age >= 120000;
+        const total = x.age >= (x.object === 4 ? 300000 : 120000);
         if (total || x.quiet >= 5000) {
           if (x.kind === 'in') error('E_TIMEOUT', x.txn, total ? 1 : 0);
           suspend();
@@ -420,12 +512,18 @@ export function createSimBox({ epoch = 0x5eed, active = null, window = 0, carrie
       // Input is frozen while a push is arriving or a prompt is up (protocol 3.3).
       if (!a || xfer?.kind === 'in' || xfer?.kind === 'rollback') return;
       const next = arithmetic(activePack(), a.play, 'damage', n);
-      if (JSON.stringify(next) !== JSON.stringify(canonPlay(a.play))) slots[act] = { packBytes: a.packBytes, play: { ...next, seq: seqHigh() + 1 } };
+      if (JSON.stringify(next) === JSON.stringify(canonPlay(a.play))) return;
+      const lost = a.play.hp + (a.play.temp || 0) - next.hp - (next.temp || 0);
+      slots[act] = { packBytes: a.packBytes, play: { ...next, seq: seqHigh() + 1 } };
+      if (lost) logAdd(KIND.damage, lost, next);
     },
     snapshot() {
       const view = (/** @type {any} */ s) => (s ? { packBytes: s.packBytes, pack: decodePack(s.packBytes), play: canonPlay(s.play) } : null);
       return {
         epoch,
+        role,
+        party: !!partyKey,
+        art: current() ? art.get(activePack().cid)?.bytes || null : null,
         active: view(current()),
         rollback: view(act < 0 ? null : slots[1 - act]),
         windowMs: open ? windowMs : 0,

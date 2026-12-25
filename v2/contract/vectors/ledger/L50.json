@@ -1,0 +1,217 @@
+{
+  "id": "L50",
+  "title": "A both-hold continued to 3000 ms turns the box off",
+  "source": "round 3 spec, by hand",
+  "pack": "mara-vale",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 17,
+    "temp": 5,
+    "slots_spent": [
+      2
+    ],
+    "res_spent": {
+      "1": 2,
+      "2": 1
+    },
+    "hd_spent": {
+      "10": 2
+    },
+    "death": [
+      0,
+      0
+    ]
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [
+        [
+          "L",
+          1
+        ],
+        [
+          "R",
+          1
+        ]
+      ],
+      "after": {
+        "view": "hp",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false,
+        "off_warn": false
+      }
+    },
+    {
+      "t": 1200,
+      "edges": [],
+      "after": {
+        "view": "rest",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false,
+        "off_warn": false
+      }
+    },
+    {
+      "t": 2400,
+      "edges": [],
+      "after": {
+        "view": "party",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false,
+        "off_warn": false
+      }
+    },
+    {
+      "t": 2980,
+      "edges": [],
+      "after": {
+        "view": "party",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false,
+        "off_warn": false
+      }
+    },
+    {
+      "t": 3000,
+      "edges": [],
+      "after": {
+        "view": "off",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false,
+        "off_warn": false
+      }
+    },
+    {
+      "t": 3100,
+      "edges": [
+        [
+          "L",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "after": {
+        "view": "off",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false,
+        "off_warn": false
+      }
+    }
+  ]
+}

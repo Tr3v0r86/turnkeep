@@ -1,6 +1,6 @@
 # Golden vectors
 
-Status: contract round 2, 2026-12-24. This file says what `v2/contract/vectors/` must contain and gives enough reference values to check the generator itself. The files do not exist until the generator has been written and run. Reference values below came from a scratch encoder and from running the prototype headlessly (its self-check, cases 4 to 16, passed in the same run). They were not produced by firmware or web app code.
+Status: contract round 2, 2026-12-24; round 3 additions 2026-12-25 (`ROUND3-SPEC.md` section 5). This file says what `v2/contract/vectors/` must contain and gives enough reference values to check the generator itself. The files do not exist until the generator has been written and run. Reference values below came from a scratch encoder and from running the prototype headlessly (its self-check, cases 4 to 16, passed in the same run). They were not produced by firmware or web app code.
 
 Thesis: one generator writes the files, two independent implementations (firmware host tests in C, web app tests in TypeScript) must both reproduce them. A disagreement is settled by the two contract documents, not by whichever code came first.
 
@@ -20,6 +20,9 @@ Thesis: one generator writes the files, two independent implementations (firmwar
 | `packs/mara-vale-rev8.json`, `.cbor`, `.hex` | Test edit: Mara Vale with `rev` 8 and `hp_max` 48, nothing else changed |
 | `packs/worst-ascii.json`, `.cbor`, `.hex` | Every bound at its largest, section 3 |
 | `play/<name>.json`, `.cbor`, `.hex` | Play states, section 3 |
+| `party.json` | Party beacons P1 to P9 and refusals, section 8 |
+| `log/<name>.hex`, `.json` | Session logs and their summaries, section 9 |
+| `portrait/test.json` | The portrait test image as a rule, section 10 |
 | `checksums.json` | CRC32 and serial wrap, section 2 |
 | `codec-cases.json` | Accept and reject cases, section 4 |
 | `rules-cases.json` | Reconciliation, rest and arithmetic, section 5 |
@@ -103,6 +106,7 @@ Play states, all Mara Vale unless named. "mid" means `temp` 5, one level 1 count
 | `play/bram-fresh` | Bram rev 1, seq 1, hp 24 | 22 | 51451b50 |
 | `play/bram-switched` | Bram rev 1, seq 24, hp 24 | 23 | c85724f4 |
 | `play/bundle-mara-mid` | BUNDLE of `mara-vale` and `mid` (`.cbor`, `.hex` only) | 434 | e5ae039b |
+| `play/mid-ini` | `play/mid` with `conc` 255 and `ini` 17, `v` [2, 1] | 46 | b05020ab |
 
 ## 4. Codec cases
 
@@ -150,6 +154,9 @@ Play states, all Mara Vale unless named. "mid" means `temp` 5, one level 1 count
 | C54 | `play/mid` with resource id 9 spent 1 | E_PACK_INVALID 136 |
 | C55 | `play/bram-fresh` | E_CID_MISMATCH 0 |
 | C56 | `play/mid` with `v` [3, 0] | E_PACK_VERSION 2 |
+| C57 | `play/mid-ini` | ok |
+| C58 | `play/mid-ini` with `ini` 61 | E_PACK_INVALID 142 |
+| C59 | `play/mid-ini` with `ini` -21 | E_PACK_INVALID 142 |
 | C60 | `play/bundle-mara-mid` | ok |
 | C61 | BUNDLE of `mara-vale` and `play/bram-fresh` | E_CID_MISMATCH 0 |
 | C62 | BUNDLE with `83` as its head and a third item 0 | E_DECODE 0 |
@@ -185,6 +192,11 @@ Web app only, in the app's own tests: normalising `Zo` + U+00EB + U+2019 + `s ` 
 | R23 | Temp 3, and temp 8 (R23a, R23b) | 5, then 8 |
 | R24 | From hp 0, death [1, 2]: heal 4 | hp 4, death default |
 | R25 | From hp 0, death [3, 0]: fail 1 | death [0, 1] |
+| R30 | Damage 99 with `conc` 4 | hp 0, `conc` 0 |
+| R31 | Damage 7 with `conc` 255 | `conc` kept |
+| R32 | From hp 0, death [1, 2], no concentration: heal 4 | `conc` stays 0 |
+| R33 | Short rest from `play/mid-ini` | `ini` gone, `conc` 255 kept, `v` stays [2, 1] |
+| R34 | Long rest from `play/mid-ini` | `ini` gone, `conc` 0 |
 
 R23a changes nothing, so its `seq` does not rise.
 
@@ -203,7 +215,7 @@ R23a changes nothing, so its `seq` does not rise.
 
 `@` items: `start empty`, `start mid` (first item of every file), `carrier usb`, `window open`, `connect`, `disconnect`, `player agrees`, `prompt accept`, `wait <ms>`, and as the last item `end <active pack file> <play file>` or `end empty`. `start mid` is a box with `mara-vale` and `play/mid` active and no rollback copy; `start empty` has nothing stored. The carrier is Bluetooth unless stated, and `connect` is implied at the start.
 
-Fixed values: epoch 0x5EED, firmware 0.0.0, caps 01, `window_left` 42 on the first HELLO_ACK, `ack_every` 8. The host always waits for the ACK after eight chunks. ACK lines stand directly after the DATA line that caused them.
+Fixed values: epoch 0x5EED, firmware 2.0.0 (bytes `02 00 00` in HELLO_ACK), caps 01, `window_left` 42 on the first HELLO_ACK, `ack_every` 8. The host always waits for the ACK after eight chunks. ACK lines stand directly after the DATA line that caused them.
 
 How each side uses a file. Device test: feed every `>` line and `@` item to the protocol core, and compare what it emits with the `<` lines in order, then the stored state with `end`. Host test: a scripted fake device answers each `>` line with the `<` lines that follow it; the host engine must emit exactly the `>` lines. Host tests for 03, 04 and 09 need a hook, because a correct host does not skip a chunk, corrupt one or discard by itself; a host may run the reply side only for those.
 
@@ -226,6 +238,12 @@ Counts are of `>` and `<` lines. The check is the first 16 hex digits of the SHA
 | `11-identical` | mid | 244 | `mara-vale` pushed again; COMMIT_ACK rev 7, seq 23, result 01 | 7 | 5 | c9a29e836d92b893 | mara-vale, mid |
 | `12-read-play` | mid | 20 | GET PLAY; the device sends 41 bytes | 7 | 7 | 4f570dc1ced46a62 | mara-vale, mid |
 | `13-switch-rollback` | mid | 244 | `bram-thorn` pushed, PROMPT reason 01, accepted, seq 24; ROLLBACK, PROMPT reason 10, accepted, seq 25; STAT | 9 | 9 | f3c7135a9b9bff24 | mara-vale, after-rollback |
+| `14-party` | mid | 244 | USB. PARTY ask refused with the window closed; window open; new HELLO; ask, set MARA42, ask, set again, clear, ask, op 3, set with a zero key, ask during a transfer, ABORT discard | 18 | 16 | d8585380a19a5da2 | mara-vale, mid |
+| `15-setup` | mid | 244 | SETUP ask, set DM, ask, set player, op 2, role 2 | 9 | 8 | a70b2074156bf817 | mara-vale, mid |
+| `16-log` | mid | 244 | GET 5 (16 bytes, count 0); push rev 8; GET 5 (one entry of kind 8, `next` 1); BEGIN of object 5 carrying the first log's 16 bytes, `expect_rev` 8, refused; GET 4 refused | 17 | 13 | 1a0a453b79b2d548 | mara-vale-rev8, keep-rev8 |
+| `17-portrait-remove` | mid | 244 | SETUP ask (CRC 0); remove with Mara's cid (result 1), the same again; remove with Bram's cid (`E_CID_MISMATCH`) | 13 | 12 | 196462c608107d82 | mara-vale, mid |
+
+PARTY and SETUP cases that no well-formed host call produces (a short frame, a frame before HELLO) and `E_STORAGE` are not in 14 or 15; they are unit tests (6.4).
 
 Every file runs HELLO, HELLO_ACK, STAT, STAT_ACK, the story, then BYE, except 09, which ends at the disconnect. Files 03 to 05, 07 to 10 push `mara-vale-rev8`; 06 pushes it with the RESET flag. All use `expect_rev` 7 except where stated, and `base_seq` 0. In 07 the opening STAT exchange happens in both sessions. In 04, 05 and 06 a STAT exchange follows the ERROR.
 
@@ -315,6 +333,8 @@ Single frames that appear in the other files:
 
 Unit tests on each side, from the protocol document: a duplicate chunk; two rejections inside 500 ms; data past the end; COMMIT early; COMMIT repeated after its reply; BEGIN while a transfer is open; a reused `txn`; unknown frame type; unknown object and flag bits; length 4097 for a PACK; PLAY with a stale `base_seq`, then with FORCE; gap timeout then resume; prompt declined by a tap; a tap on plus that does not accept; a hold that began before the prompt was armed; frames before HELLO; HELLO with protocol 3 (`7f000302`); window timer across a drop; power cut simulated between each storage step.
 
+Round 3: the PARTY and SETUP check orders, `E_STORAGE` included; PARTY ask is no success for the window and set is; an old box refusing PARTY, SETUP and objects 4 and 5; portrait store, unchanged, remove and every refusal; BEGIN of object 4 with 32785 bytes; the 300 s total timer; a different character emptying the log; the summary cases of the round 3 spec 3.M.
+
 ## 7. Ledger scenarios
 
 ### 7.1 Source and conversion
@@ -345,7 +365,10 @@ The prototype counts what remains; these files count what is spent, like the pla
 ```
 
 - `steps` has one entry for every time with an edge and one for every checkpoint time in 7.3, in time order. Edges at the same time share a step. 1 is down, 0 is up. `L` is minus, `R` is plus.
-- `after` always holds every field: `view` (`hp`, `pools`, `rest`, `link`), `row` (0 unless on pools), `pending` (null or `{"target","n"}` with target DAMAGE, HEAL, TEMP, PASS or FAIL and `n` not negative), the six `start` fields (all levels, resources and dice listed, zeros included), `undo_depth`, `dim`.
+- `after` always holds every field: `view` (`hp`, `pools`, `rest`, `link`, `party`, `tools`, `dice`, `ask`, `off`, `dm`), `row` (0 unless on pools or tools), `pending` (null or `{"target","n"}` with target DAMAGE, HEAL, TEMP, PASS or FAIL and `n` not negative), the six `start` fields (all levels, resources and dice listed, zeros included), `undo_depth`, `dim`.
+- `config` may also carry `wake_lock_ms` (L56 to L59) and `mark_lock_ms` (L62); missing means 0.
+- `ini` (null or a number) and `conc` (0 or 255) appear in `after` only in L52 to L54 and L61. `off_warn` (the off countdown is on screen; false on the `off` screen itself) only in L50 and L56 to L59. A reader compares only the fields a file has.
+- L55 and L60 begin with the rest question already open: `start` carries `"view": "ask"` and time 0 is when it appeared.
 - Labels, toasts and drawing are not part of the vectors.
 
 ### 7.3 Scenarios and checkpoints
@@ -386,12 +409,47 @@ Edges are written `L 0-1300` for left down at 0 and up at 1300; `LR` is both. St
 | L30 | plan, chord rule 1 | spent | LR 0-1300, LR 2000-2100 | 2100: hp view, unchanged, undo 0 |
 | L31 | plan, 0 HP | hp 0, death [3, 0] | L 0-100 | 2000: death [0, 1], undo 1 |
 | L40 | contract 4.1, by hand | spent | LR 0-1300, LR 2000-3300 | 3180: rest. 3200: link, unchanged, undo 0 |
+| L41 | party link, by hand | spent | LR 0-2500 | 1200: rest. 2380: rest. 2400: party. 2500: party, unchanged, undo 0 |
+| L50 | round 3, by hand | spent | LR 0-3100 | 1200: rest. 2400: party. 2980: party. 3000: off, character unchanged, undo 0. `off_warn` false throughout |
+| L51 | round 3, by hand | spent | LR 0-1300, LR 2000-5100 | 3200: link. 5100: link, not off |
+| L52 | round 3, by hand | fresh | LR 0-100, R 1000-1500 | 100: pools row 0. 1400: tools row 0. 1500: tools row 0, unchanged, undo 0 |
+| L53 | round 3, by hand | fresh | L52's edges, LR 2000-2100, LR 2500-2600, R 3000-3100, R 3300-3400 | 2600: tools row 2. 3100: `ini` 10. 3400: `ini` 11, undo 1 |
+| L54 | round 3, by hand | fresh | L52's edges, LR 2000-2100, R 2500-2600, LR 3000-3100, LR 3500-3600, LR 4000-4100, L 5000-5100 | 2600: `conc` 255. 4100: hp view. 6320: hp 39, `conc` 255, undo 2 |
+| L55 | round 3, by hand | spent, question open at 0 | R 100-200, R 700-1800 | 200: `ask`, unchanged. 1680: `ask`. 1700: hp view, hp 40, undo 1 |
+| L56 | round 3, by hand | spent, dim, wake lock 500 | LR 0-3100 | 1180: hp view, `off_warn` false. 1200 and 2980: hp view, `off_warn` true, unchanged. 3000: off |
+| L57 | round 3, by hand | spent, dim, wake lock 500 | LR 0-2000 | 1980: `off_warn` true. 2000: hp view, `off_warn` false. 6000: unchanged, undo 0 |
+| L58 | round 3, by hand | spent, dim, wake lock 500 | L 0-100, LR 600-1900 | 1780: hp view. 1800: rest, `off_warn` false, unchanged |
+| L59 | round 3, by hand | spent, dim, wake lock 500 | L 0-100, LR 480-3600 | 1660: `off_warn` false. 1680: hp view, `off_warn` true. 3480: off |
+| L60 | round 3, by hand | spent, question open at 0 | L 700-800 | 780: `ask`. 800: party, unchanged, undo 0 |
+| L61 | round 3, by hand | fresh | L52's edges, LR 2000-2100, R 2500-2600, LR 3000-3100, LR 3500-3600, LR 4000-4100, LR 4500-4600 | 4100: hp view. 4600: pools row 0, `conc` still 255, undo 1 |
+| L62 | round 3, by hand | hp 0, mark lock 1500 | R taps of 100 at 0, 300, 600, 2500, 3500 | 2000: death [3, 0], undo 1. 2600: pending null. 3600: HEAL 1, death [3, 0] |
 
 L40 is not in the prototype, which ignores a chord hold on the rest sheet. Its expected states are written by hand from `TRANSFER-PROTOCOL.md` 4.1: the sheet must be armed when the hold begins.
 
 In the prototype a start state at hp 0 also carries the order of marks; it has no effect on these fields. The start of L27 uses marks `FPF`.
 
-## 8. Decisions
+L41 and L50 on use screens the prototype does not have. Like L40 they are written by hand (`tools/ledger.mjs`, table `HAND`), and every step has a full `after`. In them "spent" is the start of 7.3, "dim" means `start_dim` true, and "wake lock 500" is `wake_lock_ms`. `tools` rows count from 0 (Dice, Concentration, Initiative, Party).
+
+## 8. Party beacons
+
+`party.json`: `{"codes": [{"code","normalised","key","tag"}], "beacons": [{"id","code","box","epoch","boot","count","fields","body","frame"}], "refused": [{"id","note","own","after","frame","reason"}]}`. `body` is the 28 clear bytes and `frame` the 52 sealed ones (`PARTY-LINK.md` 3). `fields` holds what was sealed: `name`, `hp`, `hp_max`, `temp`, and where set `down`, `leaving`, `ask`, `dm`, `ini`; a missing flag is false. P7 seals `ask` without `dm`, which a receiver reads as no request.
+
+Each refusal is judged by a box with the MARA42 key and the box id `own`, after it has accepted the beacons named in `after`. `reason` says which check refuses it: `format`, `own`, `tag`, `body` or `replay` (`PARTY-LINK.md` 3.2); it is a label, the box drops the frame silently. A test must also flip each of the 416 bits of P1 in turn and see every one refused.
+
+## 9. Session logs
+
+`log/<name>.hex` is the object 5 bytes. `log/<name>.json`: `{"length","crc32","next","cid","entries":[{"n","kind","arg","amount","hp","temp"}],"summary"}`, where `n` is the event number (`next` minus count plus position). `summary` is for a reader with nothing remembered: `{"damage","healed","lowest","down","short_rests","long_rests","hp_end","lost"}`.
+
+| File | Bytes | CRC32 | Summary |
+|---|---|---|---|
+| `log/example` | 72 | ae6fda09 | 40 damage, 4 healed, lowest 0, down once, one long rest, ends at 40 |
+| `log/undo-twice` | 56 | 61d4bf56 | 4 damage, 0 healed, lowest 36, ends at 36 |
+
+## 10. Portrait test image
+
+`portrait/test.json`: `{"cid","width","height","pixel","order","length","crc32","head_hex","remove":{"length","crc32","hex"}}`. The 32,784-byte object is not stored. Build it from `head_hex` followed by the pixels: for each y from 0 to 127, each x from 0 to 127, the u16 little-endian value of `pixel`. Its CRC32 is `crc32`.
+
+## 11. Decisions
 
 | # | Decision | Why |
 |---|---|---|

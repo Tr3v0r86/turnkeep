@@ -3,9 +3,14 @@
 import { decodePack, decodePlay } from '../core/pack.js';
 import { toHex } from '../core/bytes.js';
 import { E } from '../core/frames.js';
+import { crc32 } from '../core/crc32.js';
+import { decodeLog, summarise } from '../core/log.js';
+import { encodePortrait, portraitPixels } from '../core/portrait.js';
+import { keyFor, tagFor, normalise } from '../core/party.js';
+import { addSession } from '../model/session.js';
 import { mintPack } from '../model/character.js';
 import { realClock } from './client.js';
-import { DeviceError, LinkLost, ReplyTimeout, Cancelled } from './errors.js';
+import { DeviceError, LinkLost, ReplyTimeout, Cancelled, ProtocolMismatch, InputError, isOldBox, OLD_BOX } from './errors.js';
 
 /** @typedef {{slots:number, cid:string, rev:number, seq:number}} Stat */
 
@@ -19,7 +24,8 @@ export function decide({ stat, cid, remembered, sheetRev }) {
     ({ expectRev: stat.rev, question: { kind, boxRev: stat.rev, lastSeen } });
   if (stat.cid !== cid) return ask('other_character');
   if (sheetRev !== undefined && stat.rev > sheetRev) return ask('newer_sheet', sheetRev);
-  if (!remembered) return ask('unseen_sheet');
+  // A record may hold only a log position: the sheet on the box was then never seen.
+  if (remembered?.rev === undefined) return ask('unseen_sheet');
   if (remembered.rev !== stat.rev) return ask('rev_moved', remembered.rev);
   return { expectRev: stat.rev, question: null };
 }
@@ -49,6 +55,39 @@ async function helloOpen({ client, onEvent, clock, signal }) {
 async function hangUp(/** @type {any} */ client, bye = true) {
   try { if (bye) await client.bye(); } catch { /* the link may already be gone */ }
   try { await client.close(); } catch { /* same */ }
+}
+
+/** SETUP ask. Null means a box from before this feature; the session goes on. */
+async function askSetup(/** @type {any} */ client) {
+  try {
+    return await client.setup(0);
+  } catch (e) {
+    if (isOldBox(e)) return null;
+    throw e;
+  }
+}
+
+/**
+ * Read the session log and add what is new to the character it belongs to, if it is stored here.
+ * The position is remembered only after the summary is saved.
+ * @returns {Promise<any>} the character record that was saved, or null
+ */
+async function syncLog({ client, boxes, setup, stat, load, save, clock }) {
+  if (!(setup && setup.features & 2 && stat.slots & 1)) return null;
+  const log = decodeLog((await client.getObject(5)).bytes);
+  if (!log) return null;
+  const mine = await load(log.cid);
+  if (!mine) return null;
+  const epoch = client.epoch;
+  const summary = summarise(log, (await boxes.get(epoch, log.cid))?.logNext ?? null);
+  let saved = null;
+  if (summary) {
+    saved = addSession(mine, summary, clock.now());
+    await save(saved);
+  }
+  // A box that has never logged anything needs no record.
+  if (log.next) await boxes.put({ epoch, cid: log.cid, logNext: log.next });
+  return saved;
 }
 
 /**
@@ -87,9 +126,9 @@ async function noteRead({ boxes, getCharacter, saveCharacter, epoch, pack, packB
 
 /**
  * @param {{client:any, character:any, saveCharacter:(c:any)=>any, boxes:{get(e:number,c:string):any, put(r:any):any},
- *   reset?:boolean, confirm:(q:any)=>any, onEvent?:(e:any)=>void, clock?:any, signal?:{aborted:boolean}}} args
+ *   getCharacter?:(id:string)=>any, reset?:boolean, confirm:(q:any)=>any, onEvent?:(e:any)=>void, clock?:any, signal?:{aborted:boolean}}} args
  */
-export async function pushCharacter({ client, character, saveCharacter, boxes, reset = false, confirm, onEvent = () => {}, clock = realClock, signal }) {
+export async function pushCharacter({ client, character, saveCharacter, getCharacter, boxes, reset = false, confirm, onEvent = () => {}, clock = realClock, signal }) {
   const cid = character.id;
   let pack;
   /** @type {any} */
@@ -127,14 +166,49 @@ export async function pushCharacter({ client, character, saveCharacter, boxes, r
     await client.open();
     checkSignal(signal);
     stat = await helloOpen(ctx);
-    let plan = await lookUp();
-    if (plan.question) await ask(plan.question);
-    await mint(stat, plan.question?.kind === 'rev_moved' || plan.question?.kind === 'newer_sheet');
 
     let reconnects = 0;
     let retried = false;
     let conflicts = 0;
     let dropped = null;
+    /** @type {string[]} things that did not work but do not spoil the send */
+    const notes = [];
+    let session = null;
+    let sessionName = '';
+    /** @type {any} undefined: not learnt, null: an old box */
+    let setup;
+    // A link lost under the first read leaves it due: it is tried once more after reconnecting, before any send.
+    let logDue = true;
+    let logRetried = false;
+    const readLog = async () => {
+      try {
+        setup = await askSetup(client);
+        const logged = await syncLog({
+          client, boxes, setup, stat, clock, save: saveCharacter,
+          load: (/** @type {string} */ id) => (id === cid ? current : getCharacter?.(id)),
+        });
+        logDue = false;
+        if (logged) {
+          session = logged.sessions.at(-1);
+          sessionName = logged.draft.ident.name;
+          if (logged.id === cid) current = logged;
+        }
+      } catch (e) {
+        if (e instanceof Cancelled) throw e;
+        const lostLink = e instanceof LinkLost || e instanceof ReplyTimeout;
+        if (lostLink) dropped = e;
+        if (!lostLink || logRetried) {
+          logDue = false;
+          notes.push('The session log could not be read.');
+        }
+      }
+    };
+    await readLog();
+
+    let plan = await lookUp();
+    if (plan.question) await ask(plan.question);
+    await mint(stat, plan.question?.kind === 'rev_moved' || plan.question?.kind === 'newer_sheet');
+
     /** @type {any} */
     let result;
     // After a lost last reply. Only a revision that moved to ours proves the push landed: seq also rises
@@ -156,10 +230,15 @@ export async function pushCharacter({ client, character, saveCharacter, boxes, r
         try {
           await hangUp(client, false);
           await client.open();
-          await client.hello();
+          const ack = await client.hello();
           const now = await client.stat();
           if (unknown) settle(now);
           dropped = null;
+          if (logDue) {
+            if (!ack.link) await helloOpen(ctx);
+            logRetried = true;
+            await readLog();
+          }
         } catch (e) {
           if (!(e instanceof LinkLost || e instanceof ReplyTimeout)) throw e;
           dropped = e;
@@ -215,8 +294,37 @@ export async function pushCharacter({ client, character, saveCharacter, boxes, r
       current = { ...current, lastPlay: { play, epoch: client.epoch, readAt: clock.now() } };
       await saveCharacter(current);
     } catch { /* best effort: the push already succeeded */ }
+
+    // The portrait goes last: the box must hold this character first, and a failure here spoils nothing.
+    let wanted = false; // is there any portrait work to report on?
+    try {
+      const pixels = portraitPixels(current.portrait);
+      wanted = !!pixels || !!current.portraitRemoved;
+      const after = setup === null ? null : await askSetup(client);
+      if (!after) {
+        if (pixels) notes.push(`The portrait was not sent. ${OLD_BOX}`);
+      } else if (!(after.features & 1)) {
+        if (pixels) notes.push('The portrait was not sent. This box cannot show portraits.');
+      } else if (wanted) {
+        const bytes = encodePortrait(cid, pixels);
+        const needed = pixels ? crc32(bytes) !== after.artCrc : after.artCrc !== 0;
+        if (needed) {
+          await client.push({
+            object: 4, bytes, expectRev: result.rev,
+            onProgress: (/** @type {number} */ offset, /** @type {number} */ total) => onEvent({ type: 'portrait', offset, total }),
+          });
+        }
+        if (!pixels) {
+          current = { ...current };
+          delete current.portraitRemoved;
+          await saveCharacter(current);
+        }
+      }
+    } catch {
+      if (wanted) notes.push('The sheet is on the box, but the portrait step did not finish. Send again to retry it.');
+    }
     await hangUp(client);
-    const done = { rev: result.rev, seq: result.seq, unchanged: result.unchanged, play };
+    const done = { rev: result.rev, seq: result.seq, unchanged: result.unchanged, play, notes, session, sessionName };
     onEvent({ type: 'done', ...done, pack });
     return done;
   } catch (e) {
@@ -234,13 +342,29 @@ export async function readBox({ client, boxes, getCharacter, saveCharacter, onEv
     const stat = await helloOpen({ client, onEvent, clock, signal });
     if (!(stat.slots & 1)) throw new DeviceError(E.E_NO_OBJECT, 1);
     onEvent({ type: 'reading' });
+    const notes = [];
+    let session = null;
+    let sessionName = '';
+    try {
+      const logged = await syncLog({
+        client, boxes, stat, clock, setup: await askSetup(client), load: async (/** @type {string} */ id) => getCharacter?.(id),
+        save: async (/** @type {any} */ c) => saveCharacter?.(c),
+      });
+      if (logged) {
+        session = logged.sessions.at(-1);
+        sessionName = logged.draft.ident.name;
+      }
+    } catch (e) {
+      if (e instanceof Cancelled) throw e;
+      notes.push('The session log could not be read.');
+    }
     const packBytes = (await client.getObject(1)).bytes;
     const pack = decodePack(packBytes);
     const play = decodePlay((await client.getObject(2)).bytes, pack);
     const epoch = client.epoch;
     await noteRead({ boxes, getCharacter, saveCharacter, epoch, pack, packBytes, seq: play.seq });
     await hangUp(client);
-    return { packBytes, pack, play, epoch };
+    return { packBytes, pack, play, epoch, session, sessionName, notes };
   } catch (e) {
     await hangUp(client, false);
     throw e;
@@ -253,6 +377,19 @@ export async function rollbackBox({ client, boxes, getCharacter, saveCharacter, 
     onEvent({ type: 'opening' });
     await client.open();
     const before = await helloOpen({ client, onEvent, clock, signal });
+    // The switch empties the box's log, so take what is unread first. It is never a reason not to go back.
+    try {
+      await syncLog({
+        client, boxes, stat: before, clock, setup: await askSetup(client), load: async (/** @type {string} */ id) => getCharacter?.(id),
+        save: async (/** @type {any} */ c) => saveCharacter?.(c),
+      });
+    } catch (e) {
+      if (e instanceof Cancelled) throw e;
+      if (client.closed) {
+        await client.open();
+        await helloOpen({ client, onEvent, clock, signal });
+      }
+    }
     checkSignal(signal);
     let result;
     try {
@@ -285,3 +422,40 @@ export async function rollbackBox({ client, boxes, getCharacter, saveCharacter, 
     throw e;
   }
 }
+
+/** One short job on an open link window: connect, do it, say goodbye. */
+async function windowJob({ client, onEvent = () => {}, clock = realClock, signal }, /** @type {()=>Promise<any>} */ job) {
+  try {
+    onEvent({ type: 'opening' });
+    await client.open();
+    await helloOpen({ client, onEvent, clock, signal });
+    checkSignal(signal);
+    const result = await job();
+    await hangUp(client);
+    return result;
+  } catch (e) {
+    await hangUp(client, false);
+    throw e;
+  }
+}
+
+/** Set the party code on the box, or with no code leave the party. */
+export async function setParty({ code, ...link }) {
+  const clear = code === null;
+  if (!clear && !normalise(code)) throw new InputError('A party code is 6 to 12 letters or digits.');
+  const key = clear ? undefined : await keyFor(code);
+  return windowJob(link, async () => {
+    await link.client.party(0); // how an old box is found out
+    const got = await link.client.party(clear ? 2 : 1, key);
+    const tag = got.tag.toString(16).toUpperCase().padStart(4, '0');
+    if (key && tag !== tagFor(key)) throw new ProtocolMismatch('the party tag', got.tag);
+    return { tag: key ? tag : null };
+  });
+}
+
+/** 0 player, 1 DM. */
+export const setRole = ({ role, ...link }) => windowJob(link, async () => {
+  // Features bit 2: this box can be a DM box.
+  if (!((await link.client.setup(0)).features & 4)) throw new DeviceError(E.E_UNSUPPORTED, role);
+  return { role: (await link.client.setup(1, role)).role };
+});

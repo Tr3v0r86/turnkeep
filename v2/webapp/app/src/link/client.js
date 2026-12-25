@@ -191,6 +191,24 @@ export class Client {
     });
   }
 
+  /** PARTY: op 0 ask, 1 set, 2 clear. Values are passed through; the box refuses bad ones. */
+  party(/** @type {number} */ op, /** @type {Uint8Array} */ key = new Uint8Array(16)) {
+    return this._op(async () => {
+      const f = await this._request(encodeFrame('PARTY', 0, { op, key }), 'PARTY_ACK', 0, 'party');
+      if (f.cancel) throw new Cancelled(this.cancelMode || undefined);
+      return { state: f.state, tag: f.tag };
+    });
+  }
+
+  /** SETUP: op 0 ask, 1 set the role (0 player, 1 DM). */
+  setup(/** @type {number} */ op = 0, role = 0) {
+    return this._op(async () => {
+      const f = await this._request(encodeFrame('SETUP', 0, { op, role }), 'SETUP_ACK', 0, 'setup');
+      if (f.cancel) throw new Cancelled(this.cancelMode || undefined);
+      return { features: f.features, role: f.role, artCrc: f.art_crc32, logNext: f.log_next };
+    });
+  }
+
   async _nextTxn() {
     if (this.txn >= 255) await this._hello();
     return ++this.txn;
@@ -362,7 +380,7 @@ export class Client {
       throw new Cancelled(mode);
     };
     if (begin.cancel) await cancelNow();
-    const cap = { 1: 4096, 2: 256, 3: 4353 }[object] || 4608;
+    const cap = { 1: 4096, 2: 256, 3: 4353, 5: 1040 }[object] || 4608;
     if (!begin.length || begin.length > cap) {
       await this._abort(txn, 'discard');
       throw new ProtocolMismatch('object length', begin.length);

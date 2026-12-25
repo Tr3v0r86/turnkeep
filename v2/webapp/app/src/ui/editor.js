@@ -5,7 +5,11 @@ import { toPack, addResource, addQuick, textChanges } from '../model/character.j
 import { derive, ABILITIES, modifier } from '../model/derive.js';
 import { encodePack } from '../core/pack.js';
 import { RULES_2014, RULES_2024 } from '../core/rules.js';
-import { drawMain, drawPools, drawRest, fontsReady } from './preview.js';
+import { drawMain, drawPools, drawRest, drawFace, portraitCanvas, fontsReady } from './preview.js';
+import { portraitPixels } from '../core/portrait.js';
+import { planLevelUp, applyLevelUp, canLevelUp, CASTERS } from '../model/levelup.js';
+import { sessionLines } from '../model/session.js';
+import { cropper } from './crop.js';
 
 const num = (v) => (v === '' ? null : Number(v));
 // "1e" or "--" reads as an empty value: keep it as NaN so it is reported, not taken for blank.
@@ -170,15 +174,96 @@ export async function editorView(app, root, id) {
           number('rules.exh_max', 'Exhaustion maximum', r, 'exh_max'))));
   }
 
+  function portraitSection() {
+    const body = h('div', {});
+    const picker = h('input', {
+      type: 'file', accept: 'image/*', hidden: true,
+      onchange: async () => {
+        const file = picker.files[0];
+        picker.value = '';
+        if (!file) return;
+        try {
+          replace(body, await cropper(file, (pixels) => {
+            if (pixels) {
+              c.portrait = pixels;
+              delete c.portraitRemoved;
+              changed();
+            }
+            draw();
+          }));
+        } catch (e) {
+          app.notice(e?.name === 'PictureError' ? e.message : 'That picture could not be read.');
+        }
+      },
+    });
+    function draw() {
+      const pixels = portraitPixels(c.portrait);
+      replace(body,
+        pixels ? portraitCanvas(pixels) : h('p', { class: 'muted' }, c.portraitRemoved ? 'Removed. The next send takes it off the box too.' : 'No portrait.'),
+        h('div', { class: 'row' },
+          button(pixels ? 'Choose another picture' : 'Choose a picture', () => picker.click()),
+          pixels ? button('Remove portrait', () => {
+            delete c.portrait;
+            c.portraitRemoved = true;
+            changed();
+            draw();
+          }) : null));
+    }
+    draw();
+    return section('Portrait', picker, body, h('p', { class: 'muted' }, 'It goes to the box with the next send, and into backup files.'));
+  }
+
+  function levelSection() {
+    const panel = h('div', {});
+    const start = button('Level up', () => open({}));
+    shown.push(() => { start.hidden = !canLevelUp(c); });
+    function open(choice) {
+      if (!canLevelUp(c)) return replace(panel);
+      const plan = planLevelUp(c, choice);
+      const ticks = plan.rows.map((r) => h('input', { type: 'checkbox', checked: r.tick }));
+      const caster = h('select', { onchange: () => open({ ...choice, caster: caster.value || null }) },
+        h('option', { value: '', selected: !plan.caster }, 'Pick one'),
+        CASTERS.map((t) => h('option', { value: t, selected: plan.caster === t }, t)));
+      const die = h('select', { onchange: () => open({ ...choice, die: Number(die.value) }) },
+        plan.dice.map((d6) => h('option', { value: d6, selected: plan.die === d6 }, `d${d6}`)));
+      replace(panel,
+        h('div', { class: 'grid' },
+          h('label', {}, 'Spellcaster type', caster),
+          plan.dice.length > 1 ? h('label', {}, 'Hit die gained', die) : null),
+        plan.rows.map((r, i) => h('label', { class: 'check' }, ticks[i], `${r.label}: ${r.from} to ${r.to}`)),
+        plan.caster === 'half' && d.rules.set === 2024
+          ? h('p', { class: 'note' }, 'Under the 2024 rules a half caster has slots at level 1: check with your table.') : null,
+        h('p', { class: 'muted' }, 'Check class features and resource uses by hand.'),
+        h('div', { class: 'row' },
+          button('Apply', () => {
+            applyLevelUp(c, plan, new Set(plan.rows.filter((r, i) => ticks[i].checked).map((r) => r.id)));
+            build();
+            changed();
+          }, { class: 'primary' }),
+          button('Cancel', () => replace(panel))));
+    }
+    return h('div', {}, start, panel);
+  }
+
+  function sessionSection() {
+    const last = c.sessions?.at(-1);
+    if (!last) return null;
+    return section('Last session',
+      h('p', { class: 'muted' }, `Read ${new Date(last.at).toLocaleString()}.`),
+      sessionLines(last).map((t) => h('p', {}, t)));
+  }
+
   function build() {
     fields = new Map();
     shown = [];
     replace(form,
+      sessionSection(),
       section('Identity', h('div', { class: 'grid' },
         text('ident.name', 'Name (20)', d.ident, 'name', 20),
         text('ident.ancestry', 'Ancestry (16)', d.ident, 'ancestry', 16),
         text('ident.cls', 'Class as shown (24)', d.ident, 'cls', 24),
-        number('ident.level', 'Total level', d.ident, 'level'))),
+        number('ident.level', 'Total level', d.ident, 'level')), levelSection()),
+      portraitSection(),
       section('Abilities and saves', ABILITIES.map((name, i) => {
         const prof = h('input', {
           type: 'checkbox', checked: (((d.save_prof || 0) >> i) & 1) === 1,
@@ -232,7 +317,7 @@ export async function editorView(app, root, id) {
   const info = h('div', { class: 'muted' });
   const title = h('h1', {});
   const canvas = screenCanvas('Preview of the box screen');
-  const tabs = ['Main', 'Pools', 'Rest'].map((t) => button(t, () => { tab = t; refresh(); }, { class: 'small' }));
+  const tabs = ['Main', 'Pools', 'Rest', 'Face'].map((t) => button(t, () => { tab = t; refresh(); }, { class: 'small' }));
   const send = h('a', { class: 'button primary', href: `#/send/${c.id}` }, 'Send to box');
   let row = 0;
   const nextRow = () => { row++; refresh(); };
@@ -284,8 +369,8 @@ export async function editorView(app, root, id) {
     const previewPack = { ...pack, ident: { ...pack.ident, name: pack.ident.name || 'Name' }, core: { ...pack.core, hp_max: pack.core.hp_max > 0 ? pack.core.hp_max : 1 } };
     const rowsForPool = (previewPack.cast?.slots?.filter(Boolean).length || 0) + (previewPack.cast?.pact ? 1 : 0) + (previewPack.res?.length || 0) + (previewPack.hd?.length || 0) + 1;
     try {
-      const draw = { Main: drawMain, Pools: drawPools, Rest: drawRest }[tab];
-      draw(canvas.getContext('2d'), { pack: previewPack, row: row % rowsForPool });
+      const draw = { Main: drawMain, Pools: drawPools, Rest: drawRest, Face: drawFace }[tab];
+      draw(canvas.getContext('2d'), { pack: previewPack, row: row % rowsForPool, portrait: portraitPixels(c.portrait) });
     } catch { /* half-typed values can be unpaintable; the errors above say why */ }
   }
 
@@ -301,7 +386,7 @@ export async function editorView(app, root, id) {
         stepper,
         h('p', { class: 'muted' }, 'A fresh character at full HP. On Pools, tap the picture or press Next row to move down.'),
         info,
-        h('div', { class: 'row' }, send, status))),
+        h('div', { class: 'row' }, send, h('a', { class: 'button', href: `#/print/${c.id}` }, 'Print card'), status))),
   );
   refresh();
   fontsReady().then(refresh);

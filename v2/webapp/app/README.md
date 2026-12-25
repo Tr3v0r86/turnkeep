@@ -30,13 +30,20 @@ It writes a hash of the files into the cache name in `sw.js`; `npm test` fails u
 ## Try it with no hardware
 
 1. Characters, "Add example (Mara Vale)", then "Send to box".
-2. Choose "Simulated box". A pretend box appears below.
+2. Open the app with the developer switch, `?dev=1` (http://localhost:8080/?dev=1); without it the Simulator tab and button are hidden. Choose "Simulated box". A pretend box appears below.
 3. Press "Open window" on it. The transfer runs and the box screen shows Mara Vale.
 4. Press "Take 7 damage", open the editor, change max HP to 48, send again and open the window again. The damage is kept.
 5. "Reset to Mara mid-session", then send with "Start fresh" ticked. The box asks; press "Hold plus".
 6. The Box page reads play state back and brings back the previous character. It uses the same simulated box.
 
 For a drop and resume, choose "20 byte frames" and press "Drop link" while the bar is moving.
+
+## Round 3 features
+
+- Box page: party code (the app derives the key; the code never reaches the box) and "This box is for: a player / the DM".
+- Editor: portrait (crop, 128 x 128, sent with the next send), "Level up", "Last session" from the box's log, "Print card".
+- A box with older firmware still takes the sheet; the app says which feature needs an update.
+- The level-up tables are numbers from memory: check them against SRD 5.1 before release.
 
 ## Backup file
 
@@ -73,10 +80,10 @@ Not yet run against any hardware. See "Unverified".
 | `src/core` | CBOR, pack and play codecs, CRC32, frames, COBS, rest and reconcile rules, text |
 | `src/link` | Transfer client, journeys (push, read, rollback), Bluetooth, serial and simulator transports |
 | `src/sim` | The simulated box (receiver side of the protocol, written from the contract) |
-| `src/model` | Character record, derived values, files, IndexedDB, account seam |
+| `src/model` | Character record, derived values, level-up, session summaries, files, IndexedDB |
 | `src/ui` | Screens and the 170 x 320 preview |
 
-Sign-in is deferred. `src/model/account.js` is the marked seam (`ACCOUNT SEAM`).
+There are no accounts. A backup file moves characters between devices.
 
 ## Test harness for the firmware
 
@@ -87,7 +94,7 @@ Sign-in is deferred. `src/model/account.js` is the marked seam (`ACCOUNT SEAM`).
 - Main screen: a pool with more than 5 uses is drawn as `left/max` instead of pips. Pool pages use pips up to 8. The contract does not say this.
 - The box must take no button input that changes play state while a push is arriving or a prompt is up (protocol 3.3). The simulated box ignores damage then.
 - The preview labels hit dice "Hit dice", or "Hit d10" when there is more than one size; the rest sheet then lists each size as "d10".
-- The preview draws idle screens only: no pending numbers, toasts, undo history or dimming.
+- The preview draws idle screens only: no pending numbers, toasts, undo history, battery gauge or dimming. The simulated DM board is always empty.
 
 ## Unverified
 
@@ -96,6 +103,7 @@ Sign-in is deferred. `src/model/account.js` is the marked seam (`ACCOUNT SEAM`).
 - Whether a real browser abandons a pending Bluetooth connect when asked, and how long it would otherwise wait.
 - The SRD 5.1 attribution on the About page was not compared with the official PDF. Its opening matches a third-party copy (5thsrd.org/license); the rest is from memory. Check it before any public release.
 - "Eldritch Knight" (the example character, named by the contract) is, as far as is known, not an SRD 5.1 subclass. Decide before any public release.
+- Portrait colours, the party code, the DM role and the session log against a real box; the print card on paper.
 - PWA install, the clipboard link, a screen reader, a full keyboard pass, measured contrast, Safari and Firefox.
 - Any behaviour of the real box, and any Android phone.
 - The simulated box does not model flash writes, power loss, storage errors, the low battery check or button timing on the prompt.

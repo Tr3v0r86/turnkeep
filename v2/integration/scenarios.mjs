@@ -1,12 +1,13 @@
 // End to end: the web app's model, journeys and transports against the firmware core in the simulator.
-// The scenarios are one story on one box and run in order; each depends on the ones before it.
+// The scenarios are stories that run in order; each depends on the ones before it in the same story.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { newCharacter, addResource, addQuick, toPack } from '../webapp/app/src/model/character.js';
 import { createMemoryStore } from '../webapp/app/src/model/store.js';
-import { pushCharacter, readBox, rollbackBox } from '../webapp/app/src/link/flow.js';
+import { pushCharacter, readBox, rollbackBox, setParty, setRole } from '../webapp/app/src/link/flow.js';
+import { encodePortrait, packPixels, toBase64 } from '../webapp/app/src/core/portrait.js';
 import { playerMessage } from '../webapp/app/src/link/errors.js';
 import { decodePack, decodePlay, fullPlay } from '../webapp/app/src/core/pack.js';
 import { rest, arithmetic, reconcile } from '../webapp/app/src/core/rules.js';
@@ -638,19 +639,383 @@ export async function runScenarios(report) {
     await usb.unplug();
   });
 
-  let failed = 0;
   try {
-    for (const { name, fn } of S) {
-      try {
-        await fn();
-        report(true, name);
-      } catch (e) {
-        failed++;
-        report(false, name, e.stack?.split('\n').slice(0, 14).join('\n') || String(e));
-      }
-    }
+    return await runStory(report, S);
   } finally {
     world.close();
   }
-  return { total: S.length, failed };
+}
+
+async function runStory(report, scenarios) {
+  let failed = 0;
+  for (const { name, fn } of scenarios) {
+    try {
+      await fn();
+      report(true, name);
+    } catch (e) {
+      failed++;
+      report(false, name, e.stack?.split('\n').slice(0, 14).join('\n') || String(e));
+    }
+  }
+  return { total: scenarios.length, failed };
+}
+
+// ---- round 3 ----
+
+/** One simulated box with the app's own store and journeys beside it. */
+async function table(partyId) {
+  const world = new World();
+  if (partyId) {
+    await world.cmd('@ party id ' + partyId);
+    await world.cmd('@ party tx on');
+  }
+  await world.start();
+  const store = createMemoryStore();
+  let ble = null;
+  const radio = () => {
+    ble?.detach();
+    ble = fakeBle(world);
+    return ble;
+  };
+  /** Cut the link of the journey now running. */
+  const drop = () => ble.drop();
+  const link = () => ({ client: radio().client(), clock: world.clock });
+  const events = [];
+  const journey = {
+    boxes: store.boxes, getCharacter: (cid) => store.characters.get(cid), saveCharacter: (c) => store.characters.put(c),
+  };
+  return {
+    world, store, events, link, radio, drop,
+    async add(source, change = {}) {
+      await store.characters.put({ ...build(source), ...change });
+    },
+    async edit(id, change) {
+      await store.characters.put(change(await store.characters.get(id)));
+    },
+    async push(id, { onEvent } = {}) {
+      events.length = 0;
+      return world.run(pushCharacter({
+        ...link(), ...journey, character: await store.characters.get(id), confirm: () => true,
+        onEvent: (e) => { events.push(e); onEvent?.(e); },
+      }));
+    },
+    read: () => world.run(readBox({ ...link(), ...journey })),
+    rollback: () => world.run(rollbackBox({
+      ...link(), ...journey,
+      onEvent: async (e) => { if (e.type === 'prompt') await world.queuePress('R', 1100, 600); },
+    })),
+    party: (code) => world.run(setParty({ ...link(), code })),
+    role: (role) => world.run(setRole({ ...link(), role })),
+  };
+}
+
+/** Time passes on every box, and each hears the others' beacons unless `lost(from)` says otherwise. */
+async function together(boxes, ms, lost = () => false) {
+  for (let done = 0; done < ms; done += 100) {
+    for (const b of boxes) await b.world.advanceTo(b.world.now + 100);
+    for (const from of boxes) {
+      for (const beacon of from.world.beacons.splice(0)) {
+        if (lost(from)) continue;
+        for (const to of boxes) if (to !== from) await to.world.cmd('@ party rx ' + beacon);
+      }
+    }
+  }
+}
+
+const commands = async (box) => (await box.world.screen()).cmds;
+const texts = (box) => box.world.texts();
+const shows = async (box, ...want) => {
+  const got = await texts(box);
+  for (const w of want) assert.ok(got.includes(w), `screen shows ${w}: ${JSON.stringify(got)}`);
+};
+const lacks = async (box, word) => assert.ok(!(await texts(box)).includes(word), `screen must not show ${word}`);
+
+/** Frames of one object the app began since `from`, with the box's answer to each. */
+const begins = (box, from, object) => box.world.trace.slice(from)
+  .filter((x) => x.dir === '>').map((x) => decodeFrame(Buffer.from(x.hex, 'hex')))
+  .filter((f) => f.type === 'BEGIN' && f.object === object);
+
+const PIXELS = packPixels(Uint8Array.from({ length: 128 * 128 * 4 }, (_, i) => (i * 7) & 255));
+const IMAGE = encodePortrait(MARA.cid, PIXELS);
+
+/** SETUP, the portrait, the session log and play key 14 on one box. */
+async function cardStory(report) {
+  const a = await table();
+  const S = [];
+  const scenario = (name, fn) => S.push({ name, fn });
+  const { world } = a;
+
+  const setup = async () => {
+    await world.openWindow();
+    const client = a.radio().client();
+    return world.run((async () => {
+      await client.open();
+      await client.hello();
+      const got = await client.setup(0);
+      await client.bye();
+      await client.close();
+      return got;
+    })());
+  };
+  const restingImage = async () => {
+    await world.wake();
+    await world.wait(21000);
+    assert.equal((await world.state()).dim, true);
+    return (await commands(a)).some((c) => c.op === 'image' && c.w === 128 && c.h === 128);
+  };
+
+  scenario('round 3: a first send carries the portrait, SETUP reports it, the dimmed box shows the face', async () => {
+    await a.add(MARA, { portrait: toBase64(PIXELS) });
+    await a.add(BRAM);
+    const done = await a.push(MARA.cid);
+    assert.deepEqual(done.notes, []);
+    assert.ok(a.events.some((e) => e.type === 'portrait' && e.offset === IMAGE.length));
+    const got = await setup();
+    assert.deepEqual([got.features, got.role, got.artCrc], [7, 0, crc32(IMAGE)]);
+    await world.press('LR', 100);
+    assert.equal(await restingImage(), true);
+    await shows(a, 'Mara Vale', '40/40');
+  });
+
+  scenario('round 3: the same portrait is not sent twice', async () => {
+    await world.openWindow();
+    const from = world.trace.length;
+    const done = await a.push(MARA.cid);
+    assert.deepEqual(done.notes, []);
+    assert.equal(begins(a, from, 4).length, 0);
+  });
+
+  scenario('round 3: the session log of real button play becomes "Last session", once', async () => {
+    await world.wake();
+    for (let i = 0; i < 9; i++) await world.press('L', 100);
+    await world.wait(4000);
+    for (let i = 0; i < 4; i++) await world.press('R', 100);
+    await world.wait(6000);
+    await world.press('LR', 100); // pools
+    await world.press('LR', 100);
+    await world.press('L', 100); // one Second Wind, so that the short rest changes something
+    await world.wait(11000);
+    await world.press('LR', 1300);
+    await world.wait(500);
+    await world.press('L', 100); // short rest
+    await world.wait(6000);
+    await world.openWindow();
+    const got = await a.read();
+    const s = got.session;
+    assert.deepEqual([s.damage, s.healed, s.lowest, s.down, s.short_rests, s.long_rests, s.hp_end], [9, 4, 31, 0, 1, 0, 35]);
+    assert.equal((await a.store.characters.get(MARA.cid)).sessions.length, 1);
+    await world.openWindow();
+    assert.equal((await a.read()).session, null);
+    assert.equal((await a.store.characters.get(MARA.cid)).sessions.length, 1);
+  });
+
+  scenario('round 3: concentration and initiative set on Tools reach the app as play keys 13 and 14 and survive a send', async () => {
+    await world.wake();
+    await world.wait(6000); // past the undo window, so "both" means pools
+    await world.press('LR', 100);
+    await world.press('R', 700); // Tools
+    assert.equal((await world.state()).view, 'tools');
+    await world.press('LR', 100);
+    await world.press('R', 100); // concentration on
+    await world.press('LR', 100);
+    await world.press('R', 100); // initiative 10
+    await world.press('R', 100); // 11
+    await world.wait(11000);
+    assert.equal((await world.state()).view, 'hp');
+    await shows(a, 'C');
+    await world.press('L', 100);
+    await world.wait(1500);
+    await shows(a, 'CON DC 10');
+    await world.openWindow();
+    const got = await a.read();
+    assert.deepEqual([got.play.ini, got.play.conc, got.play.hp, got.play.v], [11, 255, 34, [2, 1]]);
+    await a.edit(MARA.cid, (c) => ({ ...c, draft: { ...c.draft, core: { ...c.draft.core, speed: 25 } } }));
+    await world.openWindow();
+    const sent = await a.push(MARA.cid);
+    assert.deepEqual([sent.play.ini, sent.play.conc, sent.play.hp], [11, 255, 34]);
+  });
+
+  scenario('round 3: another character has no face; bringing Mara back brings her picture', async () => {
+    await world.openWindow();
+    const done = await a.push(BRAM.cid, {
+      onEvent: async (e) => { if (e.type === 'prompt') await world.queuePress('R', 1100, 600); },
+    });
+    assert.deepEqual(done.notes, []);
+    assert.equal(await restingImage(), false);
+    await world.openWindow();
+    assert.equal((await a.rollback()).pack.cid, MARA.cid);
+    assert.equal(await restingImage(), true);
+  });
+
+  scenario('round 3: a portrait cut off by a lost link leaves a good sheet; the next send finishes it', async () => {
+    const other = packPixels(new Uint8Array(128 * 128 * 4).fill(200));
+    await a.edit(MARA.cid, (c) => ({ ...c, portrait: toBase64(other) }));
+    await world.openWindow();
+    let count = 0;
+    const running = a.push(MARA.cid, {
+      onEvent: (e) => { if (e.type === 'portrait' && ++count === 3) a.drop(); },
+    });
+    const first = await running;
+    assert.equal(first.notes.length, 1, JSON.stringify(first.notes));
+    await world.openWindow();
+    const second = await a.push(MARA.cid);
+    assert.deepEqual(second.notes, []);
+    assert.equal((await setup()).artCrc, crc32(encodePortrait(MARA.cid, other)));
+  });
+
+  scenario('round 3: "Remove portrait" removes it from the box, and the mark goes', async () => {
+    await a.edit(MARA.cid, (c) => ({ ...c, portrait: undefined, portraitRemoved: true }));
+    await world.openWindow();
+    const done = await a.push(MARA.cid);
+    assert.deepEqual(done.notes, []);
+    assert.equal((await a.store.characters.get(MARA.cid)).portraitRemoved, undefined);
+    assert.equal((await setup()).artCrc, 0);
+    await world.press('LR', 100);
+    assert.equal(await restingImage(), false);
+  });
+
+  try {
+    return await runStory(report, S);
+  } finally {
+    world.close();
+  }
+}
+
+/** Two player boxes and a DM box at one table, exchanging beacons. */
+async function partyStory(report) {
+  const [a, b, dm] = [await table('c31a2b'), await table('c33c4d'), await table('c37a8b')];
+  const all = [a, b, dm];
+  const S = [];
+  const scenario = (name, fn) => S.push({ name, fn });
+
+  const press = async (box, sides, ms, lost) => {
+    await box.world.queuePress(sides, ms);
+    await together(all, ms + 200, lost);
+  };
+  const tap = async (box, side, n = 1) => { for (let i = 0; i < n; i++) await press(box, side, 100); };
+  const openParty = async (box) => {
+    if ((await box.world.state()).dim) { await tap(box, 'L'); await together(all, 1100); }
+    await press(box, 'LR', 2600);
+    assert.equal((await box.world.state()).view, 'party');
+  };
+
+  scenario('round 3: the app sets the same code on both boxes, and each box shows the tag', async () => {
+    await a.add(MARA);
+    await b.add(BRAM);
+    await a.push(MARA.cid);
+    await b.push(BRAM.cid);
+    for (const box of [a, b]) {
+      await box.world.openWindow();
+      assert.deepEqual(await box.party('MARA42'), { tag: 'AE1C' });
+    }
+    await together(all, 500);
+    await openParty(a);
+    await together(all, 5000);
+    await shows(a, 'PARTY', '1 near', 'Bram Thorn', '24/24', 'party AE1C', 'both: close');
+  });
+
+  scenario('round 3: damage on one box reaches the other only once it settles', async () => {
+    for (let i = 0; i < 7; i++) await press(b, 'L', 100);
+    await shows(a, '24/24');
+    await together(all, 2500);
+    await shows(a, '17/24');
+  });
+
+  scenario('round 3: a member who drops to 0 flashes for 10 s, and healing shows again', async () => {
+    await b.world.queuePress('L', 6000);
+    await together(all, 8500);
+    await shows(a, 'DOWN');
+    const seen = new Set();
+    for (let i = 0; i < 6; i++) {
+      seen.add((await commands(a)).some((c) => c.op === 'rect' && c.w === 170 && c.h === 47 && c.rgb === 'ff5a4f'));
+      await together(all, 500);
+    }
+    assert.deepEqual([...seen].sort(), [false, true], 'the row alternates');
+    await together(all, 9000);
+    assert.ok(!(await commands(a)).some((c) => c.op === 'rect' && c.w === 170 && c.h === 47 && c.rgb === 'ff5a4f'));
+    // At 0 HP plus is a pass; tapping both turns it into a heal of 1.
+    await tap(b, 'R');
+    await press(b, 'LR', 100);
+    await together(all, 2500);
+    await shows(a, '1/24');
+  });
+
+  scenario('round 3: a DM box set up by the app lists both players, with initiative first', async () => {
+    assert.deepEqual(await dm.role(1), { role: 1 });
+    await dm.world.openWindow();
+    assert.deepEqual(await dm.party('MARA42'), { tag: 'AE1C' });
+    // Bram sets initiative on Tools.
+    await together(all, 6000);
+    await tap(b, 'LR');
+    await press(b, 'R', 700);
+    await tap(b, 'LR', 2);
+    await tap(b, 'R');
+    await together(all, 11000);
+    await openParty(a);
+    await together(all, 5000);
+    await shows(dm, 'DM', '2 near', 'Mara Vale', 'Bram Thorn', '40/40', '1/24', '10');
+    const t = await texts(dm);
+    assert.ok(t.indexOf('Bram Thorn') < t.indexOf('Mara Vale'), JSON.stringify(t));
+  });
+
+  const ask = async () => {
+    await press(dm, 'R', 1100);
+    await shows(dm, 'rest asked');
+    await together(all, 600);
+  };
+  let firstAsk = 0;
+
+  scenario('round 3: the DM asks, the player with the party screen open takes the rest', async () => {
+    await openParty(b);
+    await lacks(b, 'LONG REST?');
+    firstAsk = dm.world.now;
+    await ask();
+    await shows(b, 'LONG REST?', 'the DM asks', 'hold +: take it');
+    await tap(b, 'R'); // a tap is not a yes
+    assert.equal((await b.world.state()).view, 'ask');
+    await press(b, 'R', 1100);
+    const s = await b.world.state();
+    assert.deepEqual([s.view, s.hp], ['hp', 24]);
+    assert.ok(s.undo_depth > 0);
+  });
+
+  scenario('round 3: asked again 30 s after the first request began, the question shows again', async () => {
+    await together(all, firstAsk + 22000 - dm.world.now);
+    await tap(b, 'L', 5);
+    await together(all, 2000);
+    await openParty(b);
+    await together(all, firstAsk + 30000 - dm.world.now);
+    firstAsk = dm.world.now;
+    await ask();
+    await shows(b, 'LONG REST?');
+    await tap(b, 'L'); // not now
+    assert.deepEqual([(await b.world.state()).view, (await b.world.state()).hp], ['party', 19]);
+  });
+
+  scenario('round 3: with all three closing beacons lost, asking 35 s later still shows the question', async () => {
+    const lost = (from) => from === dm && dm.world.now >= firstAsk + 19500;
+    await together(all, firstAsk + 35000 - dm.world.now, lost);
+    await lacks(b, 'LONG REST?');
+    await ask();
+    await shows(b, 'LONG REST?');
+    await tap(b, 'L');
+  });
+
+  scenario('round 3: back to a player box, the DM box has its old state', async () => {
+    await dm.world.openWindow();
+    assert.deepEqual(await dm.role(0), { role: 0 });
+    assert.equal((await dm.world.state()).screen, 'empty');
+  });
+
+  try {
+    return await runStory(report, S);
+  } finally {
+    for (const box of all) box.world.close();
+  }
+}
+
+export async function runRound3(report) {
+  const card = await cardStory(report);
+  const party = await partyStory(report);
+  return { total: card.total + party.total, failed: card.failed + party.failed };
 }

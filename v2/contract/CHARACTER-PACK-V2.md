@@ -1,6 +1,6 @@
 # CharacterPack v2: the play card
 
-Status: contract round 2, 2026-12-24. This file is the implementation contract; it applies the web app review (C1 to C14) and the interface review (A3, A7). Nothing here has run on a device or a radio. Hex, sizes and CRCs were computed with a scratch encoder; the 392-byte PACK was also reproduced by an independent reviewer. `TRANSFER-PROTOCOL.md` moves these objects; `VECTORS.md` lists the golden files. Where the older concept documents (`ui/ledger/SPEC.md`, `webapp/*/ARCHITECTURE.md`) differ, the three contract files win.
+Status: contract round 2, 2026-12-24. This file is the implementation contract; it applies the web app review (C1 to C14) and the interface review (A3, A7). Round 3 (2026-12-25, `ROUND3-SPEC.md`) adds play state key 14, minor version 1 and the concentration rules. Nothing here has run on a device or a radio. Hex, sizes and CRCs were computed with a scratch encoder; the 392-byte PACK was also reproduced by an independent reviewer. `TRANSFER-PROTOCOL.md` moves these objects; `VECTORS.md` lists the golden files. Where the older concept documents (`ui/ledger/SPEC.md`, `webapp/*/ARCHITECTURE.md`) differ, the three contract files win.
 
 Thesis: the device stores two small, separate objects. The PACK says what the character is and how rests work. The PLAY STATE says what has happened at the table. A re-push replaces the first and never silently touches the second.
 
@@ -222,15 +222,18 @@ Same encoding profile. A field that is absent has its default.
 | 10 | `death` | array [successes, failures] | each 0 to 3 | [0, 0] | |
 | 11 | `cond` | uint bit field | 32 bits | 0 | See below |
 | 12 | `exh` | uint | 0 to `exh_max` | 0 | Exhaustion level |
-| 13 | `conc` | uint | 0 none; 1 to 250 the `quick` id being concentrated on; 255 concentrating on something not in the list | 0 | |
+| 13 | `conc` | uint | 0 none; 1 to 250 the `quick` id being concentrated on; 255 concentrating on something not in the list | 0 | Editable on the box: on writes 255, off writes 0; a value 1 to 250 counts as on |
+| 14 | `ini` | int | -20 to 60 | absent, meaning none | Tonight's initiative. 0 is a real value |
 
-Keys 14 to 23 are reserved (candidates noted for later: inspiration, a temporary max HP adjustment). Worst-case encoded size measured at 138 bytes; cap 256.
+Keys 15 to 23 are reserved (candidates noted for later: inspiration, a temporary max HP adjustment). Worst-case encoded size measured at 138 bytes without key 14, which adds at most 3; cap 256.
 
-A pushed play state is validated like a pack: profile first (`E_DECODE`), then `v` (`E_PACK_VERSION`), then `cid` (`E_CID_MISMATCH`), then keys 2 to 13 in order against this table and the pack it will run on. A value over its bound, or an id or die the pack does not have, is `E_PACK_INVALID` with detail 0x80 + key. The device does not clamp a pushed state.
+A pushed play state is validated like a pack: profile first (`E_DECODE`), then `v` (`E_PACK_VERSION`), then `cid` (`E_CID_MISMATCH`), then keys 2 to 14 in order against this table and the pack it will run on. A value over its bound, or an id or die the pack does not have, is `E_PACK_INVALID` with detail 0x80 + key. The device does not clamp a pushed state.
 
 Canonical play state: an encoder omits every optional key whose value equals its default, omits zero entries from `res_spent` and `hd_spent`, and trims trailing zeros from `slots_spent` (omitting the key if nothing is left). `death` is written whole when either count is non-zero. A decoder accepts explicit defaults.
 
-`cond`, `exh` and `conc` are carried and preserved but not editable in the Ledger interface of version 2.0. The undo history, a pending number and the current screen are device-private and are not in the play state.
+`cond` and `exh` are carried and preserved but not editable in the Ledger interface of version 2.0; `conc` and `ini` are editable (Tools page).
+
+An encoder that writes key 14 writes `v` minor 1 or higher. Without key 14 it writes the minor it was given, so earlier golden files keep their bytes. An old app drops the key on reading and never pushes a play state; old firmware skips it. Reference state `play/mid-ini` (`play/mid` with `conc` 255 and `ini` 17, `v` [2, 1]): 46 bytes, CRC32 `0xB05020AB`. The undo history, a pending number and the current screen are device-private and are not in the play state.
 
 Condition bits, in the alphabetical order shared by both rulesets: 0 blinded, 1 charmed, 2 deafened, 3 frightened, 4 grappled, 5 incapacitated, 6 invisible, 7 paralyzed, 8 petrified, 9 poisoned, 10 prone, 11 restrained, 12 stunned, 13 unconscious. Bits 14 to 31 are reserved, preserved on read-modify-write and not drawn. Exhaustion is the separate `exh` level, not a bit.
 
@@ -260,7 +263,7 @@ The pusher states a policy with every push. There is no implicit overwrite.
 
 Pushing back a character that sits in the rollback slot still gives it a fresh play state; ROLLBACK is the way to return to its old one.
 
-Fresh play state: `hp` = `hp_max`, everything else default, `pack_rev` = the pack's `rev`, `seq` = next.
+Fresh play state: `hp` = `hp_max`, everything else default (no `ini`), `pack_rev` = the pack's `rev`, `seq` = next.
 
 Reconciliation under KEEP with the same `cid`, in this order. It works on damage taken, so a mistyped maximum that is corrected later returns the same HP.
 
@@ -268,7 +271,7 @@ Reconciliation under KEEP with the same `cid`, in this order. It works on damage
 2. Slots, pact, resources, hit dice: spent = min(spent, new max). A lowered spent count, or a non-zero count dropped because its id or die no longer exists, makes the push lossy. New ids start unspent.
 3. `exh` = min(`exh`, new `exh_max`); lowering it makes the push lossy.
 4. `conc` becomes 0 if it names a `quick` id that no longer exists. Not lossy.
-5. `temp`, `death`, `cond` unchanged. `pack_rev` = new `rev`. `seq` = next.
+5. `temp`, `death`, `cond`, `ini` unchanged. `pack_rev` = new `rev`. `seq` = next.
 
 Examples from Mara Vale at 27 of 40: new maximum 48 gives 35; 400 gives 387 and back to 40 gives 27; 20 gives 7; 10 gives 1 and a prompt.
 
@@ -279,6 +282,8 @@ This is the whole of the device's rules knowledge. Everything else is a number t
 Short rest: for each resource, spent decreases by its `sr` amount (255 means to zero), not below zero. If flag bit 2, pact spent = 0. If flag bit 3, all slots spent = 0. HP, temp HP, hit dice, conditions, death saves and concentration are not changed by the rest itself. If flag bit 5, the interface may offer "spend a hit die", which adds 1 to `hd_spent` for the chosen die; the healing is entered by the player.
 
 Long rest: `hp` = max(`hp`, floor(`hp_max` x `lr_hp_pct` / 100)). If flag bit 4, `temp` = 0. If flag bit 0, all slots spent = 0. If flag bit 1, pact spent = 0. Each resource's spent decreases by its `lr` amount. Hit dice regained = max(`lr_hd_min`, floor(total hit dice x `lr_hd_pct` / 100)), limited to the number spent, returned to the largest die size first. `exh` decreases by `lr_exh`, not below 0. `death` = [0, 0]. `conc` = 0. Conditions are not changed.
+
+Both rests remove `ini`. Any change that leaves `hp` at 0 sets `conc` to 0; undo brings it back. When damage n settles while concentrating and `hp` stays above 0, the box shows the save DC, the higher of 10 and floor(n / 2), with n as entered (before temporary HP).
 
 A rest that restores more than was spent stops at zero spent. A long rest with nothing spent regains no hit dice.
 
@@ -298,7 +303,7 @@ Three failures is dead, else three successes is stable, else 0 HP is dying. Retu
 
 ## 5. Versioning and unknown fields
 
-- `v` is [major, minor]. This document defines 2.0. v1 packs (compiled-in headers) are not accepted over the air; the web app converts v1 JSON to v2.
+- `v` is [major, minor]. This document defines 2.0, and 2.1 for a play state that carries `ini`. v1 packs (compiled-in headers) are not accepted over the air; the web app converts v1 JSON to v2.
 - Major differs from what the device supports: reject with `E_PACK_VERSION`, keep the last good character. The web app reads the device's supported major in the handshake and should refuse earlier with a clear message.
 - Minor higher than the device knows: accept. Unknown map keys are skipped, extra trailing array elements are ignored, unknown flag bits are ignored, unknown `kind` values are shown as notes. Because the device stores the pack bytes unmodified, unknown content survives read-back.
 - A minor version may only add optional keys, append optional array elements, or assign reserved bits. Changing the meaning, type or bounds of anything existing requires a new major.

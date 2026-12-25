@@ -400,6 +400,13 @@ static bool play_key(uint32_t key, tk_cur_t c, const tk_pack_t *p, tk_play_t *o)
     return true;
   case 11: return get_uint(c, 0, 0xFFFFFFFFu, &o->cond);
   case 12: if (!get_uint(c, 0, p->exh_max, &v)) return false; o->exh = (uint8_t)v; return true;
+  case 14: {
+    tk_item_t it = tk_cbor_next(&c);
+    if (it.major == TK_CB_UINT && it.n <= 60) o->ini = (uint8_t)(100 + it.n);
+    else if (it.major == TK_CB_NEG && it.n <= 19) o->ini = (uint8_t)(99 - it.n);
+    else return false;
+    return true;
+  }
   default:
     if (!get_uint(c, 0, 255, &v)) return false;
     o->conc = (uint8_t)v;
@@ -421,7 +428,7 @@ tk_err_t tk_play_decode(const uint8_t *p, size_t n, const tk_pack_t *pack, tk_pl
   tk_item_t it = tk_cbor_next(&c);
   if (it.major != TK_CB_BYTES || it.n != 8) return err(TK_E_PACK_INVALID, 0x81);
   if (memcmp(c.p + c.pos, pack->cid, 8) != 0) return err(TK_E_CID_MISMATCH, 0);
-  for (uint32_t key = 2; key <= 13; key++) {
+  for (uint32_t key = 2; key <= 14; key++) {
     if (!tk_cbor_find(top, key, &c)) {
       if (key <= 4) return err(TK_E_PACK_INVALID, (uint8_t)(0x80 + key));
       continue;
@@ -496,10 +503,12 @@ size_t tk_play_encode(const tk_pack_t *pk, const tk_play_t *s, uint8_t out[TK_PL
   for (int i = 0; i < pk->n_res; i++) res_used += s->res[i] != 0;
   for (int i = 0; i < pk->n_hd; i++) hd_used += s->hd[i] != 0;
   count += (s->temp != 0) + (slots != 0) + (s->pact != 0) + (res_used != 0) + (hd_used != 0) +
-           (s->death[0] || s->death[1]) + (s->cond != 0) + (s->exh != 0) + (s->conc != 0);
-  out[0] = (uint8_t)(0xA0 | count); /* at most 14 pairs */
+           (s->death[0] || s->death[1]) + (s->cond != 0) + (s->exh != 0) + (s->conc != 0) +
+           (s->ini != 0);
+  out[0] = (uint8_t)(0xA0 | count); /* at most 15 pairs */
   o = put(put(o, TK_CB_UINT, 0), TK_CB_ARRAY, 2);
-  o = put(put(o, TK_CB_UINT, 2), TK_CB_UINT, s->v_minor);
+  /* key 14 needs minor version 1 or higher */
+  o = put(put(o, TK_CB_UINT, 2), TK_CB_UINT, s->ini && !s->v_minor ? 1 : s->v_minor);
   o = put(put(o, TK_CB_UINT, 1), TK_CB_BYTES, 8);
   memcpy(o, pk->cid, 8);
   o += 8;
@@ -524,6 +533,8 @@ size_t tk_play_encode(const tk_pack_t *pk, const tk_play_t *s, uint8_t out[TK_PL
   if (s->cond) o = pair(o, 11, s->cond);
   if (s->exh) o = pair(o, 12, s->exh);
   if (s->conc) o = pair(o, 13, s->conc);
+  if (s->ini >= 100) o = pair(o, 14, s->ini - 100u);
+  else if (s->ini) o = put(put(o, TK_CB_UINT, 14), TK_CB_NEG, 99u - s->ini);
   return (size_t)(o - out);
 }
 
@@ -538,7 +549,7 @@ void tk_play_fresh(const tk_pack_t *pack, uint32_t seq, tk_play_t *out)
 bool tk_play_same(const tk_play_t *a, const tk_play_t *b)
 {
   return a->hp == b->hp && a->temp == b->temp && a->pact == b->pact && a->cond == b->cond &&
-         a->exh == b->exh && a->conc == b->conc && !memcmp(a->slots, b->slots, 9) &&
+         a->exh == b->exh && a->conc == b->conc && a->ini == b->ini && !memcmp(a->slots, b->slots, 9) &&
          !memcmp(a->res, b->res, 12) && !memcmp(a->hd, b->hd, 4) && !memcmp(a->death, b->death, 2);
 }
 

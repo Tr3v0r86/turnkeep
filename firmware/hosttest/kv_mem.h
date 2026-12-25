@@ -4,7 +4,7 @@
 #include "tk_store.h"
 
 typedef struct {
-  struct { char key[4]; uint16_t len; bool used; uint8_t b[TK_PACK_CAP + 4]; } e[8];
+  struct { char key[4]; uint16_t len; bool used; uint8_t b[TK_PACK_CAP + 4]; } e[10];
   int fail_in; /* >0: the n-th next write fails, once */
   int cut_in;  /* >=0: after n more writes the power is gone; -1 off */
   int writes;

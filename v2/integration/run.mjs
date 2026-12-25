@@ -24,9 +24,9 @@ const report = (ok, name, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
   if (!ok && detail) console.log('       ' + detail.replace(/\n/g, '\n       '));
 };
-const { runScenarios } = await import('./scenarios.mjs');
+const { runScenarios, runRound3 } = await import('./scenarios.mjs');
 const { runParity } = await import('./parity.mjs');
-for (const suite of [runScenarios, runParity]) {
+for (const suite of [runScenarios, runRound3, runParity]) {
   const r = await suite(report);
   total += r.total;
   failed += r.failed;

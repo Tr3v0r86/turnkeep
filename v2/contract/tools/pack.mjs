@@ -10,7 +10,7 @@ const RULES = ['set', 'flags', 'lr_hp_pct', 'lr_hd_pct', 'lr_hd_min', 'lr_exh', 
 const CORE = ['hp_max', 'ac', 'speed', 'init', 'prof', 'pp', 'hd_mod'];
 const CAST = ['dc', 'atk', 'slots', 'pact'];
 const TOP = ['v', 'cid', 'rev', 'ident', 'rules', 'core', 'abil', 'saves', 'save_prof', 'cast', 'res', 'hd', 'quick'];
-const PLAY = ['v', 'cid', 'pack_rev', 'seq', 'hp', 'temp', 'slots_spent', 'pact_spent', 'res_spent', 'hd_spent', 'death', 'cond', 'exh', 'conc'];
+const PLAY = ['v', 'cid', 'pack_rev', 'seq', 'hp', 'temp', 'slots_spent', 'pact_spent', 'res_spent', 'hd_spent', 'death', 'cond', 'exh', 'conc', 'ini'];
 export const RULES_2014 = { set: 2014, flags: 0x37, lr_hp_pct: 100, lr_hd_pct: 50, lr_hd_min: 1, lr_exh: 1, exh_max: 6 };
 
 const toMap = (obj, names) => new Map(names.flatMap((n, i) => (obj[n] === undefined ? [] : [[i, obj[n]]])));
@@ -120,6 +120,7 @@ export function fullPlay(s) {
     v: s.v || [2, 0], cid: s.cid, pack_rev: s.pack_rev, seq: s.seq, hp: s.hp, temp: s.temp || 0, slots_spent: slots,
     pact_spent: s.pact_spent || 0, res_spent: { ...(s.res_spent || {}) }, hd_spent: { ...(s.hd_spent || {}) },
     death: (s.death || [0, 0]).slice(), cond: s.cond || 0, exh: s.exh || 0, conc: s.conc || 0,
+    ini: s.ini === undefined ? null : s.ini, // 0 is a real initiative; null is none
   };
 }
 // Canonical form of 3.1: defaults omitted.
@@ -136,6 +137,8 @@ export function canonPlay(s) {
   }
   if (f.death[0] || f.death[1]) out.death = f.death;
   for (const key of ['cond', 'exh', 'conc']) if (f[key]) out[key] = f[key];
+  // Writing key 14 needs minor version 1 or higher.
+  if (f.ini !== null) { out.ini = f.ini; out.v = [out.v[0], Math.max(out.v[1], 1)]; }
   return out;
 }
 export function playToMap(json) {
@@ -169,8 +172,9 @@ export function validatePlayMap(m, pack) {
     7: [false, (v) => isUint(v, 0, pactMax)], 8: [false, (v) => spentMap(v, resMax)], 9: [false, (v) => spentMap(v, hdMax)],
     10: [false, (v) => isArr(v, 2, 2) && v.every((n) => isUint(n, 0, 3))], 11: [false, (v) => isUint(v)],
     12: [false, (v) => isUint(v, 0, rules.exh_max)], 13: [false, (v) => v === 0 || v === 255 || (isUint(v, 1, 250) && quick.has(v))],
+    14: [false, (v) => isInt(v, -20, 60)],
   };
-  for (let key = 2; key <= 13; key++) {
+  for (let key = 2; key <= 14; key++) {
     const [required, ok] = checks[key];
     if (!m.has(key)) { if (required) bad(key); continue; }
     if (!ok(m.get(key))) bad(key);

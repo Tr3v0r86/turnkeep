@@ -12,8 +12,8 @@
     },
     {
       "path": "codec-cases.json",
-      "bytes": 37070,
-      "crc32": "fb06a10c"
+      "bytes": 37749,
+      "crc32": "2d31595c"
     },
     {
       "path": "frames/01-clean-20.frames",
@@ -79,6 +79,26 @@
       "path": "frames/13-switch-rollback.frames",
       "bytes": 1103,
       "crc32": "d029611b"
+    },
+    {
+      "path": "frames/14-party.frames",
+      "bytes": 1481,
+      "crc32": "e3f87493"
+    },
+    {
+      "path": "frames/15-setup.frames",
+      "bytes": 430,
+      "crc32": "4518b861"
+    },
+    {
+      "path": "frames/16-log.frames",
+      "bytes": 1578,
+      "crc32": "8d1452c7"
+    },
+    {
+      "path": "frames/17-portrait-remove.frames",
+      "bytes": 711,
+      "crc32": "65767cf0"
     },
     {
       "path": "ledger/L01.json",
@@ -241,6 +261,96 @@
       "crc32": "542a82a5"
     },
     {
+      "path": "ledger/L41.json",
+      "bytes": 2904,
+      "crc32": "642f9b97"
+    },
+    {
+      "path": "ledger/L50.json",
+      "bytes": 3506,
+      "crc32": "bf0ee506"
+    },
+    {
+      "path": "ledger/L51.json",
+      "bytes": 3110,
+      "crc32": "234cb6e9"
+    },
+    {
+      "path": "ledger/L52.json",
+      "bytes": 3197,
+      "crc32": "047f60ed"
+    },
+    {
+      "path": "ledger/L53.json",
+      "bytes": 7215,
+      "crc32": "a3dbbc91"
+    },
+    {
+      "path": "ledger/L54.json",
+      "bytes": 10146,
+      "crc32": "e844d84b"
+    },
+    {
+      "path": "ledger/L55.json",
+      "bytes": 3826,
+      "crc32": "b4fb2384"
+    },
+    {
+      "path": "ledger/L56.json",
+      "bytes": 3513,
+      "crc32": "5b3e486a"
+    },
+    {
+      "path": "ledger/L57.json",
+      "bytes": 2565,
+      "crc32": "30cc5ced"
+    },
+    {
+      "path": "ledger/L58.json",
+      "bytes": 3632,
+      "crc32": "4b11f13f"
+    },
+    {
+      "path": "ledger/L59.json",
+      "bytes": 4111,
+      "crc32": "263d26a4"
+    },
+    {
+      "path": "ledger/L60.json",
+      "bytes": 2357,
+      "crc32": "99a2466a"
+    },
+    {
+      "path": "ledger/L61.json",
+      "bytes": 9723,
+      "crc32": "de47d636"
+    },
+    {
+      "path": "ledger/L62.json",
+      "bytes": 6223,
+      "crc32": "8876e866"
+    },
+    {
+      "path": "log/example.hex",
+      "bytes": 145,
+      "crc32": "0d08c170"
+    },
+    {
+      "path": "log/example.json",
+      "bytes": 1045,
+      "crc32": "c6247d41"
+    },
+    {
+      "path": "log/undo-twice.hex",
+      "bytes": 113,
+      "crc32": "f8c58c32"
+    },
+    {
+      "path": "log/undo-twice.json",
+      "bytes": 824,
+      "crc32": "cd5dcdff"
+    },
+    {
       "path": "packs/bram-thorn.cbor",
       "bytes": 301,
       "crc32": "c5b7a346"
@@ -299,6 +409,11 @@
       "path": "packs/worst-ascii.json",
       "bytes": 3375,
       "crc32": "874dc3a8"
+    },
+    {
+      "path": "party.json",
+      "bytes": 9737,
+      "crc32": "c88c53b2"
     },
     {
       "path": "play/after-rollback.cbor",
@@ -416,6 +531,21 @@
       "crc32": "3108a669"
     },
     {
+      "path": "play/mid-ini.cbor",
+      "bytes": 46,
+      "crc32": "b05020ab"
+    },
+    {
+      "path": "play/mid-ini.hex",
+      "bytes": 93,
+      "crc32": "057703b2"
+    },
+    {
+      "path": "play/mid-ini.json",
+      "bytes": 265,
+      "crc32": "da6c2243"
+    },
+    {
       "path": "play/mid.cbor",
       "bytes": 41,
       "crc32": "1f75fe17"
@@ -446,9 +576,14 @@
       "crc32": "a81e742c"
     },
     {
+      "path": "portrait/test.json",
+      "bytes": 424,
+      "crc32": "d8710dd5"
+    },
+    {
       "path": "rules-cases.json",
-      "bytes": 47852,
-      "crc32": "f221fea4"
+      "bytes": 51598,
+      "crc32": "62f4f449"
     }
   ]
 }

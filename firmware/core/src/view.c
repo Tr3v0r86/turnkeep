@@ -142,21 +142,48 @@ typedef struct {
   int drain; /* bar width, 0 none */
 } main_t;
 
-static TK_NOINLINE void hero(tk_view_t *v, const tk_box_t *b, const tk_play_t *p, const main_t *m, int batt)
+/* "in 17" in amber at x, only if it ends before `limit`. */
+static void initiative(tk_view_t *v, const tk_play_t *p, int x, int y, int limit)
+{
+  char s[12], *o = tk_put_str(s, s + sizeof s, "in ");
+  if (!p->ini) return;
+  num(o, s + sizeof s, p->ini - 100);
+  if (x + tk_text_w(TK_F_R20, s) <= limit) text(v, s, x, y, TK_F_R20, AMBER, LEFT, 0);
+}
+
+static void conc_tag(tk_view_t *v, const tk_play_t *p)
+{
+  if (!p->conc) return;
+  rect(v, 148, 26, 18, 18, CYAN);
+  text(v, "C", 157, 42, TK_F_B20, BLACK, CENTRE, 0);
+}
+
+/* The name in the header, or the battery warning at 15 percent and below. `word` is the state word at
+ * the right: a name is cut at `max`; the warning is never cut and goes small if it would meet the word. */
+static void header(tk_view_t *v, const tk_box_t *b, const char *word, int max)
+{
+  char s[40], *end = s + sizeof s;
+  tk_font_id_t font = TK_F_B20;
+  if (!b->on_usb && b->batt >= 0 && b->batt <= 15) {
+    char *o = tk_put_str(s, end, "BATT ");
+    o = num(o, end, b->batt);
+    tk_put_str(o, end, "%");
+    if (*word) {
+      max = 159 - tk_text_w(TK_F_B20, word); /* x 6, the word ends at 165 */
+      if (tk_text_w(TK_F_B20, s) > max) font = TK_F_R20;
+    }
+  } else tk_text(b->ch.bytes, b->ch.pack.name, s, sizeof s);
+  text(v, s, 6, 21, font, WHITE, LEFT, max);
+}
+
+static TK_NOINLINE void hero(tk_view_t *v, const tk_box_t *b, const tk_play_t *p, const main_t *m)
 {
   const tk_pack_t *pk = &b->ch.pack;
   const char *word;
   uint32_t colour = band(pk, p->hp, &word);
   char s[40], *end = s + sizeof s, *o;
   if (m->title) text(v, m->title, 6, 21, TK_F_B20, m->title_rgb, LEFT, 110);
-  else {
-    if (batt >= 0 && batt <= 15) {
-      o = tk_put_str(s, end, "BATT ");
-      o = num(o, end, batt);
-      tk_put_str(o, end, "%");
-    } else tk_text(b->ch.bytes, pk->name, s, sizeof s);
-    text(v, s, 6, 21, TK_F_B20, WHITE, LEFT, *word ? 96 : 156);
-  }
+  else header(v, b, word, *word ? 96 : 156);
   if (*word) text(v, word, 165, 21, TK_F_B20, colour, RIGHT, 0);
   num(s, end, p->hp);
   text(v, s, 85, 110, p->hp > 99 ? TK_F_H90 : TK_F_H104, colour, CENTRE, 0);
@@ -169,13 +196,15 @@ static TK_NOINLINE void hero(tk_view_t *v, const tk_box_t *b, const tk_play_t *p
     else if (p->hp == 0 && p->death[0] >= 3) tk_put_str(s, end, "STABLE");
     else { o = tk_put_str(s, end, "of "); num(o, end, pk->hp_max); }
     left_w = text(v, s, 8, 142, TK_F_R20, MUTED, LEFT, 0);
+    int limit = 162;
     if (p->temp) {
       o = tk_put_str(s, end, "+");
       o = num(o, end, p->temp);
       tk_put_str(o, end, " temp");
       if (8 + left_w + 4 + tk_text_w(TK_F_R20, s) > 162) { o = tk_put_str(s, end, "+"); num(o, end, p->temp); }
-      text(v, s, 162, 142, TK_F_R20, CYAN, RIGHT, 0);
+      limit = 162 - text(v, s, 162, 142, TK_F_R20, CYAN, RIGHT, 0) - 4;
     }
+    initiative(v, p, 8 + left_w + 8, 142, limit);
   }
 }
 
@@ -219,16 +248,6 @@ static TK_NOINLINE void stats(tk_view_t *v, const tk_pack_t *pk)
   rect(v, 8, 200, 154, 1, LINE);
 }
 
-static TK_NOINLINE void death_rows(tk_view_t *v, const tk_play_t *shown, const tk_play_t *base)
-{
-  for (int i = 0; i < 2; i++) {
-    int y = i ? 258 : 228;
-    int full = shown->death[i], was = base->death[i];
-    text(v, i ? "FAIL" : "PASS", 8, y, TK_F_R20, MUTED, LEFT, 0);
-    pips(v, 100, y - 7, 24, 3, full, full > was ? full - was : 0, i != 0, i ? RED : GREEN);
-  }
-}
-
 static TK_NOINLINE void main_pools(tk_view_t *v, const tk_box_t *b, const tk_play_t *shown, bool toast)
 {
   static tk_row_t rows[TK_ROWS_MAX]; /* scratch, off the stack */
@@ -252,7 +271,34 @@ static TK_NOINLINE void main_pools(tk_view_t *v, const tk_box_t *b, const tk_pla
   }
 }
 
-static TK_NOINLINE void view_main(tk_view_t *v, const tk_box_t *b, uint32_t t, int batt)
+/* At 0 HP (committed) with nothing pending but a save: the whole screen is the saves. */
+static TK_NOINLINE void death_screen(tk_view_t *v, const tk_box_t *b, const tk_play_t *shown, const main_t *m)
+{
+  const tk_play_t *base = &b->ch.play;
+  if (m->title) text(v, m->title, 6, 21, TK_F_B20, m->title_rgb, LEFT, 96);
+  else header(v, b, "DOWN", 96);
+  text(v, "DOWN", 165, 21, TK_F_B20, RED, RIGHT, 0);
+  if (shown->death[1] >= 3) text(v, "DEAD", 85, 60, TK_F_B28, RED, CENTRE, 0);
+  else if (shown->death[0] >= 3) text(v, "STABLE", 85, 60, TK_F_B28, WHITE, CENTRE, 0);
+  else text(v, "roll a d20", 85, 60, TK_F_B20, MUTED, CENTRE, 0);
+  for (int i = 0; i < 2; i++) {
+    int full = shown->death[i], was = base->death[i];
+    text(v, i ? "FAIL" : "PASS", 8, i ? 186 : 100, TK_F_B20, MUTED, LEFT, 0);
+    pips(v, 43, i ? 214 : 128, 42, 3, full, full > was ? full - was : 0, i != 0, i ? RED : GREEN);
+    v->c[v->n - 1].h = 34;
+  }
+}
+
+static TK_NOINLINE void notice(tk_view_t *v, const tk_box_t *b, uint32_t t)
+{
+  char s[16], *o = tk_put_str(s, s + sizeof s, "CON DC ");
+  num(o, s + sizeof s, b->ledger.dc);
+  bool lit = !(((t - b->ledger.dc_at) / 400) & 1);
+  rect(v, 4, 168, 162, 30, lit ? AMBER : BLACK);
+  text(v, s, 85, 192, tk_text_w(TK_F_B28, s) <= 162 ? TK_F_B28 : TK_F_B20, lit ? BLACK : AMBER, CENTRE, 0);
+}
+
+static TK_NOINLINE void view_main(tk_view_t *v, const tk_box_t *b, uint32_t t)
 {
   const tk_ledger_t *s = &b->ledger;
   const tk_play_t *base = &b->ch.play;
@@ -262,6 +308,7 @@ static TK_NOINLINE void view_main(tk_view_t *v, const tk_box_t *b, uint32_t t, i
   memset(&m, 0, sizeof m);
   tk_ledger_shown(s, &shown);
   m.title_rgb = m.delta_rgb = WHITE;
+  bool saves = !base->hp && (!s->pend || s->target == TK_P_PASS || s->target == TK_P_FAIL);
   if (s->pend) {
     static const char *const names[] = { "DAMAGE", "HEAL", "TEMP HP", "PASS", "FAIL" };
     int minus = s->target == TK_P_DAMAGE || s->target == TK_P_FAIL;
@@ -286,22 +333,53 @@ static TK_NOINLINE void view_main(tk_view_t *v, const tk_box_t *b, uint32_t t, i
       m.drain = (int)(154u * (s->cfg.undo_ms - gone) / s->cfg.undo_ms);
       m.delta_rgb = AMBER;
     } else m.line1 = "both: pools";
-    m.line2 = base->hp == 0 && base->death[0] < 3 && base->death[1] < 3 ? "- fail  + pass" : "hold both: rest";
+    if (base->hp) m.line2 = "hold both: rest";
+    else m.line2 = base->death[1] >= 3 ? "+ heals 1" : base->death[0] >= 3 ? "- fail  + heals 1" : "- fail  + pass";
   }
-  const char *word;
-  hero(v, b, &shown, &m, batt);
-  bar(v, &b->ch.pack, &shown, base, band(&b->ch.pack, shown.hp, &word));
-  stats(v, &b->ch.pack);
-  if (shown.hp == 0) death_rows(v, &shown, base);
-  else main_pools(v, b, &shown, m.toast != NULL);
-  /* at 0 HP the save rows own the lower half, so the toast sits over AC and DC */
-  if (m.toast) toast_box(v, m.toast, shown.hp == 0 ? 171 : 246);
-  rect(v, 8, 268, m.drain, 4, m.delta_rgb);
+  if (saves) death_screen(v, b, &shown, &m);
+  else {
+    const char *word;
+    hero(v, b, &shown, &m);
+    bar(v, &b->ch.pack, &shown, base, band(&b->ch.pack, shown.hp, &word));
+    stats(v, &b->ch.pack);
+    main_pools(v, b, &shown, m.toast != NULL);
+    conc_tag(v, &shown);
+  }
+  if (m.toast) toast_box(v, m.toast, 246);
+  if (s->dc && !s->pend) notice(v, b, t);
+  rect(v, 8, 267, m.drain, 6, m.delta_rgb);
   hints(v, m.line1, m.line2, NULL);
 }
 
+/* The resting face: the portrait, shown while the main screen is dim. */
+static TK_NOINLINE void view_face(tk_view_t *v, const tk_box_t *b)
+{
+  const tk_play_t *p = &b->ch.play;
+  const tk_pack_t *pk = &b->ch.pack;
+  const char *word;
+  uint32_t colour = band(pk, p->hp, &word);
+  char s[40], *end = s + sizeof s;
+  tk_cmd_t *c = add(v, TK_D_IMAGE, 21, 24, TK_ART_SIDE, TK_ART_SIDE, 0);
+  c->n = b->art.serial;
+  tk_text(b->ch.bytes, pk->name, s, sizeof s);
+  text(v, s, 85, 182, TK_F_B20, WHITE, CENTRE, 0);
+  two(s, sizeof s, p->hp, "/", pk->hp_max);
+  text(v, s, 85, 218, TK_F_B28, colour, CENTRE, 0);
+  rect(v, 8, 230, 154, 10, TRACK);
+  rect(v, 8, 230, (154 * p->hp * 2 + pk->hp_max) / (2 * pk->hp_max), 10, colour == WHITE ? GREEN : colour);
+  int limit = 162;
+  if (p->temp) {
+    char *o = tk_put_str(s, end, "+");
+    o = num(o, end, p->temp);
+    tk_put_str(o, end, " temp");
+    limit = 162 - text(v, s, 162, 264, TK_F_R20, CYAN, RIGHT, 0) - 4;
+  }
+  initiative(v, p, 8, 264, limit);
+  conc_tag(v, p);
+}
+
 /* ---- pools page ---- */
-static TK_NOINLINE void view_pools(tk_view_t *v, const tk_box_t *b)
+static TK_NOINLINE void view_pools(tk_view_t *v, const tk_box_t *b, uint32_t t)
 {
   const tk_ledger_t *s = &b->ledger;
   const tk_play_t *p = &b->ch.play;
@@ -336,7 +414,9 @@ static TK_NOINLINE void view_pools(tk_view_t *v, const tk_box_t *b)
   }
   if (first + 5 < n) rect(v, 160, 270, 6, 3, MUTED);
   bool undo = rows[sel].kind == TK_ROW_UNDO;
-  hints(v, undo ? "- undo it" : "- spend  + back", "both: next", s->has_toast ? s->toast : NULL);
+  /* "both: next" for 2 s after a press, then in turn with the way to Tools */
+  hints(v, undo ? "- undo it" : "- spend  + back", ((t - s->pools_at) / 2000) & 1 ? "hold +: tools" : "both: next",
+        s->has_toast ? s->toast : NULL);
 }
 
 /* ---- rest sheet ---- */
@@ -438,7 +518,7 @@ static TK_NOINLINE void view_rest(tk_view_t *v, const tk_box_t *b)
   changes(v, b, true, y + 30, 4);
   dice_lines(v, b);
   bool armed = b->ledger.armed;
-  hints(v, armed ? "- short  + long" : "let go first", armed ? "hold both: link" : "both: close", NULL);
+  hints(v, armed ? "- short  + long" : "let go first", armed ? "hold both: link" : "or hold: party", NULL);
 }
 
 /* ---- link, receiving, prompt, empty ---- */
@@ -512,27 +592,313 @@ static TK_NOINLINE void view_empty(tk_view_t *v, const tk_box_t *b)
   else text(v, "press to link", 85, 195, TK_F_R20, WHITE, CENTRE, 0);
 }
 
-void tk_view_build(const tk_box_t *b, uint32_t t, int batt_pct, tk_view_t *out)
+/* ---- tools and dice ---- */
+static void battery_text(const tk_box_t *b, char out[8])
+{
+  if (b->on_usb) tk_put_str(out, out + 8, "USB");
+  else if (b->batt < 0) tk_put_str(out, out + 8, "--");
+  else tk_put_str(num(out, out + 8, b->batt), out + 8, "%");
+}
+
+static void die_name(uint8_t die, char out[8])
+{
+  num(tk_put_str(out, out + 8, "d"), out + 8, TK_DIE[die % TK_DICE_N]);
+}
+
+static TK_NOINLINE void view_tools(tk_view_t *v, const tk_box_t *b, uint32_t t)
+{
+  static const char *const names[TK_T_ROWS] = { "Dice", "Concentration", "Initiative", "Party" };
+  static const char *const keys[TK_T_ROWS] = { "+: open", "- off  + on", "- less  + more", "+: open" };
+  const tk_ledger_t *s = &b->ledger;
+  const tk_play_t *p = &b->ch.play;
+  char value[16], *end = value + sizeof value;
+  text(v, "TOOLS", 6, 23, TK_F_B20, WHITE, LEFT, 0);
+  battery_text(b, value);
+  text(v, value, 165, 23, TK_F_R20, MUTED, RIGHT, 0);
+  for (int k = 0; k < TK_T_ROWS; k++) {
+    int y = 32 + k * 48;
+    if (k == s->row) { rect(v, 0, y, 170, 47, SELBG); rect(v, 0, y, 4, 47, WHITE); }
+    if (k == TK_T_DICE) die_name(s->die, value);
+    else if (k == TK_T_CONC) tk_put_str(value, end, p->conc ? "on" : "off");
+    else if (k == TK_T_INIT) {
+      if (p->ini) num(value, end, p->ini - 100);
+      else tk_put_str(value, end, "--");
+    } else if (b->party.have_key) tk_put_str(num(value, end, tk_party_near(&b->party, t)), end, " near");
+    else tk_put_str(value, end, "--");
+    text(v, names[k], 8, y + 21, TK_F_B20, WHITE, LEFT, 156);
+    text(v, value, 8, y + 43, TK_F_R20, MUTED, LEFT, 156);
+  }
+  hints(v, keys[s->row % TK_T_ROWS], "both: next", s->has_toast ? s->toast : NULL);
+}
+
+static TK_NOINLINE void view_dice(tk_view_t *v, const tk_box_t *b, uint32_t t)
+{
+  const tk_ledger_t *s = &b->ledger;
+  char str[8];
+  text(v, "DICE", 6, 21, TK_F_B20, WHITE, LEFT, 0);
+  die_name(s->die, str);
+  text(v, str, 85, 60, TK_F_B28, AMBER, CENTRE, 0);
+  for (int i = 0; i < s->n_roll; i++) {
+    uint32_t colour = WHITE;
+    if (s->n_roll == 2 && s->roll[i] < s->roll[1 - i]) colour = MUTED;
+    else if (TK_DIE[s->die] == 20 && s->roll[i] == 20) colour = GREEN;
+    else if (TK_DIE[s->die] == 20 && s->roll[i] == 1) colour = RED;
+    num(str, str + sizeof str, s->roll[i]);
+    int y = s->n_roll == 1 ? 175 : i ? 235 : 145;
+    text(v, str, 85, y, s->n_roll == 1 && s->roll[i] < 100 ? TK_F_H104 : TK_F_H90, colour, CENTRE, 0);
+  }
+  hints(v, "- die  + roll", ((t - s->dice_at) / 3000) & 1 ? "both: close" : "hold +: two rolls", NULL);
+}
+
+/* ---- party screen and DM board ---- */
+static void two_lines(tk_view_t *v, const char *a, const char *b)
+{
+  text(v, a, 85, 140, TK_F_B20, WHITE, CENTRE, 0);
+  if (b) text(v, b, 85, 165, TK_F_R20, MUTED, CENTRE, 0);
+}
+
+/* The message in place of rows; false: draw the rows. */
+static bool party_message(tk_view_t *v, const tk_box_t *b, uint32_t t, uint32_t since, int listed)
+{
+  if (b->party.failed) two_lines(v, "party is off", "not saved");
+  else if (!b->party.have_key) two_lines(v, "no party code", "set it in the app");
+  else if (!listed) two_lines(v, t - since < 10000 ? "listening" : "nobody near", NULL);
+  else return false;
+  return true;
+}
+
+static void near_count(tk_view_t *v, const tk_box_t *b, uint32_t t, int y)
+{
+  char s[12];
+  tk_put_str(num(s, s + sizeof s, tk_party_near(&b->party, t)), s + sizeof s, " near");
+  text(v, s, 165, y, TK_F_R20, MUTED, RIGHT, 0);
+}
+
+/* The initiative or `away` at the right of the name line; returns the width left for the name. */
+static int name_room(tk_view_t *v, const tk_member_t *m, int y, bool muted)
+{
+  char s[8];
+  if (tk_member_away(m)) {
+    text(v, "away", 164, y, TK_F_R20, MUTED, RIGHT, 0);
+    return 104;
+  }
+  if (!m->ini) return 156;
+  num(s, s + sizeof s, m->ini - 100);
+  text(v, s, 164, y, TK_F_R20, muted ? MUTED : AMBER, RIGHT, 0);
+  return 116;
+}
+
+static const char *down_word(const tk_member_t *m)
+{
+  return m->flags & TK_B_DEAD ? "DEAD" : m->flags & TK_B_STABLE ? "STABLE" : "DOWN";
+}
+
+static void member_bar(tk_view_t *v, const tk_member_t *m, int x, int y, int w, int h, uint32_t colour, bool muted)
+{
+  int max = m->hp_max, fill = (w * m->hp * 2 + max) / (2 * max);
+  int tw = (w * m->temp * 2 + max) / (2 * max);
+  rect(v, x, y, w, h, TRACK);
+  rect(v, x, y, fill, h, muted ? MUTED : colour == WHITE ? GREEN : colour);
+  rect(v, x + fill, y, tw < w - fill ? tw : w - fill, h, muted ? MUTED : CYAN);
+  if (fill >= w) rect(v, x, y + h - 3, tw < w ? tw : w, 3, muted ? MUTED : CYAN);
+}
+
+static uint32_t member_colour(const tk_member_t *m)
+{
+  if (!m->hp || m->hp * 4 <= m->hp_max) return RED;
+  return m->hp * 2 <= m->hp_max ? AMBER : WHITE;
+}
+
+/* The off hold that passed the party screen: the red bar shrinks to nothing at 3000 ms. */
+static int off_bar(const tk_box_t *b, uint32_t t)
+{
+  uint32_t held = t - b->hold_at;
+  if (b->hold != TK_HOLD_SHEET || held < TK_CHORD_LONG_MS || held >= TK_CHORD_OFF_MS) return 0;
+  return (int)(154 * (TK_CHORD_OFF_MS - held) / (TK_CHORD_OFF_MS - TK_CHORD_LONG_MS));
+}
+
+static TK_NOINLINE void party_row(tk_view_t *v, const tk_member_t *m, int y, uint32_t t)
+{
+  bool muted = tk_member_stale(m, t);
+  bool lit = tk_member_flashing(m, t) && !(((t - m->down_at) / 500) & 1);
+  uint32_t colour = member_colour(m);
+  if (lit) rect(v, 0, y, 170, 47, RED);
+  int room = name_room(v, m, y + 19, muted);
+  text(v, m->name, 8, y + 19, TK_F_B20, muted ? MUTED : WHITE, LEFT, room);
+  member_bar(v, m, 8, y + 30, 70, 10, colour, muted);
+  if (!m->hp) text(v, down_word(m), 164, y + 41, TK_F_B20, muted ? MUTED : lit ? WHITE : RED, RIGHT, 0);
+  else {
+    char s[12];
+    two(s, sizeof s, m->hp, "/", m->hp_max);
+    text(v, s, 164, y + 41, TK_F_B20, muted ? MUTED : colour, RIGHT, 0);
+  }
+}
+
+/* The first row shown; `hidden_flash`: a member off screen is flashing. */
+static int list_start(const tk_box_t *b, const uint8_t *order, int n, int shown, uint32_t t, bool *hidden_flash)
+{
+  int first = b->ledger.scroll;
+  if (first > n - shown) first = n - shown;
+  if (first < 0) first = 0;
+  *hidden_flash = false;
+  for (int i = 0; i < n; i++)
+    if ((i < first || i >= first + shown) && tk_member_flashing(&b->party.m[order[i]], t)) *hidden_flash = true;
+  return first;
+}
+
+static TK_NOINLINE void view_party(tk_view_t *v, const tk_box_t *b, uint32_t t)
+{
+  uint8_t order[TK_ROSTER_MAX];
+  int n = tk_party_list(&b->party, order);
+  bool flash;
+  text(v, "PARTY", 6, 23, TK_F_B20, WHITE, LEFT, 0);
+  near_count(v, b, t, 23);
+  if (!party_message(v, b, t, b->ledger.party_at, n)) {
+    int first = list_start(b, order, n, 5, t, &flash);
+    for (int k = 0; k < 5 && first + k < n; k++) party_row(v, &b->party.m[order[first + k]], 32 + k * 48, t);
+    if (first + 5 < n || flash) rect(v, 160, 270, 6, 3, flash ? RED : MUTED);
+  }
+  int red = off_bar(b, t);
+  if (red) {
+    hints(v, "let go now", "or hold: off", NULL);
+    rect(v, 8, 267, red, 6, RED);
+    return;
+  }
+  char s[16];
+  if (n > 5) tk_put_str(s, s + sizeof s, "- up  + down");
+  else if (b->party.have_key) {
+    uint16_t tag = tk_party_tag(b->party.key);
+    char *o = tk_put_str(s, s + sizeof s, "party ");
+    for (int i = 12; i >= 0; i -= 4) *o++ = "0123456789ABCDEF"[(tag >> i) & 15];
+    *o = 0;
+  } else s[0] = 0;
+  hints(v, "both: close", s, b->ledger.has_toast ? b->ledger.toast : NULL);
+}
+
+static TK_NOINLINE void board_row(tk_view_t *v, const tk_member_t *m, int y, uint32_t t)
+{
+  bool muted = tk_member_stale(m, t);
+  bool lit = tk_member_flashing(m, t) && !(((t - m->down_at) / 500) & 1);
+  uint32_t colour = member_colour(m);
+  char s[12];
+  if (lit) rect(v, 0, y, 170, 60, RED);
+  int room = name_room(v, m, y + 20, muted);
+  text(v, m->name, 8, y + 20, TK_F_B20, muted ? MUTED : WHITE, LEFT, room > 116 ? 116 : room);
+  if (!m->hp) tk_put_str(s, s + sizeof s, down_word(m));
+  else two(s, sizeof s, m->hp, "/", m->hp_max);
+  int w = text(v, s, 8, y + 46, TK_F_B28, muted ? MUTED : lit ? WHITE : colour, LEFT, 0);
+  if (m->temp) {
+    num(tk_put_str(s, s + sizeof s, "+"), s + sizeof s, m->temp);
+    if (8 + w + 4 + tk_text_w(TK_F_R20, s) <= 164) text(v, s, 164, y + 46, TK_F_R20, muted ? MUTED : CYAN, RIGHT, 0);
+  }
+  member_bar(v, m, 8, y + 51, 156, 6, colour, muted);
+}
+
+static TK_NOINLINE void view_dm(tk_view_t *v, const tk_box_t *b, uint32_t t)
+{
+  const tk_ledger_t *s = &b->ledger;
+  uint8_t order[TK_ROSTER_MAX];
+  int n = tk_party_list(&b->party, order);
+  bool flash;
+  text(v, "DM", 6, 21, TK_F_B20, WHITE, LEFT, 0);
+  near_count(v, b, t, 21);
+  if (!party_message(v, b, t, s->party_at, n)) {
+    int first = list_start(b, order, n, 4, t, &flash);
+    for (int k = 0; k < 4 && first + k < n; k++) board_row(v, &b->party.m[order[first + k]], 28 + k * 62, t);
+    if (first + 4 < n || flash) rect(v, 160, 276, 6, 3, flash ? RED : MUTED);
+  }
+  int red = off_bar(b, t);
+  const char *hint = ((t / 3000) & 1) ? "hold +: ask rest" : "both: dice";
+  if (b->party.asking) hint = "rest asked";
+  if (s->has_toast) hint = s->toast;
+  text(v, red ? "or hold: off" : hint, 85, 312, TK_F_R20, MUTED, CENTRE, 0);
+  if (red) rect(v, 8, 282, red, 6, RED);
+  else if (s->dm_hold) {
+    uint32_t held = t - s->dm_hold_at;
+    if (held >= TK_HOLD_MS) rect(v, 8, 282, held >= 1000 ? 154 : (int)(154 * (held - 400) / 600), 6, AMBER);
+  }
+}
+
+static TK_NOINLINE void view_dm_sheet(tk_view_t *v)
+{
+  hints(v, "hold both: link", "both: close", NULL);
+}
+
+/* ---- the DM's question, the off countdown ---- */
+static TK_NOINLINE void view_ask(tk_view_t *v, const tk_box_t *b)
+{
+  text(v, "LONG REST?", 85, 21, TK_F_B20, AMBER, CENTRE, 0);
+  text(v, "the DM asks", 85, 60, TK_F_R20, MUTED, CENTRE, 0);
+  changes(v, b, true, 100, 7);
+  text(v, "hold +: take it", 85, 295, TK_F_B20, WHITE, CENTRE, 0);
+  text(v, "tap -: not now", 85, 316, TK_F_R20, MUTED, CENTRE, 0);
+}
+
+static TK_NOINLINE void view_countdown(tk_view_t *v, const tk_box_t *b, uint32_t t)
+{
+  uint32_t held = t - b->hold_at;
+  text(v, "keep holding: off", 85, 120, TK_F_B20, WHITE, CENTRE, 0);
+  if (held < TK_CHORD_OFF_MS)
+    rect(v, 8, 140, (int)(154 * (TK_CHORD_OFF_MS - held) / (TK_CHORD_OFF_MS - TK_CHORD_HOLD_MS)), 6, RED);
+  text(v, "let go: stay on", 85, 180, TK_F_R20, MUTED, CENTRE, 0);
+}
+
+static TK_NOINLINE void view_off(tk_view_t *v)
+{
+  text(v, "OFF", 85, 150, TK_F_B28, WHITE, CENTRE, 0);
+  text(v, "let go", 85, 180, TK_F_R20, MUTED, CENTRE, 0);
+}
+
+/* Top right of every screen, above where any header's capitals start. */
+static TK_NOINLINE void gauge(tk_view_t *v, const tk_box_t *b)
+{
+  rect(v, 142, 0, 22, 5, LINE);
+  rect(v, 164, 1, 2, 3, LINE);
+  if (b->on_usb) rect(v, 143, 1, 20, 3, CYAN);
+  else if (b->batt >= 0) {
+    int w = (b->batt * 20 + 50) / 100;
+    rect(v, 143, 1, w ? w : 1, 3, b->batt > 30 ? GREEN : b->batt > 15 ? AMBER : RED);
+  }
+}
+
+static TK_NOINLINE void view_screen(tk_view_t *v, const tk_box_t *b, uint32_t t)
+{
+  const tk_ledger_t *s = &b->ledger;
+  bool dm = b->role == 1;
+  if (s->view == TK_VIEW_OFF) view_off(v);
+  else if (b->hold == TK_HOLD_SPARE) view_countdown(v, b, t);
+  else if (!b->have && !dm) view_empty(v, b);
+  else if (s->view == TK_VIEW_LINK) view_link(v, b);
+  else if (s->view == TK_VIEW_REST) { if (dm) view_dm_sheet(v); else view_rest(v, b); }
+  else if (s->view == TK_VIEW_POOLS) view_pools(v, b, t);
+  else if (s->view == TK_VIEW_TOOLS) view_tools(v, b, t);
+  else if (s->view == TK_VIEW_DICE) view_dice(v, b, t);
+  else if (s->view == TK_VIEW_PARTY) view_party(v, b, t);
+  else if (s->view == TK_VIEW_ASK) view_ask(v, b);
+  else if (dm) view_dm(v, b, t);
+  else if (s->dim && b->ch.play.hp && b->art.crc && !b->art.filling) view_face(v, b);
+  else view_main(v, b, t);
+}
+
+void tk_view_build(const tk_box_t *b, uint32_t t, tk_view_t *out)
 {
   int phase = tk_xfer_phase(&b->xfer);
   memset(out, 0, sizeof *out);
   if (phase == TK_PHASE_PROMPT) view_prompt(out, b);
   else if (phase == TK_PHASE_RECEIVING) view_receiving(out, b);
-  else if (!b->have) view_empty(out, b);
-  else if (b->ledger.view == TK_VIEW_LINK) view_link(out, b);
-  else if (b->ledger.view == TK_VIEW_REST) view_rest(out, b);
-  else if (b->ledger.view == TK_VIEW_POOLS) view_pools(out, b);
-  else view_main(out, b, t, batt_pct);
-  if (phase != TK_PHASE_PROMPT && phase != TK_PHASE_RECEIVING) {
-    if (b->have && b->ledger.ring) {
+  else view_screen(out, b, t);
+  if (phase != TK_PHASE_PROMPT && phase != TK_PHASE_RECEIVING && b->ledger.view != TK_VIEW_OFF &&
+      b->hold != TK_HOLD_SPARE && (b->have || b->role == 1)) {
+    if (b->ledger.ring) {
       rect(out, 0, 30, 170, 244, BLACK);
       tk_cmd_t *c = add(out, TK_D_RING, 85, 110, 124, 0, AMBER);
       c->n = b->ledger.ring_pct;
       text(out, "REST", 85, 118, TK_F_B20, WHITE, CENTRE, 108);
     }
-    if (b->have && b->ledger.awake) {
+    if (b->ledger.awake) {
       rect(out, 20, 120, 130, 50, TOASTBG);
       text(out, "AWAKE", 85, 154, TK_F_B28, WHITE, CENTRE, 0);
     }
   }
+  gauge(out, b);
 }

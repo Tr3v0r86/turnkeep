@@ -19,9 +19,10 @@ void bsp_power_init(void)
   if (adc_cali_create_scheme_curve_fitting(&fit, &cali) != ESP_OK) cali = NULL;
 }
 
-int bsp_battery_percent(void)
+int bsp_battery_percent(bool *external)
 {
   int v[9];
+  *external = false;
   if (!adc || !cali) return -1;
   for (int i = 0; i < 9; i++) {
     int raw;
@@ -33,6 +34,7 @@ int bsp_battery_percent(void)
   int mv;
   if (adc_cali_raw_to_voltage(cali, v[4], &mv) != ESP_OK) return -1;
   mv *= 2;
+  *external = mv > 4300;
   if (mv < 2500) return -1; /* no cell */
   int pct = (mv - 3300) * 100 / (4150 - 3300);
   return pct < 0 ? 0 : pct > 100 ? 100 : pct;

@@ -9,6 +9,9 @@ export const rulesOf = (/** @type {any} */ pack) => ({ ...RULES_2014, ...(pack.r
 export const slotsOf = (/** @type {any} */ pack) => Array.from({ length: 9 }, (_, i) => pack.cast?.slots?.[i] || 0);
 export const pactOf = (/** @type {any} */ pack) => (pack.cast?.pact ? pack.cast.pact[1] : 0);
 
+/** Any change that leaves hp at 0 ends concentration (pack document 4). */
+const settle = (/** @type {any} */ s) => canonPlay(s.hp === 0 ? { ...s, conc: 0 } : s);
+
 /** @param {any} oldPack @param {any} play @param {any} newPack */
 export function reconcile(oldPack, play, newPack) {
   const s = fullPlay(play);
@@ -35,13 +38,14 @@ export function reconcile(oldPack, play, newPack) {
   s.exh = cap(s.exh, rulesOf(newPack).exh_max);
   if (s.conc >= 1 && s.conc <= 250 && !(newPack.quick || []).some((q) => q[0] === s.conc)) s.conc = 0;
   s.pack_rev = newPack.rev;
-  return { state: canonPlay(s), lossy };
+  return { state: settle(s), lossy };
 }
 
 /** @param {any} pack @param {any} play @param {'short'|'long'} kind */
 export function rest(pack, play, kind) {
   const s = fullPlay(play);
   const r = rulesOf(pack);
+  s.ini = null; // both rests clear tonight's initiative
   for (const e of pack.res || []) {
     const amount = kind === 'long' ? e[4] : e[3];
     s.res_spent[e[0]] = amount === 255 ? 0 : Math.max(0, (s.res_spent[e[0]] || 0) - amount);
@@ -49,7 +53,7 @@ export function rest(pack, play, kind) {
   if (kind === 'short') {
     if (r.flags & 4) s.pact_spent = 0;
     if (r.flags & 8) s.slots_spent = [];
-    return canonPlay(s);
+    return settle(s);
   }
   s.hp = Math.max(s.hp, Math.floor((pack.core.hp_max * r.lr_hp_pct) / 100));
   if (r.flags & 16) s.temp = 0;
@@ -64,7 +68,7 @@ export function rest(pack, play, kind) {
   s.exh = Math.max(0, s.exh - r.lr_exh);
   s.death = [0, 0];
   s.conc = 0;
-  return canonPlay(s);
+  return settle(s);
 }
 
 /** @param {any} pack @param {any} play @param {'damage'|'heal'|'temp'|'fail'|'pass'} verb @param {number} n */
@@ -81,7 +85,7 @@ export function arithmetic(pack, play, verb, n) {
   else if (verb === 'pass') s.death[0] = Math.min(3, s.death[0] + n);
   else throw new Error('unknown action ' + verb);
   if (s.hp > 0) s.death = [0, 0];
-  return canonPlay(s);
+  return settle(s);
 }
 
 /**

@@ -70,6 +70,8 @@ export class World {
     this.sink = null;
     /** every frame on the wire: {t, dir, hex} */
     this.trace = [];
+    /** party beacons the box sent (only after `@ party tx on`), oldest first; the caller takes them */
+    this.beacons = [];
     /** called after every step of run(); may queue button presses */
     this.hooks = new Set();
     const world = this;
@@ -90,6 +92,7 @@ export class World {
     const run = this.chain.then(async () => {
       const out = await this.sim.send(input);
       for (const line of out) {
+        if (line.startsWith('~ ')) this.beacons.push(line.slice(2));
         if (!line.startsWith('< ')) continue;
         const hex = line.slice(2);
         this.trace.push({ t: this.now, dir: '<', hex });
@@ -145,10 +148,17 @@ export class World {
     let value;
     promise.then((v) => { done = true; value = v; }, (e) => { done = true; failed = true; value = e; });
     const started = this.now;
+    let idle = 0;
     for (;;) {
       await this.settle();
       if (done) break;
       if (this.now - started > LIMIT) throw new Error('hung: the operation never finished in virtual time');
+      // With no timer the app may be on real asynchronous work (Web Crypto for the party key): give it real
+      // time first, or the box's 60 s window would run out while the app computes.
+      if (!this.timers.size && idle++ < 200) {
+        await new Promise((r) => setTimeout(r, 2));
+        continue;
+      }
       const due = Math.min(Infinity, ...[...this.timers.values()].map((x) => x.due));
       if (due <= this.now) {
         this.fire();

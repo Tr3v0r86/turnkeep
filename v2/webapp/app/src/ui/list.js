@@ -4,6 +4,8 @@ import { newCharacter, duplicateCharacter, replaceCharacter, fromPack, toPack } 
 import { exportJson, exportTkpack, parseImport, handoffHash, parseHandoff, planImport, backupHint } from '../model/files.js';
 import { decodePack, encodePack } from '../core/pack.js';
 import { isIos } from '../link/support.js';
+import { portraitPixels } from '../core/portrait.js';
+import { portraitCanvas } from './preview.js';
 import { MARA } from '../model/examples.js';
 
 const nameOf = (c) => c.draft.ident.name || 'Unnamed character';
@@ -55,7 +57,9 @@ export async function listView(app, root) {
     const issues = toPack(c, 1).issues;
     const sub = [d.ident.cls, d.ident.level && `level ${d.ident.level}`].filter(Boolean).join(', ');
     const onBox = c.lastPlay ? `revision ${c.lastPlay.play.pack_rev} last seen on a box, HP ${c.lastPlay.play.hp}` : 'not seen on a box yet';
+    const pixels = portraitPixels(c.portrait);
     return h('li', { class: 'card' },
+      pixels ? portraitCanvas(pixels, 'portrait-small') : null,
       h('h2', {}, nameOf(c)),
       h('p', {}, sub || 'No class or level yet'),
       h('p', { class: 'muted' }, c.published ? `Revision ${c.published.rev} here, ${onBox}` : 'Never sent or exported'),

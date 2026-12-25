@@ -2,7 +2,7 @@
 
 For a LilyGo T-Display-S3, **non-touch**. Nothing here has been run on a board. The screen words and numbers come from the simulator; feel, layout, colours, radio, battery and power are what you are testing.
 
-Terms: **minus** is BOOT (left, USB at the bottom). **Plus** is KEY (right). **Tap** is under 0.4 s. **Both** means press within a tenth of a second of each other. **Tap both** lets go within half a second; **hold both** is 1.2 s.
+Terms: **minus** is BOOT (left, USB at the bottom). **Plus** is KEY (right). **Tap** is under 0.4 s. **Both** means press within a tenth of a second of each other. **Tap both** lets go within half a second; **hold both** is 1.2 s. Keep holding both and the party screen comes at 2.4 s and **off** at 3 s, so let go when the screen you want appears.
 
 Write down any result that differs, with the step number.
 
@@ -14,7 +14,7 @@ Use **PowerShell**, not Git Bash (IDF refuses MSys). ESP-IDF does not support sp
 |---|---|---|
 | A1 | `node v2/integration/run.mjs --all` from the repo root | Everything passes |
 | A2 | In PowerShell at the repo root: `robocopy firmware C:\tk\firmware /E /XD build-host build-v2 managed_components /XF sdkconfig`. Then `. C:\Espressif\tools\Microsoft.v5.4.5.PowerShell_profile.ps1` and `cd C:\tk\firmware`. Delete `boards\tdisplay-s3-v2\sdkconfig` if present. After any source change, run the `robocopy` line again | Prompt ready, `idf.py --version` says 5.4 |
-| A3 | `idf.py -C boards/tdisplay-s3-v2 -B build-v2 build` | Downloads LVGL 9.6.0 and `esp_lvgl_port` 2.9.0, then builds. **This is the first build with real LVGL, so errors in `ui_lvgl.c` or the fonts are possible.** Stop and report them |
+| A3 | `idf.py -C boards/tdisplay-s3-v2 -B build-v2 build` | Downloads LVGL 9.6.0 and `esp_lvgl_port` 2.9.0, then builds. Round 3 built on the development PC with no warnings; it has never been flashed. Report any error |
 | A4 | `idf.py -C boards/tdisplay-s3-v2 -B build-v2 size` | The app fits the 4 MiB slot |
 | A5 | If the board holds anything you want (v1 included): `python -m esptool -p COMx read_flash 0 0x1000000 C:\tk\board-backup.bin` | A 16 MB file. Keep it out of the repo |
 | A6 | `idf.py -C boards/tdisplay-s3-v2 -B build-v2 -p COMx erase-flash`, then the same with `flash` | Both succeed. **The erase removes everything on the board.** If the port is not found, hold BOOT while plugging in |
@@ -57,18 +57,18 @@ Start from C5. Wait for each number to settle (a line drains, about 1.2 s) unles
 | D6 | Tap plus once, tap both, tap both | `HEAL +1`, then `TEMP HP`, then dropped. HP stays 38 |
 | D7 | Tap plus twice, let it settle, then tap plus 5 times | HP 40, then `TEMP HP +5`; after 2.5 s `+5 temp` and `TEMP 5` |
 | D8 | Tap minus once; then tap minus 4 times | 40 with `+4 temp`; then 40 with no temporary HP |
-| D9 | Wait 6 s, tap both | Pools page: `HP 40/40`, `Slot 1 3/3` highlighted, `2nd Wind 3/3`, `Surge 1/1`, `Hit dice 4/4`, `UNDO` |
+| D9 | Wait 6 s, tap both | Pools page: `HP 40/40`, `Slot 1 3/3` highlighted, `2nd Wind 3/3`, `Surge 1/1`, `Hit dice 4/4`, `UNDO`. The bottom line alternates `both: next` and `hold +: tools` |
 | D10 | Tap minus. Then tap both, tap minus, three times over | Slot `2/3`, 2nd Wind `2/3`, Surge `0/1`, Hit dice `3/4` |
 | D11 | Tap plus on Hit dice, then tap minus again | `4/4`, then `3/4` |
 | D12 | Tap both (to UNDO), tap minus | `- undo it`; Hit dice back to `4/4`, `UNDID HD -1` |
 | D13 | Tap both | Main screen |
-| D14 | Hold both and watch | A ring fills from about 0.5 s; the sheet opens at 1.2 s: `SHORT -` with `2nd Wind 2>3`, `Surge 0>1`; `LONG +`; `dice 4d10+12`; `let go first`, then `- short + long` |
+| D14 | Hold both and watch | A ring fills from about 0.5 s; the sheet opens at 1.2 s: `SHORT -` with `2nd Wind 2>3`, `Surge 0>1`; `LONG +`; `dice 4d10+12`; `let go first` and `or hold: party`, then `- short + long` and `hold both: link` |
 | D15 | Let go, tap minus | `SHORT REST`. 2nd Wind 3/3, Surge 1/1, Slot 1 still 2/3 |
 | D16 | Tap minus 3 times, settle, hold both, let go, tap plus | `LONG REST`. HP 40, Slot 1 3/3 |
 | D17 | Hold both, let go, tap both | Sheet closes, nothing changed |
 | D18 | Open the sheet and leave it | Closes by itself after 6 s |
-| D19 | Hold minus until the number stops, let go | Stops at `-40`; then `0`, `DOWN`, `PASS` and `FAIL` rows, `- fail + pass` |
-| D20 | Wait 3 s. Tap minus. Wait 2 s. Tap plus. Wait 2 s. Tap plus twice | One fail mark; one pass; then three passes and `STABLE` |
+| D19 | Hold minus until the number stops, let go | Stops at `-40`; then the death save screen: `DOWN`, `roll a d20`, three round `PASS` pips, three square `FAIL` pips, `- fail + pass` |
+| D20 | Wait 3 s. Tap minus. Wait 2 s. Tap plus. Wait 2 s. Tap plus twice, and at once once more | One fail mark; one pass; then three passes and `STABLE`. The extra tap does nothing (1.5 s lockout); the hint reads `- fail + heals 1` |
 | D21 | Wait 2 s, tap plus | `HEAL +1`; HP 1, `LOW`, save marks cleared |
 | D22 | A second player tries D2, D9 and D15 cold | Note mis-presses: chords read as single taps, holds that fire too soon or too late |
 
@@ -166,10 +166,10 @@ Web Bluetooth needs `localhost` or HTTPS. Simplest without publishing anything: 
 | I3 | Change HP, wait 3 s, pull power | The new HP is there |
 | I4 | Pull power during a send, several times | Always a complete old or new character, never `no character` |
 | I5 | Leave it idle 20 s | Dims to about 15 percent. The first press only wakes (`AWAKE`), and takes no damage |
-| I6 | Leave it idle 30 minutes with the window closed | Screen off (deep sleep). Either button wakes it; that press changes nothing |
+| I6 | Leave it idle 5 minutes with the window closed | Screen off (deep sleep), at 5 and not before 4:59. Either button wakes it; that press changes nothing. `UNDO` now says `nothing` |
 | I7 | On battery, repeat I6 and check it stays on after wake | The board holds its own power (GPIO15) |
-| I8 | On USB with no battery | The name shows, no `BATT` line |
-| I9 | On a charged battery | The name shows. **No percentage is visible above 15 percent**, so the reading cannot be checked here |
+| I8 | On USB with no battery | The name shows, no `BATT` line; the gauge at the top right is cyan |
+| I9 | On a charged battery | The name shows and the gauge is green. The number is on the Tools page (tap both, hold plus), top right. It is uncalibrated |
 | I10 | Run the battery down, measuring with a meter | `BATT n%` replaces the name at about 3.43 V or below. Note the voltage where it first shows and where the board dies. The curve (3.30 to 4.15 V) is a guess to calibrate |
 | I11 | Measure current: screen on, dim, advertising, deep sleep | Record the four figures. No target is set |
 
@@ -181,3 +181,63 @@ Web Bluetooth needs `localhost` or HTTPS. Simplest without publishing anything: 
 | J2 | Repeat D2, D4, D14 and E1 in the case | Same as bare |
 
 The longer bench checks (50 power cuts during a push, stack high-water marks, core dump read) are in `firmware/README.md` and `v2/contract/TRANSFER-PROTOCOL.md` section 6.
+
+## K. Round 3: two boards on USB
+
+Not done: nothing below has been run on a board. It assumes sections A to I pass on one board. Both boards stay on USB data cables. Identify each port by plugging in one at a time, and check that no other session is using either. Flash **without** erasing (`idf.py -C boards/tdisplay-s3-v2 -B build-v2 -p COMx flash`, once per port), so characters stay. Call the boxes A (Mara Vale) and B (Bram Thorn). A on USB stays a player box and still sleeps after 5 minutes; only a DM box on external power stays awake.
+
+**Try these three first,** because the rest hangs on them: K14 (Bluetooth survives the flash erase), K15 (the portrait at dim light) and K25 (the battery reading on USB).
+
+Gestures used below. **Pools:** tap both. **Tools:** tap both, then hold plus. **Party:** hold both 2.4 s and let go when `PARTY` shows. **Link window:** hold both to the rest sheet, let go, hold both again.
+
+### Power, death saves, wake lock
+
+| # | Do | Expect |
+|---|---|---|
+| K1 | On A, hold both and keep holding | Rest sheet at 1.2 s, `PARTY` at 2.4 s with a shrinking red bar and `let go now` / `or hold: off`, then `OFF` / `let go` at 3 s. Let go: dark. Either button wakes it, HP unchanged |
+| K2 | Ten times: hold until `PARTY`, then let go | Stays on the party screen at least 9 of 10 times |
+| K3 | Let A dim (20 s), pick it up, hold both | At 1.2 s `keep holding: off` with a red bar and `let go: stay on`. Let go: stays on, nothing changed. Hold both again: rest sheet |
+| K4 | Ten times: pick a dim box up clumsily, pressing both ways | HP never changes |
+| K5 | Take A to 0 HP, then one fail, one pass, tap plus, tap both, wait | Marks appear; `HEAL +1`, then HP 1 and the marks are gone |
+
+### Tools: dice, concentration, initiative, undo
+
+| # | Do | Expect |
+|---|---|---|
+| K6 | Tools, row `Dice`, press either button. Tap minus through the dice, tap plus, hold plus | `d20` `d12` `d10` `d8` `d6` `d4` `d100`; one result; two results, higher bright. Nothing on the main screen changes |
+| K7 | Roll d20 about 200 times | Looks even; `100` on d100 fits the panel |
+| K8 | Tools, tap both to `Concentration`, tap plus, wait 10 s. Take 24 damage | Cyan `C` on the main screen; `CON DC 12` blinks for 5 s. Tap both within 5 s still undoes |
+| K9 | Tools, `Initiative`: set A to 17, B to 12 (tap one step, hold in fives) | `in 17` beside `of 40` (left out if temporary HP leaves no room). Still there after off and on. A long rest clears it |
+| K10 | Change HP and watch the bottom | Amber undo bar, clearly visible, gone after 5 s |
+
+### Portrait, log, level up, print (web app)
+
+| # | Do | Expect |
+|---|---|---|
+| K11 | Editor, "Portrait", "Choose a picture", drag, zoom, "Save portrait" | It shows on the list, editor, preview face tab and print card |
+| K12 | Note A's free state, open the link window, send Mara over Bluetooth | Sheet, then "Sending the portrait" with a moving bar. Time it (estimate about 8 s) |
+| K13 | Let A dim | Portrait, name, HP, bar, `in 17`, `C`. First press only wakes |
+| K14 | Change the picture and send over Bluetooth, five times | Every time: no reboot, no lost link during the flash erase. Write down any failure |
+| K15 | Judge the face at dim light, and the colours | Right way up, red is red and blue is blue, recognisable at 15 percent. If too dark, say so |
+| K16 | Turn Bluetooth off halfway through the portrait bar, then send again | The sheet stays; the app says the portrait step did not finish; the second send completes it |
+| K17 | Send Bram to A (accept), then "Bring back the previous character" (accept) | Bram has no face; Mara's picture returns |
+| K18 | "Remove portrait", send | The dimmed screen is the main screen again |
+| K19 | Play ten minutes on A, noting damage, healing and rests on paper. Open the window, "Box" page, read | "Last session" matches the notes. A second read adds nothing. A rest that changed nothing is not counted |
+| K20 | "Level up" Mara 4 to 5 and send; print the card (A4 and Letter) | Damage taken is kept; one page each |
+
+### Party, DM box, rest question
+
+| # | Do | Expect |
+|---|---|---|
+| K21 | Box page, "Party": `MARA42`, set on A over USB and B over Bluetooth. Open the party screen on both | Both show tag `AE1C`. Within 4 s A lists Bram and B lists Mara. Higher initiative first |
+| K22 | Run section 9 of `v2/contract/PARTY-LINK.md`, steps 6 to 17, with these changes: a sleeping box shows `away`; sleep is 5 min | As written there |
+| K23 | A's party screen open. Take B to 0 HP | B's row flashes red for about 10 s, within about a second. Healing stops it |
+| K24 | Leave B alone for 5 min | It sleeps; A shows it muted with `away` and its last HP |
+| K25 | With and without a cell, on the computer cable and on a wall charger, read the Tools number | Cyan and `USB` on the computer. Write down what the wall charger shows (the 4300 mV limit is a guess) |
+| K26 | Box page, "This box is for": set B to the DM. Keep the code | B shows `DM`, `n near`, Mara's row. It neither dims nor sleeps for an hour on USB |
+| K27 | A on the party screen. On B hold plus until the bar fills (1 s) | B says `rest asked`; A shows `LONG REST?`, `the DM asks`, what changes |
+| K28 | On A tap plus, repeatedly | Never accepts |
+| K29 | Hold plus 1 s on A | Long rest: HP full, then the main screen with the undo bar |
+| K30 | Half a minute after K27, damage A, open its party screen, ask again from B; answer with tap minus | The question shows again; "not now" changes nothing |
+| K31 | Ask 20 times from across the room | Count how often A never shows the question |
+| K32 | Set B back to "a player" | Bram returns, unchanged |

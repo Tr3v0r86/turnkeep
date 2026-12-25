@@ -3,6 +3,7 @@
 // Field sources: pack document section 7. Unknown values show "--".
 import { rest, rulesOf, slotsOf, pactOf } from '../core/rules.js';
 import { fullPlay, freshPlay } from '../core/pack.js';
+import { ART_SIDE, unpackPixels } from '../core/portrait.js';
 
 const SANS = '"Plex Sans", sans-serif';
 const MONO = '"Plex Mono", monospace';
@@ -47,11 +48,26 @@ function painter(ctx) {
     if (full) ctx.fill();
     ctx.stroke();
   }
+  function disc(x, y, r, full, colour) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = full ? colour : '#6a6a70';
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(x, y, r - 1, 0, Math.PI * 2);
+    if (full) ctx.fill();
+    ctx.stroke();
+  }
+  function square(x, y, size, full, colour) {
+    if (full) return rect(x - size / 2, y - size / 2, size, size, colour);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#6a6a70';
+    ctx.strokeRect(x - size / 2 + 1, y - size / 2 + 1, size - 2, size - 2);
+  }
   function clear() {
     ctx.clearRect(0, 0, 170, 320);
     rect(0, 0, 170, 320, '#000');
   }
-  return { text, rect, pip, clear };
+  return { text, rect, pip, disc, square, clear };
 }
 
 function hints(P, a, b) {
@@ -99,11 +115,18 @@ export function drawMain(ctx, { pack, play }) {
   const max = pack.core.hp_max;
   P.text(pack.ident.name, 6, 21, 20, { bold: true, max: b.word ? 96 : 156, cut: true });
   if (b.word) P.text(b.word, 165, 21, 20, { bold: true, align: 'right', colour: b.colour });
+  if (s.hp === 0) return deathSaves(P, s);
   const hero = String(s.hp);
   P.text(hero, 85, 110, hero.length > 2 ? 90 : 104, { align: 'center', bold: true, mono: true, colour: b.colour, max: 162 });
-  const dead = s.death[1] >= 3 ? 'DEAD' : 'STABLE';
-  P.text(s.hp === 0 && (s.death[1] >= 3 || s.death[0] >= 3) ? dead : `of ${max}`, 8, 142, 22, { colour: MUTED });
-  if (s.temp) P.text(`+${s.temp} temp`, 162, 142, 22, { align: 'right', colour: CYAN });
+  const of = P.text(`of ${max}`, 8, 142, 22, { colour: MUTED });
+  const temp = s.temp ? P.text(`+${s.temp} temp`, 162, 142, 22, { align: 'right', colour: CYAN }) : 0;
+  // Initiative is left out if it does not fit beside the temporary HP.
+  if (s.ini !== null) {
+    const x = 8 + of + 8;
+    ctx.font = `20px ${SANS}`;
+    if (x + ctx.measureText(`in ${s.ini}`).width <= 162 - temp - (temp ? 4 : 0)) P.text(`in ${s.ini}`, x, 142, 20, { colour: AMBER });
+  }
+  if (s.conc) concTag(P);
   const W = 154;
   P.rect(8, 152, W, 10, '#26262a');
   const fill = Math.round((W * s.hp) / max);
@@ -123,24 +146,78 @@ export function drawMain(ctx, { pack, play }) {
   P.text(second[1], dc !== undefined ? 122 : 134, 193, 28, { bold: true, max: 34 });
   P.rect(8, 200, 154, 1, '#2c2c30');
 
-  if (s.hp === 0) {
-    [['PASS', 0, 228], ['FAIL', 1, 258]].forEach(([label, k, y]) => {
-      P.text(label, 8, y, 20, { colour: MUTED });
-      for (let i = 0; i < 3; i++) P.pip(100 + i * 24, Number(y) - 7, i < s.death[k], k ? RED : GREEN);
-    });
-  } else {
-    poolRows(pack, s).filter((r) => r.kind !== 'hd').slice(0, 2).forEach((r, k) => {
-      const y = 226 + k * 28;
-      if (r.max > PIPS_MAIN) {
-        P.text(r.label, 8, y, 20, { colour: '#B8B6B0', max: 92 });
-        P.text(`${r.left}/${r.max}`, 162, y, 20, { bold: true, align: 'right' });
-        return;
-      }
-      P.text(r.label, 8, y, 20, { colour: '#B8B6B0', max: 140 - r.max * 16 + 2 });
-      for (let i = 0; i < r.max; i++) P.pip(156 - (r.max - 1 - i) * 16, y - 7, i < r.left, WHITE);
-    });
-  }
-  hints(P, 'both: pools', s.hp === 0 && s.death[0] < 3 && s.death[1] < 3 ? '- fail  + pass' : 'hold both: rest');
+  poolRows(pack, s).filter((r) => r.kind !== 'hd').slice(0, 2).forEach((r, k) => {
+    const y = 226 + k * 28;
+    if (r.max > PIPS_MAIN) {
+      P.text(r.label, 8, y, 20, { colour: '#B8B6B0', max: 92 });
+      P.text(`${r.left}/${r.max}`, 162, y, 20, { bold: true, align: 'right' });
+      return;
+    }
+    P.text(r.label, 8, y, 20, { colour: '#B8B6B0', max: 140 - r.max * 16 + 2 });
+    for (let i = 0; i < r.max; i++) P.pip(156 - (r.max - 1 - i) * 16, y - 7, i < r.left, WHITE);
+  });
+  hints(P, 'both: pools', 'hold both: rest');
+}
+
+function concTag(P) {
+  P.rect(148, 26, 18, 18, CYAN);
+  P.text('C', 157, 41, 16, { bold: true, align: 'center', colour: '#000' });
+}
+
+/** The main screen at 0 HP (round 3 spec 3.B). Pass is top, fail is below. */
+function deathSaves(P, s) {
+  const dead = s.death[1] >= 3;
+  const stable = !dead && s.death[0] >= 3;
+  if (dead || stable) P.text(dead ? 'DEAD' : 'STABLE', 85, 60, 28, { bold: true, align: 'center' });
+  else P.text('roll a d20', 85, 60, 20, { align: 'center', colour: MUTED });
+  [43, 85, 127].forEach((x, i) => {
+    P.disc(x, 128, 17, i < s.death[0], GREEN);
+    P.square(x, 214, 34, i < s.death[1], RED);
+  });
+  P.text('PASS', 8, 100, 20, { colour: MUTED });
+  P.text('FAIL', 8, 186, 20, { colour: MUTED });
+  hints(P, 'both: pools', dead ? '+ heals 1' : stable ? '- fail  + heals 1' : '- fail  + pass');
+}
+
+/** A canvas holding the portrait, 128 x 128 before styling. */
+export function portraitCanvas(/** @type {Uint8Array} */ pixels, cls = 'portrait') {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = ART_SIDE;
+  canvas.className = cls;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Portrait');
+  canvas.getContext('2d').putImageData(new ImageData(unpackPixels(pixels), ART_SIDE, ART_SIDE), 0, 0);
+  return canvas;
+}
+
+/** The resting face the box shows when it dims. @param {any} ctx @param {{pack:any, play?:any, portrait:Uint8Array|null}} o */
+export function drawFace(ctx, { pack, play, portrait }) {
+  const P = painter(ctx);
+  const s = playOr(pack, play);
+  // Without a portrait the box only dims the main screen; at 0 HP the death saves stay.
+  if (!portrait || s.hp === 0) return drawMain(ctx, { pack, play });
+  P.clear();
+  const b = band(pack, s);
+  const max = pack.core.hp_max;
+  ctx.putImageData(new ImageData(unpackPixels(portrait), ART_SIDE, ART_SIDE), 21, 24);
+  P.text(pack.ident.name, 85, 182, 20, { bold: true, align: 'center', max: 162, cut: true });
+  P.text(`${s.hp}/${max}`, 85, 218, 28, { bold: true, align: 'center', colour: b.colour });
+  P.rect(8, 230, 154, 10, '#26262a');
+  P.rect(8, 230, Math.round((154 * s.hp) / max), 10, b.colour === WHITE ? GREEN : b.colour);
+  if (s.ini !== null) P.text(`in ${s.ini}`, 8, 264, 20, { colour: AMBER });
+  if (s.temp) P.text(`+${s.temp} temp`, 162, 264, 20, { align: 'right', colour: CYAN });
+  if (s.conc) concTag(P);
+}
+
+/** The DM board with nobody on it: the simulated box has no radio. @param {any} ctx @param {{code:boolean}} o */
+export function drawDm(ctx, { code }) {
+  const P = painter(ctx);
+  P.clear();
+  P.text('DM', 6, 21, 20, { bold: true });
+  P.text('0 near', 165, 21, 20, { align: 'right', colour: MUTED });
+  P.text(code ? 'nobody near' : 'no party code', 85, 140, 20, { bold: true, align: 'center' });
+  if (!code) P.text('set it in the app', 85, 165, 20, { align: 'center', colour: MUTED });
+  P.text('both: dice', 85, 312, 20, { align: 'center', colour: MUTED });
 }
 
 /** @param {any} ctx @param {{pack:any, play?:any, row?:number}} o */

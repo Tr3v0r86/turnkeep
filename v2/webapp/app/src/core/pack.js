@@ -11,7 +11,7 @@ export const RULES = ['set', 'flags', 'lr_hp_pct', 'lr_hd_pct', 'lr_hd_min', 'lr
 export const CORE = ['hp_max', 'ac', 'speed', 'init', 'prof', 'pp', 'hd_mod'];
 export const CAST = ['dc', 'atk', 'slots', 'pact'];
 export const TOP = ['v', 'cid', 'rev', 'ident', 'rules', 'core', 'abil', 'saves', 'save_prof', 'cast', 'res', 'hd', 'quick'];
-const PLAY = ['v', 'cid', 'pack_rev', 'seq', 'hp', 'temp', 'slots_spent', 'pact_spent', 'res_spent', 'hd_spent', 'death', 'cond', 'exh', 'conc'];
+const PLAY = ['v', 'cid', 'pack_rev', 'seq', 'hp', 'temp', 'slots_spent', 'pact_spent', 'res_spent', 'hd_spent', 'death', 'cond', 'exh', 'conc', 'ini'];
 
 const isObj = (/** @type {any} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Uint8Array);
 /** Object to integer-keyed Map. Anything that is not an object is passed through for validation to refuse. */
@@ -160,6 +160,7 @@ export function fullPlay(s) {
     cond: s.cond || 0,
     exh: s.exh || 0,
     conc: s.conc || 0,
+    ini: s.ini ?? null, // 0 is a real initiative; null is none
   };
 }
 
@@ -178,6 +179,8 @@ export function canonPlay(s) {
   }
   if (f.death[0] || f.death[1]) out.death = f.death;
   for (const key of /** @type {const} */ (['cond', 'exh', 'conc'])) if (f[key]) out[key] = f[key];
+  // Writing key 14 needs minor version 1 or higher (pack document 3.1).
+  if (f.ini !== null) { out.ini = f.ini; out.v = [out.v[0], Math.max(out.v[1], 1)]; }
   return out;
 }
 
@@ -220,8 +223,9 @@ function validatePlayMap(m, pack) {
     11: [false, (v) => isUint(v)],
     12: [false, (v) => isUint(v, 0, exhMax)],
     13: [false, (v) => v === 0 || v === 255 || (isUint(v, 1, 250) && quick.has(v))],
+    14: [false, (v) => isUint(v, -20, 60)],
   };
-  for (let key = 2; key <= 13; key++) {
+  for (let key = 2; key <= 14; key++) {
     const [required, ok] = checks[key];
     if (!m.has(key)) {
       if (required) throw new PackError('E_PACK_INVALID', 0x80 + key);

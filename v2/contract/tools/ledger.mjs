@@ -134,6 +134,82 @@ function snapshot(proto, app) {
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
+// L41 and L50 on (ROUND3-SPEC.md 5) use screens the prototype does not have. Written by hand, like L40.
+// Each row is [time, what differs from the row before]; the first row differs from the start.
+// ini, conc and off_warn appear only in the files that name them.
+const V = (view, row = 0, extra = {}) => ({ view, row, ...extra });
+const PEND = (target, n) => ({ pending: { target, n } });
+const TOOLS = { conc: 0, ini: null };
+const L52 = 'LR 0-100, R 1000-1500';
+const L54 = `${L52}, LR 2000-2100, R 2500-2600, LR 3000-3100, LR 3500-3600, LR 4000-4100`;
+const DIMMED = { start_dim: true, wake_lock_ms: 500 };
+const OFF_WARN = { off_warn: false };
+const ON = { off_warn: true };
+const NO = { off_warn: false };
+const RESTED = { hp: 40, temp: 0, slots_spent: [0], res_spent: { 1: 0, 2: 0 }, hd_spent: { 10: 0 } };
+
+const H = (id, title, startKind, edgeText, rows, { config = {}, extra = {}, view } = {}) =>
+  ({ id, title, startKind, edgeText, rows, config, extra, view });
+
+export const HAND = [
+  H('L41', 'A both-hold continued to 2400 ms opens the party screen', 'spent', 'LR 0-2500',
+    [[0, {}], [1200, V('rest')], [2380, {}], [2400, V('party')], [2500, {}]]),
+  H('L50', 'A both-hold continued to 3000 ms turns the box off', 'spent', 'LR 0-3100',
+    [[0, {}], [1200, V('rest')], [2400, V('party')], [2980, {}], [3000, V('off')], [3100, {}]], { extra: OFF_WARN }),
+  H('L51', 'The hold that opens the link window never turns the box off', 'spent', 'LR 0-1300, LR 2000-5100',
+    [[0, {}], [1300, V('rest')], [2000, {}], [3200, V('link')], [5100, {}]]),
+  H('L52', 'Hold plus on the pools page opens Tools', 'fresh', L52,
+    [[0, {}], [100, V('pools')], [1000, {}], [1400, V('tools')], [1500, {}]], { extra: TOOLS }),
+  H('L53', 'Set initiative on Tools', 'fresh', `${L52}, LR 2000-2100, LR 2500-2600, R 3000-3100, R 3300-3400`,
+    [[0, {}], [100, V('pools')], [1000, {}], [1500, V('tools')], [2000, {}], [2100, V('tools', 1)], [2500, {}],
+      [2600, V('tools', 2)], [3000, {}], [3100, { ini: 10, undo_depth: 1 }], [3300, {}], [3400, { ini: 11 }]], { extra: TOOLS }),
+  H('L54', 'Concentration on, then damage keeps it', 'fresh', `${L54}, L 5000-5100`,
+    [[0, {}], [100, V('pools')], [1000, {}], [1500, V('tools')], [2000, {}], [2100, V('tools', 1)], [2500, {}],
+      [2600, { conc: 255, undo_depth: 1 }], [3000, {}], [3100, V('tools', 2)], [3500, {}], [3600, V('tools', 3)],
+      [4000, {}], [4100, V('hp')], [5000, {}], [5100, PEND('DAMAGE', 1)], [6320, { pending: null, hp: 39, undo_depth: 2 }]],
+    { extra: TOOLS }),
+  H('L55', 'Rest question: a tap on plus does nothing, a hold takes the rest', 'spent', 'R 100-200, R 700-1800',
+    [[0, {}], [100, {}], [200, {}], [700, {}], [1680, {}], [1700, V('hp', 0, { ...RESTED, undo_depth: 1 })], [1800, {}]],
+    { view: 'ask' }),
+  H('L56', 'Both held from dim: off countdown, then off', 'spent', 'LR 0-3100',
+    [[0, { dim: false }], [1180, {}], [1200, ON], [2980, {}], [3000, V('off', 0, NO)], [3100, {}]],
+    { config: DIMMED, extra: OFF_WARN }),
+  H('L57', 'Letting go during the countdown stays on', 'spent', 'LR 0-2000',
+    [[0, { dim: false }], [1980, ON], [2000, NO], [6000, {}]], { config: DIMMED, extra: OFF_WARN }),
+  H('L58', 'A both-hold 500 ms after waking opens the rest sheet', 'spent', 'L 0-100, LR 600-1900',
+    [[0, { dim: false }], [100, {}], [600, {}], [1780, {}], [1800, V('rest')], [1900, {}]], { config: DIMMED, extra: OFF_WARN }),
+  H('L59', 'A both-hold begun inside the wake lock only counts down to off', 'spent', 'L 0-100, LR 480-3600',
+    [[0, { dim: false }], [100, {}], [480, {}], [1660, {}], [1680, ON], [3480, V('off', 0, NO)], [3600, {}]],
+    { config: DIMMED, extra: OFF_WARN }),
+  H('L60', 'Rest question: a tap on minus says no', 'spent', 'L 700-800',
+    [[0, {}], [700, {}], [780, {}], [800, V('party')]], { view: 'ask' }),
+  H('L61', 'Leaving Tools clears the fresh undo: both taps open pools', 'fresh', `${L54}, LR 4500-4600`,
+    [[0, {}], [100, V('pools')], [1000, {}], [1500, V('tools')], [2000, {}], [2100, V('tools', 1)], [2500, {}],
+      [2600, { conc: 255, undo_depth: 1 }], [3000, {}], [3100, V('tools', 2)], [3500, {}], [3600, V('tools', 3)],
+      [4000, {}], [4100, V('hp')], [4500, {}], [4600, V('pools')]], { extra: TOOLS }),
+  H('L62', 'Presses inside the lockout after a third pass are ignored', { hp: 0 }, taps('R', [0, 300, 600, 2500, 3500]),
+    [[0, {}], [100, PEND('PASS', 1)], [300, {}], [400, PEND('PASS', 2)], [600, {}], [700, PEND('PASS', 3)],
+      [2000, { pending: null, death: [3, 0], undo_depth: 1 }], [2500, {}], [2600, {}], [3500, {}], [3600, PEND('HEAL', 1)]],
+    { config: { mark_lock_ms: 1500 } }),
+];
+
+function byHand(proto, sc) {
+  const config = { undo_ms: 5000, wake_consumes: true, start_dim: false, ...sc.config };
+  const list = edges(sc.edgeText).sort((a, b) => a[0] - b[0]);
+  const start = plain(character(proto, coreStart(proto, 'mara', sc.startKind)));
+  if (sc.view) start.view = sc.view;
+  let now = { view: sc.view || 'hp', row: 0, pending: null, ...start, undo_depth: 0, dim: config.start_dim, ...sc.extra };
+  const steps = sc.rows.map(([t, change]) => {
+    now = { ...now, ...change };
+    return { t, edges: list.filter((e) => e[0] === t).map((e) => [e[1], e[2]]), after: now };
+  });
+  const missing = list.filter(([t]) => !sc.rows.some((r) => r[0] === t)).map((e) => e[0]);
+  return {
+    failures: missing.length ? [`${sc.id}: no row for the edges at ${missing}`] : [],
+    file: { id: sc.id, title: sc.title, source: 'round 3 spec, by hand', pack: 'mara-vale', config, start, steps },
+  };
+}
+
 export function ledgerScenarios() {
   const proto = loadPrototype();
   const failures = [];
@@ -167,6 +243,11 @@ export function ledgerScenarios() {
       steps: times.map((t) => ({ t, edges: list.filter((e) => e[0] === t).map((e) => [e[1], e[2]]), after: seen.get(t) })),
     };
   });
+  for (const sc of HAND) {
+    const r = byHand(proto, sc);
+    failures.push(...r.failures);
+    files.push(r.file);
+  }
   return { files, failures };
 }
 

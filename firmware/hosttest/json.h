@@ -170,6 +170,7 @@ static void json_play(const tk_pack_t *p, const tk_play_t *s)
   if (s->cond) printf(",\"cond\":%u", s->cond);
   if (s->exh) printf(",\"exh\":%u", s->exh);
   if (s->conc) printf(",\"conc\":%u", s->conc);
+  if (s->ini) printf(",\"ini\":%d", s->ini - 100);
   putchar('}');
 }
 #endif

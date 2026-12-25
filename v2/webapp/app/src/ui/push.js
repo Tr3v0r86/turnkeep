@@ -2,7 +2,9 @@
 // Sending a character, reading play state back and rolling back.
 import { h, button, replace, newId } from './dom.js';
 import { createClient } from '../link/client.js';
-import { pushCharacter, readBox, rollbackBox } from '../link/flow.js';
+import { pushCharacter, readBox, rollbackBox, setParty, setRole } from '../link/flow.js';
+import { normalise, keyFor, tagFor, makeCode } from '../core/party.js';
+import { sessionLines } from '../model/session.js';
 import { playerMessage, Cancelled } from '../link/errors.js';
 import { bleSupported, requestBox, createBleTransport } from '../link/ble.js';
 import { serialSupported, requestPort, createSerialTransport } from '../link/serial.js';
@@ -12,6 +14,7 @@ import { poolRows, reasonWords } from './preview.js';
 import { boxPanel } from './box-panel.js';
 import { noRadioNote } from '../link/support.js';
 
+const CODE_KEY = 'turnkeep.party';
 const GESTURE = 'If the box screen is dim, press one button once to wake it. On the box: hold both buttons until the rest sheet shows. Let go. Hold both again. Then pick the box with the same four digits.';
 
 /**
@@ -57,6 +60,11 @@ function linkRunner(app, journey, success) {
       const show = () => { seconds.textContent = `${left} s left.`; };
       show();
       countdown = setInterval(() => { if (left > 0) { left--; show(); } }, 1000);
+    }
+    if (e.type === 'portrait') {
+      bar.hidden = false;
+      bar.value = e.total ? e.offset / e.total : 0;
+      line('Sending the portrait', `${e.offset} of ${e.total} bytes`);
     }
     if (e.type === 'reconnecting') line('Lost the link, trying again', `Attempt ${e.attempt} of 3.`);
     if (e.type === 'reading') line('Reading from the box', '');
@@ -111,6 +119,8 @@ function linkRunner(app, journey, success) {
       const result = await journey(job.client, { onEvent, confirm, signal: job.signal });
       await success(result, kind);
       line('Done', result.message, 'ok');
+      for (const note of result.notes || []) status.append(h('p', { class: 'warn' }, note));
+      if (result.session) status.append(h('p', {}, h('strong', {}, `Last session: ${result.sessionName}`)), ...sessionLines(result.session).map((t) => h('p', {}, t)));
     } catch (e) {
       // After Cancel, a plain link error is just the cancel. An unknown outcome or a box error is kept.
       const byCancel = job.signal.aborted && !e.outcomeUnknown && !e.commitSent && (e.name === 'LinkLost' || e.name === 'ReplyTimeout');
@@ -132,7 +142,7 @@ function linkRunner(app, journey, success) {
   replace(choices,
     bleSupported() ? button('Bluetooth', () => start('ble'), { class: 'primary' }) : null,
     serialSupported() ? button('USB cable', () => start('usb')) : null,
-    button('Simulated box', () => start('sim')));
+    app.dev ? button('Simulated box', () => start('sim')) : null);
 
   const radio = noRadioNote(navigator, bleSupported(), serialSupported());
   const node = h('div', {},
@@ -156,6 +166,7 @@ export async function sendView(app, root, id) {
     character = await store.characters.get(id);
     const done = await pushCharacter({
       client, character, boxes: store.boxes, reset: fresh.checked,
+      getCharacter: (cid) => store.characters.get(cid),
       saveCharacter: (c) => store.characters.put(c), ...ui,
     });
     const hp = done.play ? `HP ${done.play.hp} of ${pack.core.hp_max}, ` : `max HP ${pack.core.hp_max}, `;
@@ -191,9 +202,12 @@ export async function boxView(app, root) {
     const oldF = fullPlay(before || { cid: pack.cid, hp: max });
     const oldRows = poolRows(pack, oldF);
     const table = [['HP', before ? oldF.hp : max, nowF.hp], ['Temp HP', oldF.temp, nowF.temp],
-      ...poolRows(pack, nowF).map((r, i) => [r.label, oldRows[i].left, r.left])];
+      ...poolRows(pack, nowF).map((r, i) => [r.label, oldRows[i].left, r.left]),
+      ['Concentrating', oldF.conc ? 'yes' : 'no', nowF.conc ? 'yes' : 'no'],
+      ['Initiative', oldF.ini ?? '--', nowF.ini ?? '--']];
     const save = async () => {
-      let c = mine;
+      // Read again: the log summary may have been saved since.
+      let c = await findMine(pack.cid);
       if (!c) c = fromPack(pack, packBytes, Date.now());
       c.lastPlay = { play, epoch, readAt: Date.now() };
       await store.characters.put(c);
@@ -221,6 +235,35 @@ export async function boxView(app, root) {
     return { ...back, message: back.pack ? `The box now shows ${back.pack.ident.name}, HP ${back.play?.hp ?? '--'}, revision ${back.rev}.` : `The previous character is back, revision ${back.rev}.` };
   }, () => {});
 
+  const storedCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch { return ''; } };
+  const tag = h('p', { class: 'muted', role: 'status' });
+  let asked = 0;
+  const showTag = async () => {
+    const mine = ++asked;
+    const text = normalise(codeInput.value);
+    const words = !codeInput.value ? '' : !text ? 'A code is 6 to 12 letters or digits.' : `Tag ${tagFor(await keyFor(text))}. The box shows the same four.`;
+    if (mine === asked) tag.textContent = words;
+  };
+  const codeInput = h('input', {
+    type: 'text', id: 'party-code', autocomplete: 'off', autocapitalize: 'characters', maxlength: 24, value: storedCode(), oninput: () => { showTag(); },
+  });
+  const joiner = linkRunner(app, async (client, ui) => {
+    const code = codeInput.value;
+    const got = await setParty({ client, code, ...ui });
+    try { localStorage.setItem(CODE_KEY, normalise(code)); } catch { /* typed again next time */ }
+    return { message: `The box has the party code, tag ${got.tag}.` };
+  }, () => {});
+  const leaver = linkRunner(app, async (client, ui) => {
+    await setParty({ client, code: null, ...ui });
+    return { message: 'The box has left the party.' };
+  }, () => {});
+
+  const roleSelect = h('select', { id: 'box-role' }, h('option', { value: 0 }, 'a player'), h('option', { value: 1 }, 'the DM'));
+  const roler = linkRunner(app, async (client, ui) => {
+    const got = await setRole({ client, role: Number(roleSelect.value), ...ui });
+    return { message: got.role === 1 ? 'The box is now a DM box. It needs a party code.' : 'The box is now a player box.' };
+  }, () => {});
+
   replace(root,
     h('h1', {}, 'Box'),
     h('h2', {}, 'Read play state'),
@@ -229,5 +272,19 @@ export async function boxView(app, root) {
     review,
     h('h2', {}, 'Bring back the previous character'),
     h('p', {}, 'The box keeps one earlier sheet with its play state. It asks you to confirm on the box.'),
-    roller.node);
+    roller.node,
+    h('h2', {}, 'Party'),
+    h('p', {}, 'Boxes with the same code show each other. Open the link window on the box first.'),
+    h('div', { class: 'field' }, h('label', { for: 'party-code' }, 'Party code'), codeInput),
+    h('div', { class: 'row' }, button('Make a code', () => { codeInput.value = makeCode(); showTag(); })),
+    tag,
+    h('h3', {}, 'Set on the box'),
+    joiner.node,
+    h('h3', {}, 'Leave the party'),
+    leaver.node,
+    h('h2', {}, 'This box is for'),
+    h('div', { class: 'field' }, h('label', { for: 'box-role' }, 'Who uses it'), roleSelect),
+    h('h3', {}, 'Set on the box'),
+    roler.node);
+  showTag();
 }

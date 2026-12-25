@@ -61,6 +61,13 @@ typedef struct { lv_color_t color; int32_t width, start_angle, end_angle; lv_poi
 #define LV_RADIUS_CIRCLE 0x7FFF
 #define LV_EVENT_DRAW_MAIN 1
 
+#define LV_IMAGE_HEADER_MAGIC 0x19
+#define LV_COLOR_FORMAT_RGB565 0x12
+typedef struct { uint32_t magic, cf, w, h, stride; } lv_image_header_t;
+typedef struct { lv_image_header_t header; uint32_t data_size; const uint8_t *data; } lv_image_dsc_t;
+typedef struct { const void *src; } lv_draw_image_dsc_t;
+void lv_draw_image_dsc_init(lv_draw_image_dsc_t *d);
+void lv_draw_image(lv_layer_t *l, const lv_draw_image_dsc_t *d, const lv_area_t *a);
 lv_color_t lv_color_hex(uint32_t c);
 lv_obj_t *lv_screen_active(void);
 lv_obj_t *lv_obj_create(lv_obj_t *parent);

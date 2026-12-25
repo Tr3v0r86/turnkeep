@@ -1,5 +1,6 @@
 /* Turnkeep v2: one app task owns the box; radio callbacks only queue. */
 #include <stdio.h>
+#include "art_flash.h"
 #include "ble.h"
 #include "board.h"
 #include "bsp_buttons.h"
@@ -17,6 +18,8 @@
 #include "kv_nvs.h"
 #include "link.h"
 #include "nvs_flash.h"
+#include "party_radio.h"
+#include "party_aead.h"
 #include "tk_box.h"
 #include "tk_wire.h"
 #include "ui_lvgl.h"
@@ -80,9 +83,16 @@ static void usb_events(void)
   }
 }
 
+static void party_events(void)
+{
+  uint8_t beacon[TK_BEACON_LEN];
+  for (int i = 0; i < 8 && tk_radio_receive(beacon); i++) tk_box_party_rx(&box, beacon, sizeof beacon, ms());
+}
+
 static void deep_sleep(void)
 {
-  ESP_LOGI(TAG, "idle: deep sleep, either button wakes");
+  ESP_LOGI(TAG, "deep sleep, either button wakes");
+  tk_radio_stop(); /* waits for the leaving beacon */
   ble_stop(); /* ESP-IDF requires the radio to be shut down before deep sleep */
   if (lvgl_port_lock(0)) bsp_display_power_off(panel); /* lock kept: nothing draws after this */
   bsp_buttons_arm_wake();
@@ -114,7 +124,8 @@ static void start_display(void)
 
 void app_main(void)
 {
-  static const tk_cfg_t cfg = { .undo_ms = 5000, .wake_consumes = true, .start_dim = false, .guard_boot = true };
+  static const tk_cfg_t cfg = { .undo_ms = 5000, .wake_consumes = true, .start_dim = false, .guard_boot = true,
+                               .wake_lock_ms = 500, .mark_lock_ms = 1500 };
   static char name[16];
   uint8_t mac[6], info[14];
 
@@ -136,6 +147,17 @@ void app_main(void)
   ESP_ERROR_CHECK(esp_read_mac(mac, ESP_MAC_BT));
   snprintf(name, sizeof name, "Turnkeep-%02X%02X", mac[4], mac[5]);
   tk_box_set_name(&box, name + 9);
+  const tk_aead_t aead = tk_seal_ops();
+  tk_box_party_init(&box, mac + 3, &aead);
+  tk_flash_t art_io;
+  uint8_t *art = bsp_art_flash_open(&art_io) ? bsp_art_buffer() : NULL;
+  if (art) {
+    tk_box_art_init(&box, &art_io, art, TK_ART_LEN);
+    if (lvgl_port_lock(0)) {
+      ui_lvgl_art(art + TK_ART_REMOVE); /* the pixels follow the object header */
+      lvgl_port_unlock();
+    }
+  }
 
   events = xQueueCreate(QUEUE_LEN, sizeof(link_event_t));
   if (!events) abort();
@@ -144,16 +166,22 @@ void app_main(void)
 
   TickType_t tick = xTaskGetTickCount();
   uint32_t batt_at = ms();
-  int batt = bsp_battery_percent(), light = 0;
+  bool external;
+  int batt = bsp_battery_percent(&external), light = 0;
   for (;;) {
     bool left, right;
     radio_events();
     usb_events();
+    party_events();
     bsp_buttons_read(&left, &right);
     tk_box_poll(&box, left, right, ms());
     flush_tx();
+    /* send before the want bits are applied, so a leaving beacon goes out before the radio pauses */
+    uint8_t beacon[TK_BEACON_LEN];
+    if (tk_box_party_tx(&box, beacon)) tk_radio_send(beacon);
 
     unsigned want = tk_box_want(&box);
+    tk_radio_apply(want & TK_W_PARTY, want & TK_W_PARTY_RX);
     ble_advertise(want & TK_W_ADVERTISE);
     if (want & TK_W_DISCONNECT) ble_disconnect();
     tk_xfer_info(&box.xfer, info);
@@ -161,9 +189,10 @@ void app_main(void)
 
     if (ms() - batt_at >= 10000) {
       batt_at = ms();
-      batt = bsp_battery_percent();
+      batt = bsp_battery_percent(&external);
     }
-    tk_view_build(&box, ms(), batt, &view);
+    tk_box_set_power(&box, batt, external || usb_plugged());
+    tk_view_build(&box, ms(), &view);
     if (lvgl_port_lock(10)) {
       ui_lvgl_show(&view);
       lvgl_port_unlock();

@@ -44,6 +44,7 @@ bool tk_reconcile(const tk_pack_t *old, const tk_play_t *state, const tk_pack_t 
       if (np->quick[j].id == out->conc) found = true;
     if (!found) out->conc = 0;
   }
+  if (!out->hp) out->conc = 0;
   out->pack_rev = np->rev;
   return lossy;
 }
@@ -55,6 +56,8 @@ void tk_rest(const tk_pack_t *pk, tk_play_t *s, bool is_long)
     if (amount == 255 || amount >= s->res[i]) s->res[i] = 0;
     else s->res[i] = (uint8_t)(s->res[i] - amount);
   }
+  s->ini = 0; /* both rests clear tonight's initiative */
+  if (!s->hp && !is_long) s->conc = 0;
   if (!is_long) {
     if (pk->flags & 4) s->pact = 0;
     if (pk->flags & 8) memset(s->slots, 0, sizeof s->slots);
@@ -86,6 +89,7 @@ void tk_rest(const tk_pack_t *pk, tk_play_t *s, bool is_long)
 static void alive(tk_play_t *s)
 {
   if (s->hp > 0) s->death[0] = s->death[1] = 0;
+  else s->conc = 0; /* any change that leaves hp at 0 ends concentration */
 }
 
 void tk_damage(tk_play_t *s, uint16_t n)

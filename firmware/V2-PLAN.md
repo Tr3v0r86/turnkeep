@@ -156,7 +156,7 @@ Main, pools, rest, ring, AWAKE: positions and wording from the prototype, 22 px 
 
 Text stays within x 4 to 166; on overflow shorten wording, never size.
 
-## 4. Device glue (never built with real LVGL, never flashed)
+## 4. Device glue (builds with real LVGL; round 3 never flashed)
 
 - **One app task**, 8192 bytes, 20 ms: drain RX queue (16 frames; connect, disconnect and MTU are state applied by `tk_link`, not queued), read buttons, poll, send TX until notify refuses, rebuild view, invalidate if changed. Radio callbacks only queue.
 - **`ui_lvgl.c`**: one object; its draw-main handler walks a static `tk_view_t` under the LVGL lock; static descriptors, `text_local = 1`.
@@ -235,8 +235,8 @@ Text stays within x 4 to 166; on overflow shorten wording, never size.
 - D11. A reply offset past the object is ignored; `ack_every` 0 is treated as 1.
 - D12. Decline also needs a press begun 500 ms after the prompt appeared.
 - D13. Closing the window stops advertising and disconnects; the radio stack stays loaded.
-- D14. The v1 sleep chord is gone. The box dims at 20 s and deep-sleeps after 30 min idle, never while linked, pending or prompting.
-- D15. Battery percent is uncalibrated: it shows only as `BATT n%` in place of the name at 15 or below. It blocks nothing.
+- D14. The v1 sleep chord is gone. The box dims at 20 s and deep-sleeps after 5 min idle (DM box: 30 min, never on USB), never while linked, pending or prompting. Holding both for 3 s switches it off.
+- D15. Battery percent is uncalibrated: a gauge on every screen, the number on Tools, and `BATT n%` in place of the name at 15 or below. USB power is a connected computer or a reading above 4300 mV (a guess). It blocks nothing.
 - D16. Left is GPIO0 and right is GPIO14 until checked on the board; one line swaps them.
 - D17. If the active pack is unreadable at boot and the other slot is good, `act` is rewritten to that slot.
 - D18. A failed push or rollback shows a 2.5 s `PUSH FAILED` toast. A decline or a cancel on the box does not. While the window is open and nothing has succeeded, a push that ends this way or by a dropped link returns the box to LINK (protocol 4.1).

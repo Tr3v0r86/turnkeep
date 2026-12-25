@@ -1,5 +1,6 @@
 /* Vector runner: one request per stdin line, one JSON line per request. */
 #include <stdlib.h>
+#include "ccm_host.h"
 #include "json.h"
 #include "tk_rules.h"
 #include "tk_wire.h"
@@ -82,6 +83,44 @@ int main(void)
       json_play(now, &play2);
       if (lossy >= 0) printf(",\"lossy\":%s", lossy ? "true" : "false");
       printf("}\n");
+    } else if (!strncmp(line, "beacon ", 7)) { /* key id epoch boot count body */
+      static tk_party_t party;
+      uint8_t out[TK_BEACON_LEN], body[TK_BEACON_BODY];
+      const char *p2 = next(arg), *p3 = next(p2), *p4 = next(p3), *p5 = next(p4);
+      memset(&party, 0, sizeof party);
+      party.aead = ccm_host_ops();
+      unhex(arg, party.key, 16);
+      unhex(p2, party.id, 3);
+      party.boot = (uint32_t)strtoul(p4, NULL, 10);
+      party.count = (uint32_t)strtoul(p5, NULL, 10) - 1u;
+      unhex(next(p5), body, TK_BEACON_BODY);
+      size_t n = tk_party_next(&party, (uint16_t)strtoul(p3, NULL, 10), body, true, 0, out);
+      printf("{\"frame\":\"");
+      puthex(out, n);
+      printf("\"}\n");
+    } else if (!strncmp(line, "party ", 6)) { /* key own frame... */
+      static tk_party_t party;
+      const char *p2 = next(arg), *p3 = next(p2), *sep = "";
+      memset(&party, 0, sizeof party);
+      party.aead = ccm_host_ops();
+      party.on = party.have_key = true;
+      unhex(arg, party.key, 16);
+      unhex(p2, party.id, 3);
+      printf("{\"accept\":[");
+      for (const char *f = p3; *f; f = next(f)) {
+        long n = unhex(f, a, sizeof a);
+        printf("%s%s", sep, tk_party_rx(&party, a, (size_t)n, 100) ? "true" : "false");
+        sep = ",";
+      }
+      printf("],\"members\":[");
+      for (int i = 0; i < party.n; i++) {
+        const tk_member_t *m = &party.m[i];
+        printf("%s{\"name\":", i ? "," : "");
+        json_str((const uint8_t *)m->name, strlen(m->name));
+        printf(",\"flags\":%u,\"ini\":%d,\"hp\":%u,\"hp_max\":%u,\"temp\":%u}", m->flags, m->ini ? m->ini - 100 : -999,
+               m->hp, m->hp_max, m->temp);
+      }
+      printf("]}\n");
     } else if (!strncmp(line, "crc", 3)) {
       long n = unhex(arg, a, sizeof a);
       printf("{\"crc32\":\"%08x\"}\n", tk_crc32(0, a, (size_t)n));

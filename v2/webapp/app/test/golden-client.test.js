@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { createClient } from '../src/link/client.js';
 import { DeviceError, LinkLost, Cancelled } from '../src/link/errors.js';
 import { decodePlay } from '../src/core/pack.js';
+import { encodeFrame } from '../src/core/frames.js';
+import { fromHex } from '../src/core/bytes.js';
+import { decodeLog } from '../src/core/log.js';
+import { encodePortrait } from '../src/core/portrait.js';
 import { bytes, json, list, fakeClock, scriptedBox } from './scripted.js';
 
 const mara = bytes('packs/mara-vale.cbor');
@@ -70,6 +74,48 @@ const STORIES = {
     assert.deepEqual(await c.rollback({ onPrompt }), { rev: 7, seq: 25 });
     await c.stat();
     assert.deepEqual(prompts, [1, 16]);
+  },
+  '14-party': async (c) => {
+    await assert.rejects(c.party(0), refused('E_NOT_AUTHORISED'));
+    await c.hello();
+    await c.stat();
+    const key = fromHex(json('party.json').codes[0].key);
+    assert.deepEqual(await c.party(0), { state: 0, tag: 0 });
+    assert.deepEqual(await c.party(1, key), { state: 1, tag: 0xae1c });
+    await c.party(0);
+    await c.party(1, key);
+    await c.party(2);
+    await c.party(0);
+    await assert.rejects(c.party(3), refused('E_UNSUPPORTED'));
+    await assert.rejects(c.party(1), refused('E_UNSUPPORTED'));
+    // PARTY in the middle of a transfer is refused; then the transfer is given up.
+    await assert.rejects(c.push({
+      ...keep,
+      onProgress: (o) => { if (o === 240) { c._write(encodeFrame('PARTY', 0, { op: 0, key: new Uint8Array(16) })); c.cancel('discard'); } },
+    }), Cancelled);
+  },
+  '15-setup': async (c) => {
+    assert.deepEqual(await c.setup(0), { features: 7, role: 0, artCrc: 0, logNext: 0 });
+    assert.equal((await c.setup(1, 1)).role, 1);
+    assert.equal((await c.setup(0)).role, 1);
+    assert.equal((await c.setup(1, 0)).role, 0);
+    await assert.rejects(c.setup(2, 0), refused('E_UNSUPPORTED'));
+    await assert.rejects(c.setup(1, 2), refused('E_UNSUPPORTED'));
+  },
+  '16-log': async (c) => {
+    const empty = (await c.getObject(5)).bytes;
+    assert.deepEqual(decodeLog(empty).entries, []);
+    await c.push({ bytes: rev8, expectRev: 7 });
+    assert.deepEqual(decodeLog((await c.getObject(5)).bytes).entries.map((e) => e.kind), [8]);
+    await assert.rejects(c.push({ object: 5, bytes: empty, expectRev: 8 }), refused('E_UNSUPPORTED'));
+    await assert.rejects(c.getObject(4), refused('E_UNSUPPORTED'));
+  },
+  '17-portrait-remove': async (c) => {
+    assert.equal((await c.setup(0)).artCrc, 0);
+    const remove = (cid) => c.push({ object: 4, bytes: encodePortrait(cid), expectRev: 7 });
+    assert.equal((await remove('4d41524156414c45')).unchanged, true);
+    assert.equal((await remove('4d41524156414c45')).unchanged, true);
+    await assert.rejects(remove('4252414d5448524e'), refused('E_CID_MISMATCH'));
   },
 };
 

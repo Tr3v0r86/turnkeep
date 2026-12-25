@@ -11,7 +11,7 @@ node v2/integration/run.mjs          # build the simulator, then the scenarios a
 node v2/integration/run.mjs --all    # also every firmware host test and every web app test
 ```
 
-Needs Node 20 or newer and the Python with `ziglang` that `firmware/tools/host-test.mjs` uses (`~/.venvs/turnkeep-fw`, or set `TK_PYTHON`). About a minute or two. Exit code 0 means everything passed.
+Needs Node 20 or newer and the Python with `ziglang` that `firmware/tools/host-test.mjs` uses (`~/.venvs/turnkeep-fw`, or set `TK_PYTHON`). Several minutes, most of it the random parity sessions. Exit code 0 means everything passed.
 
 ## What is real and what is faked
 
@@ -24,7 +24,9 @@ Needs Node 20 or newer and the Python with `ziglang` that `firmware/tools/host-t
 | `main.c`, `ble.c`, `usb.c`, `link.c`, LVGL, NVS, battery, backlight, sleep | **Not run** |
 | Time | Virtual, shared by the app and the box (`lib/world.mjs`) |
 
-`scenarios.mjs` is one story on one box, so an early failure can cause later ones. `parity.mjs` compares the firmware with the reviewed prototype (the Ledger vectors, then 200 seeded random button sessions) and the web preview's wording with the firmware draw list.
+`scenarios.mjs` holds stories that run in order, so an early failure can cause later ones: the original one on one box; SETUP, portrait, session log and play keys 13 and 14 on one box; and two player boxes with a DM box, each a simulator of its own, passing beacons (party screen, help flash, DM board, rest question).
+
+`parity.mjs` compares the firmware with the reviewed prototype: the Ledger vectors (L40 and L41 up to the view the prototype lacks, L50 to L62 not at all), then 330 seeded random button sessions, each up to the link window or the Tools page. It fails if fewer than 392798 states are compared (90 percent of the count before round 3; add seeds, never lower it). It also compares the web preview's wording with the firmware draw list, and the Tools page with the spec. The simulator's radio is the harness copying bytes: nothing about ESP-NOW is tested.
 
 The box steps to try on real hardware are in [TEST-ON-HARDWARE.md](TEST-ON-HARDWARE.md).
 

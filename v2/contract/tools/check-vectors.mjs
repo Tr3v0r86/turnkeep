@@ -11,6 +11,9 @@ import { Host } from './host.mjs';
 import { TRANSCRIPTS, makeDevice, applyEnv } from './transcripts.mjs';
 import { prototypeSelfCheck } from './ledger.mjs';
 import { MARA } from './fixtures.mjs';
+import { keyFor, receive, replayOk } from './party.mjs';
+import { encodeLog, decodeLog, summarise } from './log.mjs';
+import { encodePortrait, testPixels } from './portrait.mjs';
 
 let failed = false;
 function section(name, errors, summary) {
@@ -76,6 +79,51 @@ section('byte for byte', differences(built.files), `${built.files.size} files re
     errors.push(...replayDevice(t, lines), ...replayHost(t, lines));
   }
   section('transcripts', errors, `${TRANSCRIPTS.length} files, ${frames} frames round-tripped, replayed against device and host`);
+}
+{
+  const errors = [];
+  const v = JSON.parse(read('party.json'));
+  const keys = Object.fromEntries(v.codes.map((c) => [c.code, keyFor(c.code)]));
+  const frames = Object.fromEntries(v.beacons.map((b) => [b.id, b]));
+  for (const b of v.beacons) {
+    const got = receive(keys[b.code], 'c30000', Buffer.from(b.frame, 'hex'));
+    const want = { ...b.fields, ask: !!(b.fields.ask && b.fields.dm), ini: b.fields.ini ?? null };
+    for (const [k, x] of Object.entries(want)) if (got[k] !== x) errors.push(`${b.id}: ${k} is ${got[k]}, sealed ${x}`);
+  }
+  for (const r of v.refused) {
+    let got = receive(keys.MARA42, r.own, Buffer.from(r.frame, 'hex'));
+    for (const id of r.after) {
+      const last = receive(keys.MARA42, r.own, Buffer.from(frames[id].frame, 'hex'));
+      if (!got.refused && !replayOk(last, got, false)) got = { refused: 'replay' };
+    }
+    if (got.refused !== r.reason) errors.push(`${r.id}: ${got.refused || 'accepted'}, expected ${r.reason}`);
+  }
+  const p1 = Buffer.from(frames.P1.frame, 'hex');
+  for (let bit = 0; bit < p1.length * 8; bit++) {
+    const b = Buffer.from(p1);
+    b[bit >> 3] ^= 1 << (bit & 7);
+    if (!receive(keys.MARA42, 'c30000', b).refused) errors.push(`P1 with bit ${bit} flipped is accepted`);
+  }
+  section('party beacons', errors, `${v.beacons.length} beacons, ${v.refused.length} refusals, ${p1.length * 8} bit flips`);
+}
+{
+  const errors = [];
+  const logs = list().filter((p) => p.startsWith('log/') && p.endsWith('.json'));
+  for (const path of logs) {
+    const v = JSON.parse(read(path));
+    const hex = read(path.replace('.json', '.hex')).toString().trim();
+    const bytes = Buffer.from(hex, 'hex');
+    if (!encodeLog(v).equals(bytes)) errors.push(path + ': JSON does not encode to the bytes');
+    if (JSON.stringify(summarise(decodeLog(bytes))) !== JSON.stringify(v.summary)) errors.push(path + ': summary');
+    if (bytes.length !== v.length || crcHex(bytes) !== v.crc32) errors.push(path + ': length or crc');
+  }
+  section('session logs', errors, `${logs.length} files`);
+}
+{
+  const v = JSON.parse(read('portrait/test.json'));
+  const full = encodePortrait(v.cid, testPixels());
+  const ok = full.length === v.length && crcHex(full) === v.crc32 && encodePortrait(v.cid).toString('hex') === v.remove.hex;
+  section('portrait', ok ? [] : ['rule does not reproduce the values'], `${v.length} bytes, crc ${v.crc32}`);
 }
 {
   const results = prototypeSelfCheck();

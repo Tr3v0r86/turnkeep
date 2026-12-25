@@ -7,12 +7,15 @@ import { editorView } from './editor.js';
 import { sendView, boxView } from './push.js';
 import { createSimulator, simView } from './box-panel.js';
 import { aboutView } from './about.js';
+import { printView } from './print.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('view'));
 const banner = /** @type {HTMLElement} */ (document.getElementById('banner'));
 const notice = /** @type {HTMLElement} */ (document.getElementById('notice'));
 
 const app = {
+  /** Developer switch (?dev=1): shows the simulated box. */
+  dev: new URLSearchParams(location.search).get('dev') === '1',
   /** @type {any} */ store: null,
   /** @type {any} */ sim: null,
   /** Set while a link journey runs; calling it cancels. @type {null|(()=>void)} */
@@ -49,7 +52,8 @@ async function route() {
   else if (page === 'edit') current = await editorView(app, root, id);
   else if (page === 'send') current = await sendView(app, root, id);
   else if (page === 'box') current = await boxView(app, root);
-  else if (page === 'sim') current = simView(app, root);
+  else if (page === 'sim' && app.dev) current = simView(app, root);
+  else if (page === 'print') await printView(app, root, id);
   else if (page === 'about') current = aboutView(app, root);
   else await listView(app, root);
   for (const a of document.querySelectorAll('nav a')) {
@@ -69,7 +73,10 @@ const go = () => {
 
 async function start() {
   app.store = await openStore();
-  app.sim = createSimulator();
+  if (app.dev) {
+    app.sim = createSimulator();
+    document.querySelector('nav a[href="#/sim"]').removeAttribute('hidden');
+  }
   if (!app.store.persistent) {
     banner.textContent = 'Storage is not available, so characters are lost when this page closes. Export a backup.';
     banner.hidden = false;

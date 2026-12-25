@@ -4,14 +4,30 @@ import { crc32 } from './crc32.mjs';
 import { T, E, encodeFrame, decodeFrame } from './frames.mjs';
 import { Refuse, decodePack, decodePlay, decodeBundle, encodePlay, encodeBundle, canonPlay, freshPlay } from './pack.mjs';
 import { reconcile } from './rules.mjs';
+import { encodeLog, KIND } from './log.mjs';
+import { tagFor } from './party.mjs';
+import { ART_LEN, ART_REMOVE } from './portrait.mjs';
 
-const CAP = { 1: 4096, 2: 256, 3: 4353 };
-const FLAGS = { 1: 1, 2: 2, 3: 2 };
+const CAP = { 1: 4096, 2: 256, 3: 4353, 4: ART_LEN }; // what BEGIN accepts
+const FLAGS = { 1: 1, 2: 2, 3: 2, 4: 0 };
+// What BEGIN and GET know about. An old box (before round 3) has neither object 4 nor 5, nor PARTY, nor SETUP.
+const PUSHABLE = [1, 2, 3, 4];
+const READABLE = [1, 2, 3, 5];
+const OLD_OBJECTS = [1, 2, 3];
 const ACK_EVERY = 8;
 
 export class Device {
   // slots: [{ packBytes, play }] x2, act: 0, 1 or null.
-  constructor({ slots = [null, null], act = null, epoch = 0x5eed, carrier = 'ble' } = {}) {
+  // old: leave out PARTY, SETUP and objects 4 and 5.
+  // failStore (settable): the next PARTY, SETUP or portrait write answers E_STORAGE.
+  constructor({ slots = [null, null], act = null, epoch = 0x5eed, carrier = 'ble', old = false } = {}) {
+    this.old = old;
+    this.failStore = false;
+    this.writes = 0; // party key, role and portrait writes
+    this.partyKey = null;
+    this.role = 0;
+    this.art = new Map(); // cid -> { crc, bytes }
+    this.log = { next: 0, entries: [] };
     this.slots = slots.slice();
     this.act = act;
     this.epoch = epoch;
@@ -70,7 +86,7 @@ export class Device {
     if (x && x.prompt) {
       if (this.now >= x.prompt.until) { this.xfer = null; this.finish(x.txn, () => this.error('E_PROMPT_TIMEOUT', x.txn)); }
     } else if (x && x.rollback === undefined) {
-      const total = this.now - x.began >= 120000;
+      const total = this.now - x.began >= (x.object === 4 ? 300000 : 120000);
       if (total || this.now - x.heard >= 5000) {
         if (x.dir === 'in') this.error('E_TIMEOUT', x.txn, total ? 1 : 0);
         this.suspend();
@@ -88,7 +104,8 @@ export class Device {
 
   receive(frame) {
     const f = decodeFrame(frame);
-    if (f.error) this.error('E_BAD_FRAME', f.txn, f.typeByte);
+    if (this.old && (f.type === 'PARTY' || f.type === 'SETUP')) this.error('E_BAD_FRAME', f.txn, frame[0]);
+    else if (f.error) this.error('E_BAD_FRAME', f.txn, f.typeByte);
     else this.handle(f, frame);
     return this.flush();
   }
@@ -98,6 +115,8 @@ export class Device {
     if (!this.hello) return this.error('E_BAD_STATE', f.txn, frame[0]);
     switch (f.type) {
       case 'STAT': return this.onStat();
+      case 'PARTY': return this.onParty(f);
+      case 'SETUP': return this.onSetup(f);
       case 'BYE': this.xfer = null; this.suspended = null; this.windowLeft = 0; this.resetSession(); return undefined;
       case 'ABORT': return this.onAbort(f);
       case 'BEGIN': return this.onBegin(f, frame);
@@ -135,6 +154,53 @@ export class Device {
     });
   }
 
+  // PARTY-LINK.md 5.1.
+  onParty(f) {
+    if (!this.windowOpen) return this.error('E_NOT_AUTHORISED', f.txn);
+    if (this.xfer) return this.error('E_BUSY', f.txn);
+    if (f.op > 2 || (f.op === 1 && f.key.every((b) => b === 0))) return this.error('E_UNSUPPORTED', f.txn, f.op);
+    if (f.op !== 0) {
+      const next = f.op === 1 ? Buffer.from(f.key) : null;
+      const same = next ? !!this.partyKey && next.equals(this.partyKey) : !this.partyKey;
+      if (!same) {
+        if (this.failStore) return this.error('E_STORAGE', f.txn);
+        this.partyKey = next;
+        this.writes++;
+      }
+      this.succeeded = true;
+    }
+    return this.send('PARTY_ACK', 0, { state: this.partyKey ? 1 : 0, tag: this.partyKey ? parseInt(tagFor(this.partyKey), 16) : 0 });
+  }
+
+  // ROUND3-SPEC.md 4.1.
+  onSetup(f) {
+    if (!this.windowOpen) return this.error('E_NOT_AUTHORISED', f.txn);
+    if (this.xfer) return this.error('E_BUSY', f.txn);
+    if (f.op > 1) return this.error('E_UNSUPPORTED', f.txn, f.op);
+    if (f.role > 1) return this.error('E_UNSUPPORTED', f.txn, f.role);
+    if (f.op === 1) {
+      if (f.role !== this.role) {
+        if (this.failStore) return this.error('E_STORAGE', f.txn);
+        this.role = f.role;
+        this.writes++;
+      }
+      this.succeeded = true;
+    }
+    const held = this.active && this.art.get(this.pack.cid);
+    return this.send('SETUP_ACK', 0, { features: 7, role: this.role, art_crc32: held ? held.crc : 0, log_next: this.log.next });
+  }
+
+  // The session log only records what the link itself causes: a new sheet. Play events come from buttons.
+  logSwitch(oldCid, cid, play, sheet) {
+    if (oldCid !== cid) this.log.entries = [];
+    else if (sheet) {
+      this.log.entries.push({ kind: KIND.sheet, arg: 0, amount: 0, hp: play.hp, temp: play.temp || 0 });
+      this.log.entries.splice(0, this.log.entries.length - 128);
+      this.log.next++;
+    }
+  }
+  logBytes() { return encodeLog({ next: this.log.next, cid: this.pack.cid, entries: this.log.entries }); }
+
   onAbort(f) {
     const x = this.xfer;
     if (x && x.txn === f.txn) {
@@ -164,11 +230,11 @@ export class Device {
     if (!this.windowOpen) return this.error('E_NOT_AUTHORISED', f.txn);
     if (!this.txnRules(f, frame)) return undefined;
     this.lastTxn = f.txn;
-    if (!CAP[f.object]) return this.error('E_UNSUPPORTED', f.txn, f.object);
+    if (!(this.old ? OLD_OBJECTS : PUSHABLE).includes(f.object)) return this.error('E_UNSUPPORTED', f.txn, f.object);
     if (f.flags & ~FLAGS[f.object]) return this.error('E_UNSUPPORTED', f.txn, f.flags);
     if (f.length === 0) return this.error('E_LENGTH', f.txn);
     if (f.length > CAP[f.object]) return this.error('E_TOO_LARGE', f.txn, f.object);
-    if (f.object === 2 && !this.active) return this.error('E_NO_OBJECT', f.txn, 2);
+    if ((f.object === 2 || f.object === 4) && !this.active) return this.error('E_NO_OBJECT', f.txn, f.object);
     const conflict = this.conflict(f);
     if (conflict) return this.error(conflict, f.txn);
     const body = Buffer.from(frame.subarray(2, 18));
@@ -185,7 +251,7 @@ export class Device {
   // Checks 8 and 9.
   conflict(x) {
     if (x.expect_rev !== this.rev) return 'E_REV_CONFLICT';
-    if (x.object !== 1 && !(x.flags & 2) && x.base_seq !== this.curSeq) return 'E_SEQ_CONFLICT';
+    if ((x.object === 2 || x.object === 3) && !(x.flags & 2) && x.base_seq !== this.curSeq) return 'E_SEQ_CONFLICT';
     return null;
   }
 
@@ -236,6 +302,7 @@ export class Device {
   commit(x) {
     if (x.offset !== x.length) throw new Refuse('E_LENGTH');
     if (crc32(x.buf) !== x.crc) throw new Refuse('E_CRC');
+    if (x.object === 4) return this.commitArt(x);
     const reset = x.object === 1 && (x.flags & 1) !== 0;
     const a = this.active;
     const old = a ? this.pack : null;
@@ -271,10 +338,32 @@ export class Device {
         this.slots[s] = { packBytes, play };
         this.act = s;
       }
+      if (old) this.logSwitch(old.cid, pack.cid, play, x.object !== 2);
       this.done(x, 0);
     };
     if (reasons) return this.ask(x, reasons, activate);
     return activate();
+  }
+
+  // ROUND3-SPEC.md 4.3. A portrait changes no seq, play state or undo history.
+  commitArt(x) {
+    const b = x.buf;
+    const remove = b.length === ART_REMOVE && b[2] === 0 && b[3] === 0;
+    const full = b.length === ART_LEN && b[2] === 128 && b[3] === 128;
+    if (!(remove || full) || b[0] !== 1 || b[1] !== 1) throw new Refuse('E_DECODE');
+    const cid = this.pack.cid;
+    if (b.subarray(4, 12).toString('hex') !== cid) throw new Refuse('E_CID_MISMATCH');
+    if (x.expect_rev !== this.rev) throw new Refuse('E_REV_CONFLICT');
+    const held = this.art.get(cid);
+    if (remove ? !held : held && held.crc === x.crc) return this.done(x, 1);
+    if (this.failStore) throw new Refuse('E_STORAGE');
+    if (remove) this.art.delete(cid);
+    else {
+      if (!held && this.art.size === 2) this.art.delete([...this.art.keys()].find((k) => k !== cid));
+      this.art.set(cid, { crc: x.crc, bytes: Buffer.from(b) });
+    }
+    this.writes++;
+    return this.done(x, 0);
   }
 
   done(x, result) {
@@ -307,8 +396,10 @@ export class Device {
     this.xfer = x;
     return this.ask(x, 16, () => {
       const s = 1 - this.act;
+      const oldCid = this.pack.cid;
       this.slots[s] = { ...this.slots[s], play: { ...this.slots[s].play, seq: this.seq + 1 } };
       this.act = s;
+      this.logSwitch(oldCid, this.pack.cid, this.active.play, false);
       this.xfer = null;
       this.succeeded = true;
       this.send('ROLLBACK_ACK', 0, { rev: this.rev, seq: this.curSeq });
@@ -319,11 +410,11 @@ export class Device {
     if (!this.windowOpen) return this.error('E_NOT_AUTHORISED', f.txn);
     if (!this.txnRules(f, Buffer.from([T.GET, f.txn, f.object]))) return undefined;
     this.lastTxn = f.txn;
-    if (!CAP[f.object]) return this.error('E_UNSUPPORTED', f.txn, f.object);
+    if (!(this.old ? OLD_OBJECTS : READABLE).includes(f.object)) return this.error('E_UNSUPPORTED', f.txn, f.object);
     const a = this.active;
     if (!a) return this.error('E_NO_OBJECT', f.txn, f.object);
     const data = f.object === 1 ? Buffer.from(a.packBytes) : f.object === 2 ? encodePlay(a.play)
-      : encodeBundle(a.packBytes, encodePlay(a.play));
+      : f.object === 5 ? this.logBytes() : encodeBundle(a.packBytes, encodePlay(a.play));
     const beginFrame = encodeFrame('BEGIN', f.txn, {
       object: f.object, flags: 0, length: data.length, crc32: crc32(data), expect_rev: this.rev, base_seq: this.curSeq,
     });

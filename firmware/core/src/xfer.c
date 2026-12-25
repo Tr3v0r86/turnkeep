@@ -7,13 +7,24 @@
 enum {
   HELLO = 0x01, HELLO_ACK = 0x81, BEGIN = 0x02, BEGIN_ACK = 0x82, DATA = 0x03, ACK = 0x83, COMMIT = 0x04,
   COMMIT_ACK = 0x84, ABORT = 0x05, ABORT_ACK = 0x85, STAT = 0x06, STAT_ACK = 0x86, GET = 0x07, ROLLBACK = 0x08,
-  ROLLBACK_ACK = 0x88, BYE = 0x09, PROMPT = 0x8A, ERRF = 0x7F
+  ROLLBACK_ACK = 0x88, BYE = 0x09, PROMPT = 0x8A, ERRF = 0x7F, PARTY = 0x0B, PARTY_ACK = 0x8B, SETUP = 0x0C,
+  SETUP_ACK = 0x8C
 };
 enum { D_NONE, D_IN, D_OUT, D_ROLLBACK };
 #define ACK_EVERY 8
 
-static const uint16_t CAP[4] = { 0, TK_PACK_CAP, TK_PLAY_CAP, TK_BUNDLE_CAP };
-static const uint8_t FLAGS[4] = { 0, 1, 2, 2 };
+/* What BEGIN accepts for an object, 0: not supported. */
+static uint16_t cap_of(const tk_xfer_t *x, uint8_t object)
+{
+  switch (object) {
+  case 1: return TK_PACK_CAP;
+  case 2: return TK_PLAY_CAP;
+  case 3: return TK_BUNDLE_CAP;
+  case 4: return x->ops.art_buffer && x->ops.art_commit ? TK_ART_LEN : 0;
+  default: return 0;
+  }
+}
+static uint8_t flags_of(uint8_t object) { return object == 1 ? 1 : object == 4 ? 0 : 2; }
 
 /* Shortest legal frame per type, 0 for an unknown type. */
 static int min_len(uint8_t type)
@@ -25,6 +36,8 @@ static int min_len(uint8_t type)
   case ABORT_ACK: return 2;   case STAT: return 2;        case STAT_ACK: return 19;
   case GET: return 3;         case ROLLBACK: return 2;    case ROLLBACK_ACK: return 10;
   case BYE: return 2;         case PROMPT: return 4;      case ERRF: return 4;
+  case PARTY: return 19;      case PARTY_ACK: return 5;
+  case SETUP: return 4;       case SETUP_ACK: return 12;
   default: return 0;
   }
 }
@@ -236,7 +249,7 @@ void tk_xfer_disconnect(tk_xfer_t *x, uint8_t carrier, uint32_t t)
 static uint8_t conflict(tk_xfer_t *x, const tk_xfer_txn_t *v)
 {
   if (v->expect_rev != rev(x)) return TK_E_REV_CONFLICT;
-  if (v->object != 1 && !(v->flags & 2) && v->base_seq != cur_seq(x)) return TK_E_SEQ_CONFLICT;
+  if ((v->object == 2 || v->object == 3) && !(v->flags & 2) && v->base_seq != cur_seq(x)) return TK_E_SEQ_CONFLICT;
   return 0;
 }
 
@@ -275,19 +288,34 @@ static void ask(tk_xfer_t *x, uint8_t reasons)
   send(x, session(x), f, 4);
 }
 
+/* 3.11: no prompt, no seq, no play state. */
+static void commit_art(tk_xfer_t *x)
+{
+  tk_xfer_txn_t *v = &x->x;
+  const tk_char_t *a = active(x);
+  bool unchanged = false;
+  if (!a) { refuse(x, TK_E_REV_CONFLICT, 0); return; }
+  tk_err_t e = tk_art_check(v->dest, v->length, a->pack.cid);
+  if (!e.code && v->expect_rev != rev(x)) e.code = TK_E_REV_CONFLICT;
+  if (!e.code) e = x->ops.art_commit(x->ops.ctx, v->length, v->crc, &unchanged);
+  if (e.code) refuse(x, e.code, e.detail);
+  else done(x, unchanged ? 1 : 0);
+}
+
 /* Steps a to g of the COMMIT list. */
 static void commit(tk_xfer_t *x)
 {
   tk_xfer_txn_t *v = &x->x;
   const tk_char_t *a = active(x);
   tk_char_t *cand = &x->cand;
-  const uint8_t *buf = x->staging;
+  const uint8_t *buf = v->dest;
   bool reset = v->object == 1 && (v->flags & 1);
   size_t pack_len = 0;
   uint8_t reasons = 0;
   tk_err_t e;
   if (v->offset != v->length) { refuse(x, TK_E_LENGTH, 0); return; }
   if (tk_crc32(0, buf, v->length) != v->crc) { refuse(x, TK_E_CRC, 0); return; }
+  if (v->object == 4) { commit_art(x); return; }
   if (v->object == 1 && !reset && a && a->len == v->length && !memcmp(a->bytes, buf, v->length)) {
     done(x, 1);
     return;
@@ -383,11 +411,12 @@ static void on_begin(tk_xfer_t *x, const uint8_t *f)
   if (!x->open) { error(x, TK_E_NOT_AUTHORISED, txn, 0); return; }
   if (!txn_rules(x, f)) return;
   x->last_txn = txn;
-  if (object < 1 || object > 3) { error(x, TK_E_UNSUPPORTED, txn, object); return; }
-  if (flags & ~FLAGS[object]) { error(x, TK_E_UNSUPPORTED, txn, flags); return; }
+  uint16_t limit = cap_of(x, object);
+  if (!limit) { error(x, TK_E_UNSUPPORTED, txn, object); return; }
+  if (flags & ~flags_of(object)) { error(x, TK_E_UNSUPPORTED, txn, flags); return; }
   if (!length) { error(x, TK_E_LENGTH, txn, 0); return; }
-  if (length > CAP[object]) { error(x, TK_E_TOO_LARGE, txn, object); return; }
-  if (object == 2 && !active(x)) { error(x, TK_E_NO_OBJECT, txn, 2); return; }
+  if (length > limit) { error(x, TK_E_TOO_LARGE, txn, object); return; }
+  if ((object == 2 || object == 4) && !active(x)) { error(x, TK_E_NO_OBJECT, txn, object); return; }
   tk_xfer_txn_t v;
   memset(&v, 0, sizeof v);
   v.dir = D_IN;
@@ -399,11 +428,19 @@ static void on_begin(tk_xfer_t *x, const uint8_t *f)
   v.expect_rev = rd32(f + 10);
   v.base_seq = rd32(f + 14);
   memcpy(v.body, f + 2, 16);
-  if (object != 1 && !(flags & 2) && x->ops.settle) x->ops.settle(x->ops.ctx);
+  if ((object == 2 || object == 3) && !(flags & 2) && x->ops.settle) x->ops.settle(x->ops.ctx);
   uint8_t c = conflict(x, &v);
   if (c) { error(x, c, txn, 0); return; }
   if (x->suspended.dir == D_IN && !memcmp(x->suspended.body, v.body, 16)) v.offset = x->suspended.offset;
   clear(&x->suspended);
+  v.dest = x->staging;
+  v.cap = TK_OBJ_MAX;
+  if (object == 4) {
+    size_t cap = 0;
+    v.dest = x->ops.art_buffer(x->ops.ctx, &cap);
+    v.cap = (uint16_t)(cap > TK_ART_LEN ? TK_ART_LEN : cap);
+    if (!v.dest || length > v.cap) { error(x, TK_E_TOO_LARGE, txn, object); return; }
+  }
   v.began = v.heard = x->now;
   x->x = v;
   if (x->ops.receiving) x->ops.receiving(x->ops.ctx);
@@ -431,13 +468,13 @@ static void on_data(tk_xfer_t *x, const uint8_t *f, size_t n)
     }
     return;
   }
-  if (offset + len > v->length) {
+  if (offset + len > v->length || offset + len > v->cap) {
     end_transfer(x);
     finish_error(x, txn, TK_E_LENGTH, 0);
     failed(x, TK_E_LENGTH, 0);
     return;
   }
-  memcpy(x->staging + v->offset, f + 4, len);
+  memcpy(v->dest + v->offset, f + 4, len);
   v->offset = (uint16_t)(v->offset + len);
   v->rejected = false;
   if (++v->count >= ACK_EVERY || v->offset == v->length) {
@@ -471,16 +508,20 @@ static void on_get(tk_xfer_t *x, const uint8_t *f)
   if (!x->open) { error(x, TK_E_NOT_AUTHORISED, txn, 0); return; }
   if (!txn_rules(x, f)) return;
   x->last_txn = txn;
-  if (object < 1 || object > 3) { error(x, TK_E_UNSUPPORTED, txn, object); return; }
+  if (object < 1 || object == 4 || object > 5 || (object == 5 && !x->ops.log_read)) {
+    error(x, TK_E_UNSUPPORTED, txn, object);
+    return;
+  }
   const tk_char_t *a = active(x);
   if (!a) { error(x, TK_E_NO_OBJECT, txn, object); return; }
   size_t n = 0;
   if (object == 3) x->read[n++] = 0x82;
-  if (object != 2) {
+  if (object == 5) n = x->ops.log_read(x->ops.ctx, x->read, sizeof x->read);
+  if (object == 1 || object == 3) {
     memcpy(x->read + n, a->bytes, a->len);
     n += a->len;
   }
-  if (object != 1) n += tk_play_encode(&a->pack, &a->play, x->read + n);
+  if (object == 2 || object == 3) n += tk_play_encode(&a->pack, &a->play, x->read + n);
   x->read_len = (uint16_t)n;
   uint8_t *b = x->begin_frame;
   memset(b, 0, 18);
@@ -581,6 +622,44 @@ static void on_rollback(tk_xfer_t *x)
   ask(x, 16);
 }
 
+/* 3.10: PARTY and SETUP are answered at once. */
+static bool setting_allowed(tk_xfer_t *x, uint8_t txn)
+{
+  if (!x->open) error(x, TK_E_NOT_AUTHORISED, txn, 0);
+  else if (x->x.dir != D_NONE) error(x, TK_E_BUSY, txn, 0);
+  else return true;
+  return false;
+}
+
+static void on_party(tk_xfer_t *x, const uint8_t *f)
+{
+  uint8_t txn = f[1], op = f[2], state = 0, any = 0;
+  uint16_t tag = 0;
+  if (!setting_allowed(x, txn)) return;
+  for (int i = 0; i < 16; i++) any |= f[3 + i];
+  if (op > 2 || (op == 1 && !any) || !x->ops.party) { error(x, TK_E_UNSUPPORTED, txn, op); return; }
+  if (!x->ops.party(x->ops.ctx, op, f + 3, &state, &tag)) { error(x, TK_E_STORAGE, txn, 0); return; }
+  if (op) x->succeeded = true;
+  uint8_t r[5] = { PARTY_ACK, 0, state };
+  wr16(r + 3, tag);
+  send(x, session(x), r, 5);
+}
+
+static void on_setup(tk_xfer_t *x, const uint8_t *f)
+{
+  uint8_t txn = f[1], op = f[2], role = f[3], r[12] = { SETUP_ACK };
+  uint32_t art = 0, next = 0;
+  if (!setting_allowed(x, txn)) return;
+  if (op > 1 || !x->ops.setup_get || !x->ops.set_role) { error(x, TK_E_UNSUPPORTED, txn, op); return; }
+  if (role > 1) { error(x, TK_E_UNSUPPORTED, txn, role); return; }
+  if (op && !x->ops.set_role(x->ops.ctx, role)) { error(x, TK_E_STORAGE, txn, 0); return; }
+  if (op) x->succeeded = true;
+  x->ops.setup_get(x->ops.ctx, &r[2], &r[3], &art, &next);
+  wr32(r + 4, art);
+  wr32(r + 8, next);
+  send(x, session(x), r, 12);
+}
+
 void tk_xfer_rx(tk_xfer_t *x, uint8_t carrier, const uint8_t *f, size_t n, uint32_t t)
 {
   advance(x, t);
@@ -610,6 +689,8 @@ void tk_xfer_rx(tk_xfer_t *x, uint8_t carrier, const uint8_t *f, size_t n, uint3
   case COMMIT: on_commit(x, txn); break;
   case COMMIT_ACK: if (x->x.dir == D_OUT && x->x.txn == txn) end_transfer(x); break;
   case ROLLBACK: on_rollback(x); break;
+  case PARTY: on_party(x, f); break;
+  case SETUP: on_setup(x, f); break;
   default: error(x, TK_E_BAD_FRAME, txn, type); break;
   }
 }
@@ -621,7 +702,7 @@ void tk_xfer_tick(tk_xfer_t *x, uint32_t t)
   if (v->prompt) {
     if (t - v->prompt_at >= 20000) refuse(x, TK_E_PROMPT_TIMEOUT, 0);
   } else if (v->dir == D_IN || v->dir == D_OUT) {
-    bool total = t - v->began >= 120000;
+    bool total = t - v->began >= (v->object == 4 ? 300000u : 120000u);
     if (total || t - v->heard >= 5000) {
       if (v->dir == D_IN) {
         finish_error(x, v->txn, TK_E_TIMEOUT, total ? 1 : 0);
@@ -642,6 +723,11 @@ void tk_xfer_tick(tk_xfer_t *x, uint32_t t)
   }
   /* ten minutes from the gesture; a prompt finishes first */
   if (x->open && !x->x.prompt && t - x->gesture_at >= 600000) shut(x);
+}
+
+bool tk_xfer_art_open(const tk_xfer_t *x)
+{
+  return (x->x.dir == D_IN && x->x.object == 4) || (x->suspended.dir == D_IN && x->suspended.object == 4);
 }
 
 int tk_xfer_phase(const tk_xfer_t *x)

@@ -15,7 +15,7 @@ void kv_mem_init(kv_mem_t *m)
 
 static int find(kv_mem_t *m, const char *key)
 {
-  for (int i = 0; i < 8; i++)
+  for (int i = 0; i < 10; i++)
     if (m->e[i].used && !strcmp(m->e[i].key, key)) return i;
   return -1;
 }
@@ -43,7 +43,7 @@ static bool mem_set(void *ctx, const char *key, const uint8_t *p, size_t n)
   kv_mem_t *m = ctx;
   int i = find(m, key);
   if (!may_write(m) || n > sizeof m->e[0].b) return false;
-  for (int j = 0; i < 0 && j < 8; j++)
+  for (int j = 0; i < 0 && j < 10; j++)
     if (!m->e[j].used) i = j;
   if (i < 0 || strlen(key) > 3) return false;
   m->e[i].used = true;

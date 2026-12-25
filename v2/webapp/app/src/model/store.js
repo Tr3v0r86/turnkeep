@@ -18,7 +18,8 @@ export function createMemoryStore() {
     },
     boxes: {
       async get(/** @type {number} */ epoch, /** @type {string} */ cid) { return boxes.get(boxKey(epoch, cid)) ?? null; },
-      async put(/** @type {any} */ r) { boxes.set(boxKey(r.epoch, r.cid), { ...r }); },
+      /** Adds to what is remembered: the revision seen and the log position are written at different times. */
+      async put(/** @type {any} */ r) { boxes.set(boxKey(r.epoch, r.cid), { ...boxes.get(boxKey(r.epoch, r.cid)), ...r }); },
     },
   };
 }
@@ -82,7 +83,11 @@ export async function openStore() {
     boxes: {
       get: async (/** @type {number} */ epoch, /** @type {string} */ cid) =>
         (await run('boxes', 'readonly', (s) => s.get(boxKey(epoch, cid)))) ?? null,
-      put: (/** @type {any} */ r) => run('boxes', 'readwrite', (s) => s.put({ ...r, key: boxKey(r.epoch, r.cid) })),
+      async put(/** @type {any} */ r) {
+        const key = boxKey(r.epoch, r.cid);
+        const old = await run('boxes', 'readonly', (s) => s.get(key));
+        await run('boxes', 'readwrite', (s) => s.put({ ...old, ...r, key }));
+      },
     },
   };
 }

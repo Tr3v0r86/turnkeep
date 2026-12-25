@@ -5,7 +5,7 @@ import { createSimBox } from '../sim/box.js';
 import { createSimTransport } from '../link/sim-transport.js';
 import { MARA, MARA_MID } from '../model/examples.js';
 import { encodePack } from '../core/pack.js';
-import { drawMain, drawLink, drawReceiving, drawPrompt, drawEmpty, fontsReady } from './preview.js';
+import { drawMain, drawDm, drawLink, drawReceiving, drawPrompt, drawEmpty, fontsReady } from './preview.js';
 
 /** The one simulated box of this page load. */
 export function createSimulator() {
@@ -56,6 +56,9 @@ export function boxPanel(sim) {
     } else if (s.link && !s.succeeded && s.active) {
       drawLink(ctx, { digits: 'SIM0', seconds: Math.ceil(s.windowMs / 1000) });
       what = s.linked ? 'Link window open, connected.' : 'Link window open.';
+    } else if (s.role === 1) {
+      drawDm(ctx, { code: s.party });
+      what = 'DM box.';
     } else if (s.active) {
       drawMain(ctx, { pack: s.active.pack, play: s.active.play });
       what = `${s.active.pack.ident.name}, HP ${s.active.play.hp} of ${s.active.pack.core.hp_max}, revision ${s.active.pack.rev}.`;

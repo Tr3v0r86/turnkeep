@@ -6,12 +6,15 @@
 
 struct tk_box;
 
-typedef enum { TK_D_RECT, TK_D_TEXT, TK_D_PIPS, TK_D_RING } tk_op_t;
+typedef enum { TK_D_RECT, TK_D_TEXT, TK_D_PIPS, TK_D_RING, TK_D_IMAGE } tk_op_t;
 typedef enum { TK_F_H104, TK_F_H90, TK_F_B28, TK_F_B20, TK_F_R20 } tk_font_id_t;
 
 /* TEXT: x left edge, y baseline, w measured width.
- * PIPS: x,y first centre, w pitch, n pips, the first `full` filled, the last `pending` of those amber.
- * RING: x,y centre, w diameter, n percent. */
+ * PIPS: x,y first centre, w pitch, h diameter (0: 14), n pips, the first `full` filled, the last
+ *       `pending` of those amber.
+ * RING: x,y centre, w diameter, n percent.
+ * IMAGE: the portrait, x,y top left, w x h pixels of box->art.buf + 16 (RGB565, little-endian);
+ *        n rises with each new picture. */
 typedef struct {
   uint8_t op, font, n, full, pending, square;
   int16_t x, y, w, h;

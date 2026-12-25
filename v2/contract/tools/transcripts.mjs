@@ -1,13 +1,20 @@
-// The 13 frame transcripts (VECTORS.md 6): run the reference host against the reference device and record.
+// The frame transcripts (VECTORS.md 6): run the reference host against the reference device and record.
 import { createHash } from 'node:crypto';
 import { Device } from './device.mjs';
 import { Host } from './host.mjs';
 import { encodePack, encodePlay, canonPlay } from './pack.mjs';
 import { MARA, MARA_REV8, BRAM, PLAYS } from './fixtures.mjs';
+import { keyFor } from './party.mjs';
+import { encodeLog, KIND } from './log.mjs';
+import { encodePortrait } from './portrait.mjs';
 
 const mara = encodePack(MARA);
 const rev8 = encodePack(MARA_REV8);
 const bram = encodePack(BRAM);
+const partyKey = keyFor('MARA42');
+const emptyLog = encodeLog({ next: 0, cid: MARA.cid, entries: [] });
+const oneSheet = encodeLog({ next: 1, cid: MARA.cid, entries: [{ kind: KIND.sheet, arg: 0, amount: 0, hp: 35, temp: 5 }] });
+const same = (got, want, what) => { if (!got || !got.equals(want)) throw new Error(what + ' differs'); };
 
 export function makeDevice(start, carrier) {
   const slot = { packBytes: mara, play: canonPlay(PLAYS.mid) };
@@ -141,6 +148,52 @@ export const TRANSCRIPTS = [
       must(yield* h.push({ bytes: bram, expectRev: 7 }));
       yield* h.rollback();
       yield* h.stat_();
+      yield* h.bye();
+    }],
+  ['14-party', 'mid', 244, 'PARTY: window closed, ask, set MARA42, ask, set again, clear, ask, bad op, zero key, busy', ['mara-vale', 'mid'],
+    function* (h) {
+      yield* h.hello();
+      yield* h.party(0);
+      yield { env: 'window open' };
+      yield* h.hello();
+      yield* h.party(0);
+      yield* h.party(1, partyKey);
+      yield* h.party(0);
+      yield* h.party(1, partyKey);
+      yield* h.party(2);
+      yield* h.party(0);
+      yield* h.party(3);
+      yield* h.party(1);
+      // PARTY while a transfer is open, then the transfer is discarded.
+      const r = yield* h.push({ ...keep, hooks: { stopAt: 240 } });
+      yield* h.party(0);
+      yield* h.abort(r.txn, 0);
+      yield* h.bye();
+    }, { carrier: 'usb' }],
+  ['15-setup', 'mid', 244, 'SETUP: ask, set DM, ask, set player, bad op 2, bad role 2', ['mara-vale', 'mid'],
+    function* (h) {
+      yield* h.hello();
+      for (const [op, role] of [[0, 0], [1, 1], [0, 0], [1, 0], [2, 0], [1, 2]]) yield* h.setup(op, role);
+      yield* h.bye();
+    }],
+  ['16-log', 'mid', 244, 'GET LOG, push rev 8, GET LOG, BEGIN of object 5 (its bytes are the first log) and GET of object 4 refused', ['mara-vale-rev8', 'keep-rev8'],
+    function* (h) {
+      yield* h.hello();
+      same((yield* h.get(5)).data, emptyLog, 'empty log');
+      must(yield* h.push(keep));
+      same((yield* h.get(5)).data, oneSheet, 'log after the push');
+      yield* h.push({ object: 5, bytes: emptyLog, expectRev: 8 });
+      yield* h.get(4);
+      yield* h.bye();
+    }],
+  ['17-portrait-remove', 'mid', 244, 'No portrait stored: SETUP ask, remove twice (unchanged), remove with another cid', ['mara-vale', 'mid'],
+    function* (h) {
+      yield* h.hello();
+      yield* h.setup(0);
+      const remove = { object: 4, bytes: encodePortrait(MARA.cid), expectRev: 7 };
+      must(yield* h.push(remove));
+      must(yield* h.push(remove));
+      yield* h.push({ ...remove, bytes: encodePortrait(BRAM.cid) });
       yield* h.bye();
     }],
 ].map(([id, start, frameMax, story, end, script, extra]) => ({ id, start, frameMax, story, end, script, extra }));

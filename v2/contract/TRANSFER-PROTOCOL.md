@@ -1,6 +1,6 @@
 # Turnkeep transfer protocol v2
 
-Status: contract round 2, 2026-12-24. This file is the implementation contract; it applies the web app review (C1 to C14) and the interface review (A2, G9). Nothing here has run on a radio or a board. Object formats are in `CHARACTER-PACK-V2.md` ("the pack document"); golden files are in `VECTORS.md`. Words like "ACK" are frame names from section 2.
+Status: contract round 2, 2026-12-24. This file is the implementation contract; it applies the web app review (C1 to C14) and the interface review (A2, G9). Round 3 (2026-12-25, `ROUND3-SPEC.md` "the round 3 spec", `PARTY-LINK.md`) adds PARTY, SETUP, objects 4 and 5; an old host or box can ignore all of it. Nothing here has run on a radio or a board. Object formats are in `CHARACTER-PACK-V2.md` ("the pack document"); golden files are in `VECTORS.md`. Words like "ACK" are frame names from section 2.
 
 Thesis: one small frame protocol carries objects to and from the device. Bluetooth LE and USB serial are two carriers for the same frames. A transfer is staged, checked and then activated in one atomic step, so a failed push always leaves the last good character running.
 
@@ -51,6 +51,7 @@ A browser page cannot read the negotiated MTU, so the device tells the host.
 | Mara Vale PACK | 392 | 25 (24 x 16 + 8) | 2 (240 + 152) |
 | Worst-case ASCII PACK | 1242 | 78 | 6 |
 | Hard-cap PACK | 4096 | 256 | 18 |
+| Portrait (object 4) | 32784 | 2049 | 137 |
 
 Time estimate, not measured: at 60 ms per acknowledged write the Mara Vale pack takes about 1.5 s at the minimum frame and well under 0.5 s at 244.
 
@@ -101,6 +102,10 @@ H is host, D is device. "Total" includes the 2-byte header. Offsets in the body 
 | 0x08 | ROLLBACK | H to D | none, `txn` 0 | 2 |
 | 0x88 | ROLLBACK_ACK | D to H | 2 rev u32; 6 seq u32 | 10 |
 | 0x09 | BYE | H to D | none, `txn` 0. No reply | 2 |
+| 0x0B | PARTY | H to D | 2 op u8 (0 ask, 1 set, 2 clear); 3 key, 16 bytes, zeros for ask and clear. `txn` 0 | 19 |
+| 0x8B | PARTY_ACK | D to H | 2 state u8 (0 no code, 1 code set); 3 party tag u16, 0 if none. `txn` 0 | 5 |
+| 0x0C | SETUP | H to D | 2 op u8 (0 ask, 1 set role); 3 role u8 (0 player, 1 DM; 0 for ask). `txn` 0 | 4 |
+| 0x8C | SETUP_ACK | D to H | 2 features u8 (bit 0 portrait, bit 1 log, bit 2 DM role); 3 role u8; 4 portrait crc32 u32; 8 log next u32. `txn` 0 | 12 |
 | 0x8A | PROMPT | D to H | 2 reasons u8 (see 3.4); 3 seconds u8 the prompt will wait | 4 |
 | 0x7F | ERROR | D to H | 2 code u8; 3 detail u8 | 4 |
 
@@ -108,9 +113,9 @@ H is host, D is device. "Total" includes the 2-byte header. Offsets in the body 
 - The host never sends ERROR; it uses ABORT. The device never sends ABORT; it uses ERROR.
 - STAT_ACK with no active character has slots bit 0 clear and `cid`, `rev` and `seq` all zero. It has one spare byte below the 20-byte floor and must not grow.
 
-Objects: 1 PACK (cap 4096 bytes), 2 PLAY (cap 256), 3 BUNDLE (cap 4353), a CBOR array `82` then PACK then PLAY.
+Objects: 1 PACK (cap 4096 bytes), 2 PLAY (cap 256), 3 BUNDLE (cap 4353), a CBOR array `82` then PACK then PLAY; 4 PORTRAIT (cap 32784, host to device only); 5 LOG (cap 1040, device to host only). Objects 4 and 5 are in 3.11 and 3.12.
 
-BEGIN flags from the host: bit 0 RESET (PACK only); bit 1 FORCE (PLAY and BUNDLE only: ignore `base_seq`). Any other bit, or a bit on the wrong object, is `E_UNSUPPORTED`. Flags from the device are 0.
+BEGIN flags from the host (object 4 takes none): bit 0 RESET (PACK only); bit 1 FORCE (PLAY and BUNDLE only: ignore `base_seq`). Any other bit, or a bit on the wrong object, is `E_UNSUPPORTED`. Flags from the device are 0.
 
 ### 2.3 HELLO_ACK body, also the INFO value
 
@@ -198,14 +203,14 @@ Checks at BEGIN, in this order. The first failure is the answer.
 | 2 | HELLO seen | `E_BAD_STATE` |
 | 3 | Link window open (4.1) | `E_NOT_AUTHORISED` |
 | 4 | Transfer number rules (2.4) | `E_BUSY`, `E_BAD_STATE` |
-| 5 | Object is 1 to 3 and flags are allowed for it | `E_UNSUPPORTED`, detail the object or the flags byte |
+| 5 | Object is 1 to 4 and flags are allowed for it | `E_UNSUPPORTED`, detail the object or the flags byte |
 | 6 | Length is not 0; length is within the object's cap | `E_LENGTH`; `E_TOO_LARGE` |
-| 7 | For PLAY, a character is active | `E_NO_OBJECT` |
+| 7 | For PLAY and PORTRAIT, a character is active | `E_NO_OBJECT` |
 | 8 | `expect_rev` equals the active `rev` | `E_REV_CONFLICT` |
 | 9 | For PLAY and BUNDLE without FORCE, `base_seq` equals the current `seq` | `E_SEQ_CONFLICT` |
 | 10 | Battery allows a flash write (once a gauge exists) | `E_LOW_BATTERY` |
 
-Checks 1 to 4 also apply to GET, with 3 bytes as the minimum. On success of a push the device commits any pending number on screen, closes the pools page or rest sheet, shows RECEIVING, prepares the staging buffer (RAM, 4608 bytes, static or PSRAM, never on a task stack) and answers BEGIN_ACK.
+Checks 1 to 4 also apply to GET, with 3 bytes as the minimum. On success of a push the device commits any pending number on screen, closes the pools page or rest sheet, shows RECEIVING, prepares the staging buffer (RAM, 4608 bytes, static or PSRAM, never on a task stack; object 4 has its own 32784-byte buffer, 3.11) and answers BEGIN_ACK.
 
 DATA and ACK follow 2.5. Then the host sends COMMIT and the device works through this list before it answers:
 
@@ -262,7 +267,7 @@ ABORT is answered with ABORT_ACK in every state after HELLO. During a prompt, AB
 
 ### 3.6 Read-back, device to host
 
-1. The host sends GET with a new `txn` and object 1, 2 or 3. `E_NO_OBJECT` (detail: the object) if there is no character.
+1. The host sends GET with a new `txn` and object 1, 2, 3 or 5. `E_NO_OBJECT` (detail: the object) if there is no character.
 2. The device takes a snapshot and becomes the sender: BEGIN with the same `txn`, flags 0, length, CRC32, `expect_rev` = active `rev`, `base_seq` = current `seq`.
 3. The host answers BEGIN_ACK with `next_offset` 0. DATA and ACK follow 2.5.
 4. The device sends COMMIT. The host checks length and CRC32 and answers COMMIT_ACK with all nine body bytes 0. If the check fails it sends ABORT mode 0 and may GET again with a new `txn`.
@@ -312,7 +317,7 @@ An unknown code is shown to the player as "device error" with the number. A refu
 | Session idle: no valid frame | Device | 120 s | Disconnect, window closed |
 | Window hard limit from the gesture | Device | 10 min | Disconnect, window closed; a running commit finishes first |
 | Transfer gap: no frame of the open transfer | Device | 5 s | `E_TIMEOUT` detail 0, suspended |
-| Transfer total: BEGIN to COMMIT | Device | 120 s | `E_TIMEOUT` detail 1, suspended |
+| Transfer total: BEGIN to COMMIT | Device | 120 s; 300 s for object 4 | `E_TIMEOUT` detail 1, suspended |
 | Device prompt | Device | 20 s | `E_PROMPT_TIMEOUT` |
 | Reply to HELLO, STAT, BEGIN, GET, ABORT | Host | 3 s, then the same frame once more | Report failure |
 | ACK due | Sender | 3 s, see 2.5 | |
@@ -320,13 +325,79 @@ An unknown code is shown to the player as "device error" with the number. A refu
 
 Gap and total timers stop at COMMIT. When the device is the sender the same gap timer covers a silent host, and a timed-out read is simply dropped. The values are starting points to tune on real phones.
 
+### 3.10 PARTY and SETUP
+
+Both take a 0 `txn`, need no prompt and are answered at once. An ERROR carries the `txn` of the frame (0).
+
+PARTY checks, first failure answers: 19 bytes (`E_BAD_FRAME`); HELLO seen (`E_BAD_STATE`); link window open, for ask too (`E_NOT_AUTHORISED`); no transfer or prompt open (`E_BUSY`); op 0 to 2, and not an all-zero key for set (`E_UNSUPPORTED`, detail the op); stored (`E_STORAGE`, old key kept). Setting the key already stored writes nothing and succeeds. The box forgets the members it knew. A suspended transfer is not touched. The key and tag are defined in `PARTY-LINK.md` 3.3.
+
+SETUP checks, first failure answers: 4 bytes (`E_BAD_FRAME`); HELLO seen (`E_BAD_STATE`); link window open, ask included (`E_NOT_AUTHORISED`); no transfer or prompt open (`E_BUSY`); op 0 or 1, then role 0 or 1 (`E_UNSUPPORTED`, detail the op or the role); stored (`E_STORAGE`, old role kept). Setting the role already stored writes nothing. The box shows `DM BOX` or `PLAYER BOX` for 2.5 s. SETUP does not replace PARTY.
+
+SETUP_ACK's portrait CRC32 is that of the whole object 4 held for the active character, 0 if none. `log next` is the number the next log event will get.
+
+An old box answers `E_BAD_FRAME` with detail 0x0B or 0x0C and the session goes on; the host treats the feature as absent. An old box also answers `E_UNSUPPORTED` detail 4 or 5 for those objects. The host asks SETUP after every HELLO and STAT with the window open. One send runs: HELLO, STAT, SETUP ask, GET log, PACK, GET play state, SETUP ask, portrait if the app has one and its CRC differs (or a remove if the player removed it in this app and the box still has one), BYE. Log and portrait failures are reported but never turn a good send into a failed one.
+
+### 3.11 Portrait, object 4
+
+| Offset | Field | Size | Notes |
+|---|---|---|---|
+| 0 | version | u8 | 1 |
+| 1 | format | u8 | 1: RGB565, u16 little-endian, red in the top 5 bits |
+| 2, 3 | width, height | u8 each | 128 and 128, or 0 and 0 for "remove the portrait" |
+| 4 | cid | 8 | Must be the active character |
+| 12 | reserved | 4 | 0, ignored on read |
+| 16 | pixels | 32768 | Rows from the top, left to right. None when removing |
+
+Exact length 32784, or 16 to remove. BEGIN: flags 0, `expect_rev` the active revision, `base_seq` 0 and ignored. The checks of 3.3 apply, check 7 included (`E_NO_OBJECT` detail 4); check 9 does not. GET 4 is `E_UNSUPPORTED` detail 4. COMMIT steps, first failure answers:
+
+1. Length, then CRC32, as for other objects.
+2. Version, format, sizes and exact length, else `E_DECODE` detail 0. Then cid, else `E_CID_MISMATCH`.
+3. `expect_rev` again. No prompt, because no play can be lost.
+4. Nothing to do: COMMIT_ACK with result bit 0 set, nothing written. That is an image whose CRC32 equals the stored portrait of this character, or a remove when this character has none stored.
+5. Store or remove, else `E_STORAGE`. Then COMMIT_ACK with the current `rev` and `seq`, result 0.
+
+A portrait changes no `seq`, play state or undo history. HELLO_ACK `obj_max` stays 4608; it describes objects 1 to 3. The receiver writes DATA only inside the buffer chosen at BEGIN, and only within both the announced length and that buffer's size. A suspended portrait keeps its buffer; any other BEGIN drops it, and the box then reloads the stored picture.
+
+### 3.12 Session log, object 5
+
+Read only: BEGIN 5 is `E_UNSUPPORTED` detail 5. GET 5 works as 3.6. At most 1040 bytes.
+
+| Offset | Field | Size | Notes |
+|---|---|---|---|
+| 0 | version | u8 | 1 |
+| 1 | count | u8 | Entries that follow, 0 to 128 |
+| 2 | entry size | u8 | 8. A reader steps by this value |
+| 3 | reserved | u8 | 0 |
+| 4 | next | u32 | Number the next event will get. The first event ever is 0 |
+| 8 | cid | 8 | Active character |
+| 16 | entries | 8 each | Oldest first |
+
+Entry: kind u8, arg u8, amount u16, hp u16, temp u16 (the last two after the event).
+
+| Kind | Meaning | amount | arg |
+|---|---|---|---|
+| 1 | Damage | HP plus temporary HP lost | 0 |
+| 2 | Heal | HP gained | 0 |
+| 3 | Temporary HP | New value | 0 |
+| 4 | Death saves | 0 | passes x 16 + fails |
+| 5, 6 | Short rest, long rest | 0 | 0 |
+| 7 | Undo | 0 | How many entries it cancels, 1 or more |
+| 8 | New sheet for the same character | 0 | 0 |
+
+- Kind 8 is written when a PACK or BUNDLE with the same cid is activated (not an "unchanged" push, not a PLAY push, not ROLLBACK). Any activation of a different cid empties the log; `next` keeps counting.
+- Known limit: a ROLLBACK to the same cid or a PLAY push can change HP and adds no entry, so until the next entry the summary's HP at the end, and the HP before used for times down, can be out of date.
+- Entries are only added. Two numbers merged within 3 s are two entries, and one undo cancels both (`arg` 2). Undoing something that is not logged adds nothing. If a merge leaves nothing changed, the log adds a kind 7 for the entries that step had, and no entry for the second number. Unknown kinds are skipped by the reader.
+- Reader: keep the entries that still count and a stack of those an undo can still cancel. Kinds 1 to 6 join both. Kind 7 removes the top `arg` of the stack from both; if the stack runs out, the rest of that undo is ignored. Kind 8 empties the stack and cancels nothing.
+- Summary: damage, healing, times down and rests count only entries that still stand. HP at the end is the `hp` of the last entry. Lowest HP is the lowest `hp` among standing entries and HP at the end. Times down counts standing damage entries with `hp` 0 whose HP before (the `hp` of the entry before, taken as up if there is none) was above 0.
+- The app remembers `next` beside (`epoch`, `cid`). New entries are those numbered from there. If `next` is lower than remembered, all are new. If more than `count` are missing, the summary says "some earlier events were lost". The app reads the log before it sends.
+
 ## 4. Authorisation
 
 ### 4.1 The link window
 
 The physical window is the whole security model of version 2.0.
 
-Gesture, decided with the Ledger grammar: hold both buttons 1200 ms to open the rest sheet, let go, then, once the sheet is armed, hold both buttons 1200 ms again. The rest sheet does nothing with a second hold in the reviewed prototype, so no existing gesture changes, and no single press can open the radio. The sheet's hint line names it. A box with no character opens the window by itself at boot, and again on any press after it closes.
+Gesture, decided with the Ledger grammar: hold both buttons 1200 ms to open the rest sheet, let go, then, once the sheet is armed, hold both buttons 1200 ms again. The rest sheet does nothing with a second hold in the reviewed prototype, so no existing gesture changes, and no single press can open the radio. A single unbroken hold goes on instead to the party screen (2400 ms) or off (3000 ms) and never opens the window (`ROUND3-SPEC.md` 3.A). The sheet's hint line names it. A box with no character opens the window by itself at boot, and again on any press after it closes. A DM box (`ROUND3-SPEC.md` 3.J) without a character does not open it at boot; there the second hold on the DM sheet opens it.
 
 LINK screen, shown while the window is open: the four digits of the name, the seconds left, and how to close. Tapping both closes the window. Single presses do nothing. After a successful push the main screen returns and play can go on while the host is still connected.
 
@@ -339,7 +410,7 @@ LINK screen, shown while the window is open: the four digits of the name, the se
 | LINKED | Disconnect after a successful COMMIT or ROLLBACK | CLOSED |
 | LINKED | BYE, session idle, hard limit, or player closes | CLOSED; Bluetooth is disconnected |
 
-- A successful COMMIT does not end the session; the host may still read or push until it leaves. A read alone does not close the window early. "Unchanged" counts as success.
+- A successful COMMIT does not end the session; the host may still read or push until it leaves. A read alone does not close the window early. "Unchanged" counts as success. So do a successful PARTY set or clear and a successful SETUP set; asking does not.
 - HELLO and STAT are answered on USB with the window closed. Everything else needs it open, reads included.
 - While one carrier is LINKED, HELLO on the other gets `E_BUSY`.
 - The app should open the browser's chooser first and tell the player to do the gesture while it scans.
@@ -363,7 +434,7 @@ Not in version 2.0. The `link` value 2 and caps bit 1 are reserved for it.
 | ota_1 | app | ota_1 | 0x420000 | 0x400000 (4 MiB) | Firmware slot B |
 | tkdata | data | nvs | 0x820000 | 0x040000 (256 KiB) | Characters and play state only |
 | coredump | data | coredump | 0x860000 | 0x010000 (64 KiB) | Crash capture for bug reports |
-| assets | data | (file system, undecided) | 0x870000 | 0x400000 (4 MiB) | Reserved, unformatted. Future fonts or art |
+| assets | data | (used raw) | 0x870000 | 0x400000 (4 MiB) | Unformatted. Portraits in the first 128 KiB, the rest reserved |
 | (unallocated) | | | 0xC70000 | 0x390000 (3.56 MiB) | Headroom |
 
 Arithmetic: 0x020000 + 0x400000 = 0x420000; + 0x400000 = 0x820000; + 0x040000 = 0x860000; + 0x010000 = 0x870000; + 0x400000 = 0xC70000; 0x1000000 - 0xC70000 = 0x390000 = 3,735,552 bytes.
@@ -385,6 +456,10 @@ Two slots, 0 and 1. One is active; the other holds the rollback copy or the tran
 | `pl0`, `pl1` | Blob: play state in canonical form, then its CRC32 likewise |
 | `act` | u8: 0 or 1; missing or any other value means no character |
 | `ep` | u16: storage epoch, non-zero |
+| `pty` | Party key, 16 bytes, then CRC32. Missing or bad means no code (`PARTY-LINK.md` 5.2) |
+| `pbc` | Party boot counter, u32, then CRC32 |
+| `rol` | u8: 0 player, 1 DM, then CRC32. Missing or bad means player |
+| `log` | Object 5 bytes, then CRC32. Missing, bad or for another cid means an empty log. Written when the screen dims, the link window opens, on GET and before sleep, only if changed; a failed write is ignored |
 
 Activation into the inactive slot S:
 
@@ -408,6 +483,10 @@ At boot:
 Two claims here rest on the storage library and are unverified: that replacing a single value is power-loss safe (old or new, never half), and that wear is levelled across the partition. Bench check 1 in section 6 exists to prove or break the first. Wear estimate, arithmetic only: a play save of about 50 to 140 bytes occupies roughly 4 to 7 entries of 32 bytes, a 4 KiB page holds about 126 entries, so roughly 18 to 30 saves per page and, over about 62 usable pages, more than 1000 saves per erase cycle of the partition. At a typical rated 100,000 erase cycles that is on the order of 100 million saves. Even if this is wrong by a factor of 100 it is not a constraint.
 
 A plain two-file layout on a small flash file system would also satisfy this contract. The key-value store is chosen because v1 already uses it with save-failure rollback and it adds no new component.
+
+Portraits use the `assets` partition raw: two slots of 64 KiB at offsets 0 and 0x10000. In a slot a 24-byte header sits at 0 (magic `TKPT`, object length u32, object CRC32, cid, CRC32 of the first 20 bytes) and the object starts at 0x100. Erase 9 sectors of 4 KiB, never the whole slot, one at a time; write the object; read it back; write the header last. A slot without a good header holds no portrait. Removing erases the first sector only. Slot choice: the one with this cid, else an empty one, else the one whose cid is not the active character's.
+
+A player box sleeps after 5 min without a press (with a party code too, until the owner decides otherwise); a DM box after 30 min on battery, never on USB power. Sleep ends the undo history.
 
 ## 6. Bench checks this contract depends on
 
@@ -444,3 +523,7 @@ Nothing below can be proven on the desktop.
 | T18 | No pairing, no write without response, no Wi-Fi carrier in 2.0 | Unproven per platform; bits reserved |
 | T19 | Protocol number stays 2 | No earlier version was ever built |
 | T20 | Undo history is cleared by any activation or rollback | Its entries describe another sheet |
+| T21 | New frame pairs PARTY (0x0B) and SETUP (0x0C); `caps` and HELLO_ACK unchanged | No existing golden transcript changes, and an old box refuses them harmlessly |
+| T22 | Portrait is object 4 with its own buffer and a 300 s total timer; no prompt | 137 DATA frames at 244, and no play can be lost |
+| T23 | Session log is object 5, read only, with no times | The box has no clock |
+| T24 | The DM role is set over the link and stored as `rol` | No settings screen on the box |

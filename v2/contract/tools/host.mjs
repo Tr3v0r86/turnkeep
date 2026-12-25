@@ -100,5 +100,15 @@ export class Host {
     return reply;
   }
 
+  *party(op, key = Buffer.alloc(16)) {
+    yield send('PARTY', 0, { op, key });
+    return yield* expect('PARTY_ACK');
+  }
+
+  *setup(op, role = 0) {
+    yield send('SETUP', 0, { op, role });
+    return yield* expect('SETUP_ACK');
+  }
+
   *bye() { yield send('BYE', 0); }
 }

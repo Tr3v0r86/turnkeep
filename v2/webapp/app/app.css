@@ -86,3 +86,34 @@ table { border-collapse: collapse; }
 th, td { text-align: left; padding: 4px 12px; border-bottom: 1px solid var(--line); }
 tr.changed td { font-weight: 700; color: var(--accent); }
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); max-width: min(90vw, 420px); }
+
+.portrait { display: block; width: 128px; height: 128px; }
+.portrait-small { display: block; width: 64px; height: 64px; float: right; }
+.cropper { max-width: 268px; }
+.crop { display: block; width: 100%; max-width: 256px; aspect-ratio: 1; border: 1px solid var(--line); touch-action: none; cursor: move; }
+
+/* Print card: black on white on screen too, so what is shown is what prints. */
+.sheet { background: #fff; color: #000; padding: 12px; max-width: 186mm; font-size: 10pt; line-height: 1.25; }
+.sheet h1 { font-size: 18pt; margin: 0; }
+.sheet p { margin: 1px 0; }
+.sheet-head { display: flex; gap: 12px; align-items: center; background: none; border: 0; padding: 0 0 8px; }
+.portrait-print { width: 30mm; height: 30mm; }
+.sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.sheet-cols > section { min-width: 0; }
+.sheet table { width: 100%; margin-bottom: 8px; }
+.sheet th, .sheet td { padding: 1px 4px; border-color: #999; }
+.pool { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.pool-label { min-width: 34mm; }
+.tick { display: inline-block; width: 3.5mm; height: 3.5mm; border: 1px solid #000; }
+.tick.round { border-radius: 50%; }
+.blank { display: inline-block; width: 18mm; border-bottom: 1px solid #000; height: 4mm; }
+.hp-box { display: inline-block; vertical-align: middle; width: 30mm; height: 10mm; border: 1px solid #000; }
+.sheet-quick p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@page { margin: 12mm; }
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #000; }
+  body > header, #banner, #notice, .noprint { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .sheet { padding: 0; max-width: none; }
+}

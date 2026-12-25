@@ -5,10 +5,12 @@ import { encodePack, decodePack } from '../core/pack.js';
 import { RULES_2014 } from '../core/rules.js';
 import { normaliseText, charCount } from '../core/text.js';
 import { derive, derivedValues } from './derive.js';
+import { mergeSessions } from './session.js';
 
 /**
  * @typedef {{id:string, createdAt:number, updatedAt:number, draft:any, app:any, maxRev?:number,
- *   published:null|{rev:number, hex:string}, lastPlay:null|{play:any, epoch:number, readAt:number}}} Character
+ *   published:null|{rev:number, hex:string}, lastPlay:null|{play:any, epoch:number, readAt:number},
+ *   portrait?:string, portraitRemoved?:boolean, sessions?:any[]}} Character
  */
 
 export const blankDraft = () => ({
@@ -26,6 +28,7 @@ export const blankDraft = () => ({
 
 export const blankApp = () => ({
   castAbility: null,
+  caster: null,
   auto: { prof: true, init: true, pp: true, hd_mod: true, dc: true, atk: true, saves: [true, true, true, true, true, true] },
   nextResId: 1,
   nextQuickId: 1,
@@ -40,6 +43,8 @@ export function newCharacter({ id, now }) {
 export function duplicateCharacter(/** @type {Character} */ c, { id, now }) {
   const copy = { ...structuredClone(c), id, createdAt: now, updatedAt: now, published: null, lastPlay: null };
   delete copy.maxRev;
+  delete copy.portraitRemoved;
+  delete copy.sessions;
   return copy;
 }
 
@@ -48,7 +53,15 @@ export function replaceCharacter(/** @type {Character} */ existing, /** @type {C
   const maxRev = Math.max(existing.maxRev || 0, existing.published?.rev || 0, incoming.maxRev || 0, incoming.published?.rev || 0);
   const lastPlay = (existing.lastPlay?.readAt ?? -Infinity) > (incoming.lastPlay?.readAt ?? -Infinity)
     ? existing.lastPlay : incoming.lastPlay;
-  return { ...incoming, lastPlay, ...(maxRev ? { maxRev } : {}) };
+  const out = { ...incoming, lastPlay, ...(maxRev ? { maxRev } : {}) };
+  // The winner keeps its portrait; without one, and without a "remove" mark, it takes the other's.
+  if (!out.portrait && !out.portraitRemoved) {
+    if (existing.portrait) out.portrait = existing.portrait;
+    else if (existing.portraitRemoved) out.portraitRemoved = true;
+  }
+  const sessions = mergeSessions(existing.sessions, incoming.sessions);
+  if (sessions.length) out.sessions = sessions;
+  return out;
 }
 
 /** Typed text the box will show differently (pack document 1.4: the player sees this before a push). */

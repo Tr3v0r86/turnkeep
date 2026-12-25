@@ -8,7 +8,7 @@ Two firmware projects for the non-touch LilyGo T-Display-S3 live here. **v2** (p
 |---|---|---|
 | Portable core: pack and play decode, transfer protocol, Ledger, two-button filter, storage, draw list | `core/` (C99, no heap) | Passes the host tests |
 | Host simulator, vector runner, unit tests | `hosttest/`, `tools/host-test.mjs` | Runs on a PC |
-| Device glue: LVGL 9 screen, NimBLE server, USB, NVS, battery, backlight, sleep | `boards/tdisplay-s3-v2/` | Compiles and links with ESP-IDF 5.4.5 **with LVGL and `esp_lvgl_port` replaced by stubs**. Never built with real LVGL, flashed or run |
+| Device glue: LVGL 9 screen, NimBLE server, USB, NVS, battery, backlight, sleep, party radio, portrait flash | `boards/tdisplay-s3-v2/` | Builds with ESP-IDF 5.4.5 and real LVGL (round 3: 1,362,512 byte image, 68% of the 4 MiB app slot free). The round 3 build has not been flashed or run |
 
 The protocol and object formats are in `../v2/contract/`.
 
@@ -45,14 +45,31 @@ The screenshots are drawn with the generated device fonts by `hosttest/raster.c`
 | `@ state`, `@ screen` | `= {json}`: state, or the draw list |
 | `@ shot <file.ppm>`, `@ batt <percent>`, `@ name <XXXX>` | Screen image, fake battery, fake name |
 | `@ storage fault` | The screen for a `tkdata` partition that will not open |
+| `@ config ... wake_lock=<ms> mark_lock=<ms>` | Round 3 lockouts, 0 by default (the device uses 500 and 1500) |
+| `@ art on\|off` | Portrait support, on by default |
+| `@ ask` | Show the DM's rest question |
+| `@ party tx on\|off` | Print the beacons the box sends |
+| `@ party id <hex6>`, `@ party rx <hex>` | This box's radio id (used by the next start); receive a beacon |
+| `@ power <percent> <0\|1>` | Battery and external power |
+| `@ rnd <hex,...>` | The next random numbers |
+| `@ flash cut <n>` | Cut the portrait flash after n operations |
+| `@ reboot cut <n>\|fail <n>` | Restart with a storage fault during the boot |
 
 ```sh
 printf '@ start empty\n@ connect 244\n> 01000200\n@ state\n' | ./build-host/turnkeep-sim
 ```
 
+## v2: round 3 and the party link
+
+Hold both buttons: 1.2 s opens the rest sheet, 2.4 s the party screen, 3 s switches the box off (a warning shows first). Pools, hold plus, opens Tools (dice, concentration, initiative, party). The box sleeps after 5 idle minutes; a DM box after 30, and not at all on USB power. The party code, DM role and portrait are set from the web app with the link window open.
+
+The party link is one 52 byte ESP-NOW broadcast, AES-128-CCM sealed with a key derived from the party code (`../v2/contract/PARTY-LINK.md`). Glue: `main/party_radio.c` and `main/party_aead.c`. The radio is off while the link window is open. A radio that fails to start stays off until the next boot. Portraits are kept raw in the `assets` partition (`main/art_flash.c`).
+
+None of the radio, portrait, sleep or off behaviour has been checked on a board.
+
 ## v2: on a machine with ESP-IDF
 
-ESP-IDF 5.4.5 is installed on the development PC (`C:\Espressif\v5.4.5\esp-idf`). A scratch compile check with the component manager off and stub LVGL headers built and linked the project with the 256 byte frame limit on. That is not a device build: the steps below have not been done.
+ESP-IDF 5.4.5 is installed on the development PC (`C:\Espressif\v5.4.5\esp-idf`). The round 3 tree builds there (steps 1 and 2). Nothing from round 3 has been flashed: the steps from 3 on have not been done for it.
 
 1. ESP-IDF does not support spaces in paths, and it refuses Git Bash. On this PC use PowerShell, copy this folder to a short path (from the repo root: `robocopy firmware C:\tk\firmware /E /XD build-host build-v2 managed_components /XF sdkconfig`), load `. C:\Espressif\tools\Microsoft.v5.4.5.PowerShell_profile.ps1` and run everything below from `C:\tk\firmware`. Then activate ESP-IDF 5.4 (ESP32-S3 tools) if you are on another machine. The first build downloads `esp_lvgl_port` 2.9.0 and LVGL 9.6.0.
 2. Build, then look at the image size against the 4 MiB app slot:
@@ -83,7 +100,9 @@ ESP-IDF 5.4.5 is installed on the development PC (`C:\Espressif\v5.4.5\esp-idf`)
    - Stack high-water marks of the app task and the NimBLE host task.
    - Battery: calibrate the 3.30 V to 4.15 V curve in `bsp_power.c`; check the reading on USB with no cell.
    - Current while idle, dim, advertising and in deep sleep (the radio is stopped before sleep).
-   - Deep sleep after 30 minutes idle, wake on either button, and the waking press changes nothing.
+   - Deep sleep after 5 minutes idle (DM box: 30, never on USB), wake on either button, and the waking press changes nothing.
+   - Off at 3 s: `OFF`, let go, dark; either button wakes it.
+   - Free internal RAM before and after Wi-Fi starts (stop below 40 KB); Bluetooth survives a portrait push; two boxes see each other. The acceptance list is section 9 of `../v2/contract/ROUND3-SPEC.md`.
    - After any crash: `idf.py ... coredump-info` reads the dump from flash.
 
 ## Contract questions

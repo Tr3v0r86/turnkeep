@@ -2949,5 +2949,255 @@
       ],
       "cond": 512
     }
+  },
+  {
+    "id": "R30",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512,
+      "conc": 4
+    },
+    "action": {
+      "damage": 99
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 0,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R31",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512,
+      "conc": 255
+    },
+    "action": {
+      "damage": 7
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 25,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512,
+      "conc": 255
+    }
+  },
+  {
+    "id": "R32",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 0,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "death": [
+        1,
+        2
+      ],
+      "cond": 512
+    },
+    "action": {
+      "heal": 4
+    },
+    "expect": {
+      "v": [
+        2,
+        0
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 4,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512
+    }
+  },
+  {
+    "id": "R33",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        1
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512,
+      "conc": 255,
+      "ini": 17
+    },
+    "action": {
+      "rest": "short"
+    },
+    "expect": {
+      "v": [
+        2,
+        1
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512,
+      "conc": 255
+    }
+  },
+  {
+    "id": "R34",
+    "pack": "mara-vale",
+    "state": {
+      "v": [
+        2,
+        1
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 23,
+      "hp": 27,
+      "temp": 5,
+      "slots_spent": [
+        2
+      ],
+      "res_spent": {
+        "1": 1,
+        "2": 1
+      },
+      "hd_spent": {
+        "10": 1
+      },
+      "cond": 512,
+      "conc": 255,
+      "ini": 17
+    },
+    "action": {
+      "rest": "long"
+    },
+    "expect": {
+      "v": [
+        2,
+        1
+      ],
+      "cid": "4d41524156414c45",
+      "pack_rev": 7,
+      "seq": 24,
+      "hp": 40,
+      "cond": 512
+    }
   }
 ]

@@ -13,7 +13,7 @@ Stack: plain ES modules, JSDoc types, `node --test` on Node 24.
 - `src/core/`: `bytes.js crc32.js cbor.js pack.js text.js rules.js frames.js cobs.js`
 - `src/link/`: `client.js flow.js errors.js ble.js serial.js sim-transport.js`
 - `src/sim/box.js`
-- `src/model/`: `character.js derive.js files.js store.js account.js`
+- `src/model/`: `character.js derive.js files.js store.js levelup.js session.js`
 - `src/ui/`: `main.js list.js editor.js push.js box-panel.js preview.js about.js dom.js`
 - `test/*.test.js`, `test/scripted.js`
 
@@ -146,8 +146,6 @@ Screens (hash routes; never `innerHTML` with data; CSP `default-src 'self'`):
 6. **Simulated box**: box screen, Open window, Hold plus, Tap minus, Take 7 damage, Drop link, frame size 20 or 244, reset to empty or Mara mid-session. Labelled as a simulation.
 7. **About**: SRD 5.1 CC-BY-4.0, privacy, storage state, "Sign-in is not built yet. Characters live in this browser only."
 
-`account.js` exports `accountState() -> {available:false}`, commented `ACCOUNT SEAM`; only About calls it.
-
 `preview.js`: `drawMain drawPools drawRest drawLink drawReceiving drawPrompt drawEmpty`, all `(ctx, {pack, play, ...})`. Port `painter main poolsPage changes hints` from the prototype's `draw`; sources are pack document section 7. Unknown shows `--`. Pips to 5 on Main, 8 on Pools, else `left/max`.
 
 Design: Plex Sans everywhere (Mono only in the device picture), one accent, system light or dark, 16 px minimum text, 44 px targets, visible focus, labelled inputs, 360 px wide and up.
@@ -191,7 +189,7 @@ Report contract disagreements; never edit vectors.
 ## 8. Decisions
 
 - W1 Plain ES modules with JSDoc and no npm packages, in place of the architecture's Preact, Vite and TypeScript.
-- W2 Accounts deferred, as the architecture orders. Local profile only; seam in `account.js`, stated on About.
+- W2 Accounts deferred, as the architecture orders. Local profile only, stated on About; no account code is shipped.
 - W3 The editor holds only pack fields and the derivations feeding them.
 - W4 Web Serial is included because contract 1.3 defines it.
 - W5 Hand-off link (`#pack=`) included for Safari users; QR code deferred.

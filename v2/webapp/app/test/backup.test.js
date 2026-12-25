@@ -180,3 +180,19 @@ test('browsers without a radio are told what to use', () => {
   assert.match(noRadioNote(firefox, false, true), /USB cable/);
   assert.equal(noRadioNote(firefox, true, true), null);
 });
+
+const entry = (at) => ({ at, damage: at, healed: 0, lowest: 1, down: 0, short_rests: 0, long_rests: 0, hp_end: 1, lost: false });
+
+test('equal revisions: newer summaries in a file are saved when both histories are full', () => {
+  const here = { ...mara(2), sessions: Array.from({ length: 20 }, (_, i) => entry(i + 1)) };
+  const file = { ...mara(2), sessions: Array.from({ length: 20 }, (_, i) => entry(i + 6)) };
+  const out = mergeCharacter(here, through(file), COPY);
+  assert.equal(out.action, 'same');
+  assert.equal(out.save[0]?.sessions.at(-1).at, 25);
+  assert.deepEqual(mergeCharacter(here, through(here), COPY).save, []);
+});
+
+test('equal revisions: a "remove the portrait" mark in a file is saved', () => {
+  const out = mergeCharacter(mara(2), through({ ...mara(2), portraitRemoved: true }), COPY);
+  assert.equal(out.save[0]?.portraitRemoved, true);
+});

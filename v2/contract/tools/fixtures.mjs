@@ -59,6 +59,7 @@ const play = (pack, packRev, seq, hp, extra = {}) => ({ v: [2, 0], cid: pack.cid
 export const PLAYS = {
   'fresh-first': play(MARA, 7, 1, 40),
   mid: play(MARA, 7, 23, 27, mid),
+  'mid-ini': play(MARA, 7, 23, 27, { ...mid, conc: 255, ini: 17 }),
   'fresh-after-reset': play(MARA, 7, 24, 40),
   'keep-rev8': play(MARA, 8, 24, 35, mid),
   'after-rollback': play(MARA, 7, 25, 27, mid),

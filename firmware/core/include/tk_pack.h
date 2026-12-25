@@ -75,6 +75,7 @@ typedef struct { /* counts are SPENT */
   uint8_t slots[9], pact, res[12], hd[4], death[2]; /* res, hd by pack position */
   uint32_t cond;
   uint8_t exh, conc;
+  uint8_t ini; /* initiative + 100, 0 none */
 } tk_play_t;
 
 typedef struct {

@@ -6,6 +6,7 @@ export const T = Object.freeze({
   HELLO: 0x01, HELLO_ACK: 0x81, BEGIN: 0x02, BEGIN_ACK: 0x82, DATA: 0x03, ACK: 0x83, COMMIT: 0x04, COMMIT_ACK: 0x84,
   ABORT: 0x05, ABORT_ACK: 0x85, STAT: 0x06, STAT_ACK: 0x86, GET: 0x07, ROLLBACK: 0x08, ROLLBACK_ACK: 0x88, BYE: 0x09,
   PROMPT: 0x8a, ERROR: 0x7f,
+  PARTY: 0x0b, PARTY_ACK: 0x8b, SETUP: 0x0c, SETUP_ACK: 0x8c,
 });
 
 export const E = Object.freeze({
@@ -39,8 +40,12 @@ const LAYOUT = {
   BYE: [],
   PROMPT: [['reasons', 'u8'], ['seconds', 'u8']],
   ERROR: [['code', 'u8'], ['detail', 'u8']],
+  PARTY: [['op', 'u8'], ['key', 'b16']],
+  PARTY_ACK: [['state', 'u8'], ['tag', 'u16']],
+  SETUP: [['op', 'u8'], ['role', 'u8']],
+  SETUP_ACK: [['features', 'u8'], ['role', 'u8'], ['art_crc32', 'u32'], ['log_next', 'u32']],
 };
-const SIZE = { u8: 1, u16: 2, u32: 4, b3: 3, b8: 8 };
+const SIZE = { u8: 1, u16: 2, u32: 4, b3: 3, b8: 8, b16: 16 };
 
 /** @param {keyof typeof T} type @param {number} txn @param {Record<string, any>} [fields] */
 export function encodeFrame(type, txn, fields = {}) {

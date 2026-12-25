@@ -76,6 +76,19 @@ const TEXT = {
   E_PROMPT_TIMEOUT: ['Nobody answered on the box', 'Hold plus (right) on the box within 20 seconds to accept.', true],
 };
 
+/** Something the person typed cannot be used. */
+export class InputError extends Error {
+  constructor(/** @type {string} */ message) {
+    super(message);
+    this.name = 'InputError';
+  }
+}
+
+/** A box from before this feature answers E_BAD_FRAME with the frame type as detail. */
+export const isOldBox = (/** @type {any} */ err) => err instanceof DeviceError && err.code === E.E_BAD_FRAME && (err.detail === 0x0b || err.detail === 0x0c);
+export const OLD_BOX = 'This box needs a firmware update for that.';
+export const OLD_BOX_PARTY = 'This box needs a firmware update for parties.';
+
 /** @param {any} err @returns {{title:string, body:string, retry:boolean}} */
 export function playerMessage(err) {
   if (err?.outcomeUnknown) {
@@ -85,6 +98,8 @@ export function playerMessage(err) {
       retry: false,
     };
   }
+  if (err instanceof InputError) return { title: 'Check what you typed', body: err.message, retry: false };
+  if (isOldBox(err)) return { title: 'Update the box', body: err.detail === 0x0b ? OLD_BOX_PARTY : OLD_BOX, retry: false };
   if (err instanceof DeviceError) {
     const known = TEXT[/** @type {keyof typeof TEXT} */ (err.name)];
     if (!known) return { title: 'Device error', body: `The box reported error ${err.code}. ${KEPT}`, retry: true };

@@ -1,0 +1,150 @@
+{
+  "id": "L60",
+  "title": "Rest question: a tap on minus says no",
+  "source": "round 3 spec, by hand",
+  "pack": "mara-vale",
+  "config": {
+    "undo_ms": 5000,
+    "wake_consumes": true,
+    "start_dim": false
+  },
+  "start": {
+    "hp": 17,
+    "temp": 5,
+    "slots_spent": [
+      2
+    ],
+    "res_spent": {
+      "1": 2,
+      "2": 1
+    },
+    "hd_spent": {
+      "10": 2
+    },
+    "death": [
+      0,
+      0
+    ],
+    "view": "ask"
+  },
+  "steps": [
+    {
+      "t": 0,
+      "edges": [],
+      "after": {
+        "view": "ask",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 700,
+      "edges": [
+        [
+          "L",
+          1
+        ]
+      ],
+      "after": {
+        "view": "ask",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 780,
+      "edges": [],
+      "after": {
+        "view": "ask",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    },
+    {
+      "t": 800,
+      "edges": [
+        [
+          "L",
+          0
+        ]
+      ],
+      "after": {
+        "view": "party",
+        "row": 0,
+        "pending": null,
+        "hp": 17,
+        "temp": 5,
+        "slots_spent": [
+          2
+        ],
+        "res_spent": {
+          "1": 2,
+          "2": 1
+        },
+        "hd_spent": {
+          "10": 2
+        },
+        "death": [
+          0,
+          0
+        ],
+        "undo_depth": 0,
+        "dim": false
+      }
+    }
+  ]
+}

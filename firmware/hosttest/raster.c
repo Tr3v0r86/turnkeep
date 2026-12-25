@@ -51,15 +51,26 @@ static void draw_text(const lv_font_t *f, const char *s, int x, int base, uint32
   }
 }
 
-static void pip(int cx, int cy, bool full, bool square, uint32_t fill)
+static void image(const uint8_t *p, int x, int y, int w, int h)
 {
-  for (int y = cy - 7; y <= cy + 7; y++)
-    for (int x = cx - 7; x <= cx + 7; x++) {
+  for (int row = 0; p && row < h; row++)
+    for (int col = 0; col < w; col++, p += 2) {
+      uint32_t c = p[0] | (p[1] << 8);
+      uint32_t r = (c >> 11) * 255 / 31, g = ((c >> 5) & 63) * 255 / 63, b = (c & 31) * 255 / 31;
+      blend(x + col, y + row, (r << 16) | (g << 8) | b, 255);
+    }
+}
+
+static void pip(int cx, int cy, int d, bool full, bool square, uint32_t fill)
+{
+  int half = d / 2;
+  for (int y = cy - half; y <= cy + half; y++)
+    for (int x = cx - half; x <= cx + half; x++) {
       double dx = x + 0.5 - cx, dy = y + 0.5 - cy;
       double r = square ? fmax(fabs(dx), fabs(dy)) : sqrt(dx * dx + dy * dy);
-      if (r > 7) continue;
+      if (r > half) continue;
       if (full) blend(x, y, fill, 255);
-      else if (r >= 5) blend(x, y, 0x6A6A70, 255);
+      else if (r >= half - 2) blend(x, y, 0x6A6A70, 255);
     }
 }
 
@@ -76,7 +87,7 @@ static void ring(int cx, int cy, int diameter, int pct, uint32_t rgb)
     }
 }
 
-bool raster_ppm(const tk_view_t *v, const char *path)
+bool raster_ppm(const tk_view_t *v, const uint8_t *img, const char *path)
 {
   static const lv_font_t *const fonts[] = { &tk_h104, &tk_h90, &tk_b28, &tk_b20, &tk_r20 };
   memset(px, 0, sizeof px);
@@ -88,8 +99,9 @@ bool raster_ppm(const tk_view_t *v, const char *path)
     else if (c->op == TK_D_TEXT) draw_text(fonts[c->font], c->text, c->x, c->y, c->rgb);
     else if (c->op == TK_D_PIPS)
       for (int k = 0; k < c->n; k++)
-        pip(c->x + k * c->w, c->y, k < c->full, c->square,
+        pip(c->x + k * c->w, c->y, c->h ? c->h : 14, k < c->full, c->square,
             k >= c->full - c->pending ? 0xFFB020 : c->rgb);
+    else if (c->op == TK_D_IMAGE) image(img, c->x, c->y, c->w, c->h);
     else ring(c->x, c->y, c->w, c->n, c->rgb);
   }
   FILE *f = fopen(path, "wb");

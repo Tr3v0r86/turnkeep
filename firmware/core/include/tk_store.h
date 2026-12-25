@@ -28,4 +28,10 @@ bool tk_store_activate(tk_store_t *st, const tk_char_t *c); /* into the other sl
 bool tk_store_save_play(tk_store_t *st, const tk_char_t *c);
 bool tk_store_swap(tk_store_t *st, const tk_char_t *c);     /* rollback: other slot, new play */
 bool tk_store_peek_other(tk_store_t *st, tk_char_t *out);   /* out NULL: does it exist */
+
+/* Small blobs stored with their CRC32 (role, party code and counter, session log).
+ * get: the payload length, -1 missing, -2 bad. put: buf has room for 4 bytes after n. */
+int tk_store_get(tk_store_t *st, const char *key, uint8_t *buf, size_t cap);
+bool tk_store_put(tk_store_t *st, const char *key, uint8_t *buf, size_t n);
+bool tk_store_new_epoch(tk_store_t *st, uint16_t (*rnd)(void)); /* false: not stored */
 #endif

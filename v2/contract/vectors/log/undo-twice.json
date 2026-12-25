@@ -1,0 +1,58 @@
+{
+  "length": 56,
+  "crc32": "61d4bf56",
+  "next": 5,
+  "cid": "4d41524156414c45",
+  "entries": [
+    {
+      "n": 0,
+      "kind": 1,
+      "arg": 0,
+      "amount": 5,
+      "hp": 35,
+      "temp": 0
+    },
+    {
+      "n": 1,
+      "kind": 1,
+      "arg": 0,
+      "amount": 3,
+      "hp": 32,
+      "temp": 0
+    },
+    {
+      "n": 2,
+      "kind": 7,
+      "arg": 1,
+      "amount": 0,
+      "hp": 35,
+      "temp": 0
+    },
+    {
+      "n": 3,
+      "kind": 7,
+      "arg": 1,
+      "amount": 0,
+      "hp": 40,
+      "temp": 0
+    },
+    {
+      "n": 4,
+      "kind": 1,
+      "arg": 0,
+      "amount": 4,
+      "hp": 36,
+      "temp": 0
+    }
+  ],
+  "summary": {
+    "damage": 4,
+    "healed": 0,
+    "lowest": 36,
+    "down": 0,
+    "short_rests": 0,
+    "long_rests": 0,
+    "hp_end": 36,
+    "lost": false
+  }
+}

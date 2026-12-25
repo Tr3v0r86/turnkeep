@@ -45,14 +45,14 @@ static bool load_seq(tk_store_t *st, int s, uint32_t *seq)
   return n > 0 && tk_play_seq(st->small, (size_t)n, seq);
 }
 
-static void new_epoch(tk_store_t *st, uint16_t (*rnd)(void))
+static bool new_epoch(tk_store_t *st, uint16_t (*rnd)(void))
 {
   uint16_t old = st->epoch, e = rnd();
   for (int i = 0; i < 4 && (e == 0 || e == old); i++) e = rnd();
   if (e == 0 || e == old) e = (uint16_t)(old + 1 ? old + 1 : 1);
   st->epoch = e;
   uint8_t b[2] = { (uint8_t)e, (uint8_t)(e >> 8) };
-  st->kv.set(st->kv.ctx, "ep", b, 2);
+  return st->kv.set(st->kv.ctx, "ep", b, 2);
 }
 
 static bool write_play(tk_store_t *st, int s, const tk_pack_t *pack, const tk_play_t *play)
@@ -112,6 +112,19 @@ unsigned tk_store_boot(tk_store_t *st, const tk_kv_t *kv, uint16_t (*rnd)(void),
   if (pn > 0 && load_play(st, other, &st->tmp_pack, &st->tmp_play) == 1) flags |= TK_BOOT_ROLLBACK;
   return flags;
 }
+
+int tk_store_get(tk_store_t *st, const char *key, uint8_t *buf, size_t cap)
+{
+  return get_blob(st, key, buf, cap);
+}
+
+bool tk_store_put(tk_store_t *st, const char *key, uint8_t *buf, size_t n)
+{
+  put_crc(buf, n);
+  return st->kv.set(st->kv.ctx, key, buf, n + 4);
+}
+
+bool tk_store_new_epoch(tk_store_t *st, uint16_t (*rnd)(void)) { return new_epoch(st, rnd); }
 
 bool tk_store_activate(tk_store_t *st, const tk_char_t *c)
 {

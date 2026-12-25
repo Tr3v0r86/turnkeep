@@ -1,6 +1,6 @@
 # Party link
 
-Status: design and task plan, 2026-12-25. Nothing here is built and nothing has run on a radio. The hex in section 3.4 was computed with Node's own crypto. Firmware facts were read from `firmware/core` and `firmware/boards/tdisplay-s3-v2`; radio facts marked (IDF) from the ESP-IDF 5.4.5 headers and docs on the development PC. Estimates are labelled.
+Status: design and task plan, 2026-12-25, amended the same day by `ROUND3-SPEC.md` 1.2. Nothing here is built and nothing has run on a radio. The hex in section 3.4 was computed with Node's own crypto. Firmware facts were read from `firmware/core` and `firmware/boards/tdisplay-s3-v2`; radio facts marked (IDF) from the ESP-IDF 5.4.5 headers and docs on the development PC. Estimates are labelled.
 
 Thesis: every awake box with a party code shouts a tiny sealed "name and health" message every 2 seconds, and a box listens only while its party screen is open. Nobody pairs, nobody connects, and no box waits for another.
 
@@ -13,6 +13,8 @@ Owner's decisions (2026-12-25): ESP-NOW broadcast; a short party code set from t
 1. In the web app, Box page, "Party": type a code, or tap "Make a code". Open the link window on the box and tap "Set on the box". Everyone at the table does this once with the same code. The box remembers it, across sleep and new characters.
 2. On the box, hold both buttons. The rest sheet appears at 1.2 s as today. Keep holding: at 2.4 s it turns into the party screen. Let go.
 3. The other boxes fill in within about 2 to 4 s. Tap both to close.
+
+Keep holding past the party screen and the box turns off at 3000 ms (`ROUND3-SPEC.md` 3.A, which also says when a hold can never turn the box off).
 
 ### 1.1 Existing gestures, and why this one is free
 
@@ -58,7 +60,8 @@ New view `TK_VIEW_PARTY`, state name `party`. Your own character is not listed; 
 | `PARTY` | x 6, y 23 | B20 white, left |
 | `n near` (members not stale) | right edge 165, y 23 | R20 muted |
 | Five rows, row k at y = 32 + 48k | | Same pitch as the pools page |
-| Name | x 8, y + 19, cut at 156 wide | B20 white |
+| Name | x 8, y + 19, cut at 156 wide; at 116 beside an initiative, 104 beside `away` | B20 white |
+| Initiative, or `away` | right edge 164, y + 19 | the number alone in R20 amber; `away` in R20 muted (4.3) |
 | Bar | x 8, y + 30, 70 x 10 | Track, fill and temp HP drawn as on the main bar |
 | `27/40` | right edge 164, y + 41 | B20 in the band colour |
 | `DOWN`, `STABLE` or `DEAD` | in place of the numbers | B20 red |
@@ -70,7 +73,7 @@ New view `TK_VIEW_PARTY`, state name `party`. Your own character is not listed; 
 - Band colours are the main screen's: white (green bar), amber at half, red at a quarter.
 - Temp HP shows only as the cyan part of the bar; there is no room for its number.
 - A stale member (4.3) keeps its last values with name, bar and words all muted.
-- Rows stay in the order first heard, so they do not jump as health changes.
+- Members with an initiative come first, highest first; ties and members without one stay in the order first heard. With no initiative set this is exactly the order first heard, so rows do not jump as health changes.
 - Minus and plus scroll by one row when there are more than five members, else do nothing. They never change play.
 - The screen dims after 20 s, like the main screen. It returns to the main screen 120 s after the last press, because listening is the expensive part.
 
@@ -104,8 +107,8 @@ Body before sealing:
 
 | Offset | Field | Size | Notes |
 |---|---|---|---|
-| 0 | flags | u8 | bit 0 down (HP 0), bit 1 dead, bit 2 stable, bit 3 leaving. Others sent 0, ignored on read |
-| 1 | reserved | u8 | sent 0, ignored on read |
+| 0 | flags | u8 | bit 0 down (HP 0), bit 1 dead, bit 2 stable, bit 3 leaving, bit 5 asking for a long rest (counts only together with bit 6), bit 6 this is a DM box. Bits 4 and 7 sent 0, ignored on read |
+| 1 | initiative | u8 | Initiative + 100 (80 to 160), 0 for none. Any other value is read as none |
 | 2 | hp | u16 | Committed HP, never a pending number |
 | 4 | hp_max | u16 | |
 | 6 | temp | u16 | |
@@ -113,6 +116,7 @@ Body before sealing:
 
 - The name limit is 20 characters, so it always fits. The fixed length hides how long a name is.
 - Dead and stable cost no bytes and stop a dead ally being shown as merely down.
+- A DM box sends name `DM` and HP 1 of 1. It is not listed and not counted in `n near`, but it keeps one of the 8 roster places, so the replay rule covers it.
 - Not sent: class, AC, conditions, slots, character id, code or party tag.
 - 52 is far below the 250-byte ESP-NOW limit (IDF).
 
@@ -188,6 +192,28 @@ P5 body  00001b00280005004d6172612056616c650000000000000000000000
 P5 frame 544b01c31a2bed5e0100000001000000bf68b513ed5b828b7c9647954c9fcafd5795c931fed8dde00ad489bb112281536ce63d36
 ```
 
+Round 3 adds four beacons under MARA42:
+
+| ID | id, epoch, boot, count | Content |
+|---|---|---|
+| P6 | c31a2b, 0x5EED, 1, 3 | Mara Vale 0/40, down, initiative 17 |
+| P7 | c31a2b, 0x5EED, 1, 4 | Mara Vale 27/40, temp 5, initiative 17, rest flag without the DM flag: the member is read, the flag is ignored |
+| P8 | c37a8b, 0x7777, 2, 1 | DM box asks for a rest |
+| P9 | c37a8b, 0x7777, 2, 2 | DM box, request over |
+
+```
+P6 body  01750000280000004d6172612056616c650000000000000000000000
+P6 frame 544b01c31a2bed5e0100000003000000f3586060f03a2ed72d207ddc89e7b60b974c62decc09e041bdd59fbaa50441d6e4e4b5d1
+P7 body  20751b00280005004d6172612056616c650000000000000000000000
+P7 frame 544b01c31a2bed5e01000000040000009a55a21cbfe4e36961621b215bdb262677756ff5012cda3bc05c9f494bb4280f12b84e0e
+P8 body  6000010001000000444d000000000000000000000000000000000000
+P8 frame 544b01c37a8b777702000000010000009cd99d41f4d54dc7e9738ab76b465c9bf33347d04036473d9125a86c2963d74e1f76642c
+P9 body  4000010001000000444d000000000000000000000000000000000000
+P9 frame 544b01c37a8b77770200000002000000c8d161f97469bf56f6aa9a0ccce6aef43ef51b74163cb07ab98c9a022b4f1f869912c783
+```
+
+`vectors/party.json` holds P1 to P9 and the refusals below.
+
 Refusals to test: P1 with any single bit flipped; P1 cut to 51 or padded to 53 bytes; version 2; P1 again after P3; P5 under MARA42; a frame with this box's own id; and correctly sealed bodies with HP over the maximum, maximum 0 and an empty name.
 
 ## 4. Radio behaviour
@@ -196,9 +222,10 @@ Refusals to test: P1 with any single bit flipped; P1 cut to 51 or padded to 53 b
 
 | State | Send | Listen |
 |---|---|---|
-| No code, no character, or party storage failed | no | no. Wi-Fi is never started |
+| No code, no character (player box), or party storage failed | no | no. Wi-Fi is never started |
 | Awake with a code | yes | no |
 | Awake, party screen open | yes | yes |
+| DM box with a code (`ROUND3-SPEC.md` 3.J) | only while it asks for a rest, and the three closing beacons after that; never a leaving beacon | whenever awake and the link window is closed |
 | Link window open, or Bluetooth connected | paused | paused |
 | Deep sleep | no | no |
 
@@ -210,7 +237,7 @@ Because listeners listen continuously and senders send often, no box has to matc
 |---|---|---|
 | Channel | 11, fixed | All boxes must share one. Channel 11 (2451 to 2473 MHz) misses all three Bluetooth advertising channels (2402, 2426, 2480) and is allowed in the driver's default country setting |
 | Interval | 2000 ms plus 0 to 255 ms | The extra is `(count * 37 + last id byte) & 255`, so two boxes that start together drift apart and tests stay exact |
-| On a change of HP, maximum, temp HP, name or flags | At once, then after 150 and 400 ms, then normal | Broadcasts are not acknowledged; two repeats cover a miss. Never closer than 100 ms |
+| On a change of HP, maximum, temp HP, name, initiative or flags | At once, then after 150 and 400 ms, then normal | Broadcasts are not acknowledged; two repeats cover a miss. Never closer than 100 ms |
 | Rate | 1 Mbit/s, the ESP-NOW default | Best range. A frame is about 1 ms on air (estimate) |
 | Transmit power | 13 dBm (`esp_wifi_set_max_tx_power(52)`) | Room range, lower current peaks |
 | Listening | `esp_now_set_wake_window(65535)`, default interval | The mode IDF recommends alongside Bluetooth |
@@ -222,10 +249,11 @@ Nine boxes use about half a percent of the air time (estimate), so collisions ar
 
 - **Fresh:** a beacon in the last 10 s, about four missed beacons.
 - **Stale:** nothing for 10 s, or its last beacon had the leaving flag. Shown muted with the last values. A later valid beacon makes it fresh.
-- **Gone:** removed 30 min after the last beacon.
+- **Away:** a member whose last beacon had the leaving flag is away, not only stale. It is muted and carries the word `away`. A member that merely fell silent has no word.
+- **Gone:** an away member is removed 6 h after that beacon; any other 30 min after its last beacon.
 - The list is in RAM and is cleared by deep sleep, restart or a changed code. It survives closing the screen. On reopening, rows older than 10 s start muted and turn bright within seconds.
 - A box that is about to deep sleep, or that opens its link window, sends one leaving beacon first. If it is missed, the 10 s rule does the same job.
-- A sleeping box cannot be seen by someone who opens the party screen later. The party link never keeps a box awake: beacons are not activity, and the 30 min sleep rule is unchanged.
+- A sleeping box cannot be seen by someone who opens the party screen later. The party link never keeps a box awake: beacons are not activity. A player box sleeps after 5 min (`ROUND3-SPEC.md` 3.A).
 
 ### 4.4 With Bluetooth
 
@@ -320,10 +348,10 @@ typedef struct {            /* AES-128-CCM, 13-byte nonce, 8-byte tag */
 } tk_aead_t;
 
 typedef struct {
-  uint8_t id[3], flags;
+  uint8_t id[3], flags, ini; /* ini: initiative + 100, 0 none */
   uint16_t epoch, hp, hp_max, temp;
-  uint32_t boot, count, heard_at;
-  bool stale;
+  uint32_t boot, count, heard_at, down_at;
+  bool fell;                /* went from above 0 to 0 while listed */
   char name[41];            /* UTF-8 */
 } tk_member_t;
 
@@ -337,7 +365,7 @@ enum { TK_W_PARTY = 16, TK_W_PARTY_RX = 32 };                     /* new tk_box_
 - `tk_box_party_rx` must not touch `active_at`, `dim` or `last_at`.
 - `TK_W_PARTY` stays set until a due leaving beacon has been taken, and `TK_W_SLEEP` is held back until then. A failed send still counts as taken, so a dead radio can never stop the box from sleeping.
 - Without `tk_box_party_init` the feature is off and nothing else changes.
-- Roster full: a newcomer replaces the longest-stale member; if none is stale it is ignored.
+- Roster full: a newcomer replaces the longest-silent stale member that is not away, and only then the longest-away one; if none is stale it is ignored.
 - On the board `tk_aead_t` is mbedTLS. On the PC it is a small CCM in `hosttest/`, checked against the vectors above, which came from a third implementation (Node).
 - The board opens P1 and re-seals it once before starting the radio. If the bytes differ, the party link stays off and logs why.
 
@@ -356,9 +384,9 @@ Each step ends with its tests passing. Host work (1 to 7) needs no board.
 
 1. **Reference and vectors.** Add `v2/contract/tools/party.mjs` (key, tag, seal, open with Node crypto) and PARTY to `frames.mjs` and `device.mjs`. Through `build.mjs`, generate `vectors/party.json` (3.4, with the refusals), `vectors/frames/14-party.frames` (ask, set, ask, clear, and each error in 5.1) and `vectors/ledger/L41.json`: `LR 0-2500` from the "spent" start, 1200 rest, 2380 rest, 2400 party, 2500 party, all unchanged, undo 0. L41 is written by hand like L40. *Check:* every existing vector file except `manifest.json` is byte-identical; the bytes equal 3.4.
 2. **Contract text.** `TRANSFER-PROTOCOL.md`: the frame rows, 4.1 success rule, the two keys in 5.2, a decision row. `VECTORS.md`: the new files. `CHARACTER-PACK-V2.md`: no change.
-3. **Core button and ledger.** `tk_button.h`, `button.c`, `tk_ledger.h`, `ledger.c`: `TK_CHORD_LONG`, `TK_VIEW_PARTY`, remembered press of the rest sheet, tap both closes, dim at 20 s, close at 120 s, scroll. *Tests:* L41; lifting at 1220 to 2380 stays on the rest sheet; a hold begun on an open sheet, armed or not, never gives party; the same from pools, with a pending number, and from dim; a hold of 5 s on every screen; single presses on the party screen never change play.
+3. **Core button and ledger.** `tk_button.h`, `button.c`, `tk_ledger.h`, `ledger.c`: `TK_CHORD_LONG`, `TK_VIEW_PARTY`, remembered press of the rest sheet, tap both closes, dim at 20 s, close at 120 s, scroll. *Tests:* L41; lifting at 1220 to 2380 stays on the rest sheet; a hold begun on an open sheet, armed or not, never gives party; the same from pools, with a pending number, and from dim; a hold of 3 s and longer on every screen (3000 ms is now off, `ROUND3-SPEC.md` 3.A); single presses on the party screen never change play.
 4. **Core party.** New `tk_party.h`, `party.c`; `core/CMakeLists.txt`; `tk_store.h`, `store.c` (two keys, counter); `tk_xfer.h`, `xfer.c` (PARTY through a new op); `tk_box.h`, `box.c`; `tk_view.h`, `view.c` (screen and rest hint). Keep to 256-byte frames and the include rule.
-5. **Host harness.** New `hosttest/ccm_host.c`, `.h`; link them in `tools/host-test.mjs`. `sim.c`: `@ party id <hex6>`, `@ party rx <hex>`, `@ party tx on|off` (prints `~ <hex>` when on, off by default), view name `party`, and a `party` field in `@ state` only when a code is set. `kv_mem` has exactly the two free entries needed. *New group `party`:* all vectors both ways; interval, jitter and change repeats at exact times; the replay and epoch rules; stale at 10 s, leaving, gone at 30 min, full roster; time wrap; pause and resume around a window; leaving beacon before the sleep bit; no `active_at` change from received beacons; storage cut at each write never repeats a nonce; a failed counter write sends nothing; two simulators fed each other's beacons. *Fuzz:* 20,000 mutated beacons change nothing. *View:* every state in section 2 with the longest names and 999/999, no overflow. Add `--shots` for the party screen.
+5. **Host harness.** New `hosttest/ccm_host.c`, `.h`; link them in `tools/host-test.mjs`. `sim.c`: `@ party id <hex6>`, `@ party rx <hex>`, `@ party tx on|off` (prints `~ <hex>` when on, off by default), view name `party`, and a `party` field in `@ state` only when a code is set. The in-memory store (`kv_mem`) needs 10 entries, not 8. *New group `party`:* all vectors both ways; interval, jitter and change repeats at exact times; the replay and epoch rules; stale at 10 s, leaving and `away`, gone at 30 min (away: 6 h), full roster; time wrap; pause and resume around a window; leaving beacon before the sleep bit; no `active_at` change from received beacons; storage cut at each write never repeats a nonce; a failed counter write sends nothing; two simulators fed each other's beacons. *Fuzz:* 20,000 mutated beacons change nothing. *View:* every state in section 2 with the longest names and 999/999, no overflow. Add `--shots` for the party screen.
 6. **Web app.** `core/frames.js`; new `core/party.js` (normalise, key, tag); `link/client.js` (`party(op, key)`); `link/flow.js` (`setParty`); `link/errors.js` (old-box message); `ui/push.js` (section on the Box page); `sim/box.js`; `sw.js` file list, then `node tools/stamp.mjs`. *Tests:* key vectors, normalising, an old box, wrong tag, window closed first, storage error, transcript 14.
 7. **Integration.** `v2/integration`: a scenario that sets a code on two simulated boxes, passes beacons, takes damage on one and reads it on the other. In `parity.mjs`, allow the party view for L41 as it allows link for L40. Run `node v2/integration/run.mjs --all`.
 8. **Board glue.** New `main/party_radio.c`, `.h` and `main/party_aead.c`, `.h`.
@@ -378,7 +406,7 @@ Use PowerShell and the build copy, as in `TEST-ON-HARDWARE.md` section A. Identi
 | 1 | Flash both, look at the main screens | Any stored character is still there |
 | 2 | Push Mara to A and Bram to B, by Bluetooth | Both succeed as before |
 | 3 | On A, hold both. Let go at the rest sheet; tap both | Rest sheet, then main. Nothing changed |
-| 4 | On A, hold both for 3 s | Rest sheet, then `PARTY`, `no party code` |
+| 4 | On A, hold both until `PARTY` shows, then let go | Rest sheet, then `PARTY`, `no party code` |
 | 5 | Web app, Box page, Party: code `MARA42`, set on A over USB, then on B over Bluetooth | App and boxes say set; both show tag `AE1C` |
 | 6 | Open the party screen on both | Within 4 s A lists Bram and B lists Mara, right numbers. `1 near` |
 | 7 | On B, close the screen and take 7 damage. Watch A | A changes within about half a second of B settling, not while the number is pending |
@@ -389,7 +417,7 @@ Use PowerShell and the build copy, as in `TEST-ON-HARDWARE.md` section A. Identi
 | 12 | Unplug B's USB with no battery fitted | Muted on A after 10 s, last values kept. Plug in: bright within a few seconds |
 | 13 | Set B to code `BRAM42` | A shows B muted; B says `nobody near`. Set it back: both return |
 | 14 | Leave A's party screen alone | Dims at 20 s, main screen at 120 s |
-| 15 | Leave both for 30 min, on battery | Both sleep. Each wakes on a press with its code kept |
+| 15 | Leave both for 5 min, on battery | Both sleep. Each wakes on a press with its code kept |
 | 16 | Leave A's screen open 10 min (press now and then), 1 m apart | B never goes muted. If it does, count how often |
 | 17 | Walk B away: 5 m, 10 m, next room; cases open, then closed | Write down where it goes muted |
 | 18 | USB power meter on A: no code; code set; party screen open | Three currents. Compare with 4.5 and apply its 5 mA rule |

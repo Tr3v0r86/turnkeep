@@ -1,0 +1,333 @@
+{
+  "codes": [
+    {
+      "code": "MARA42",
+      "normalised": "MARA42",
+      "key": "03175cad55d9495954d13d143274eacc",
+      "tag": "AE1C"
+    },
+    {
+      "code": "mara-42",
+      "normalised": "MARA42",
+      "key": "03175cad55d9495954d13d143274eacc",
+      "tag": "AE1C"
+    },
+    {
+      "code": "BRAM42",
+      "normalised": "BRAM42",
+      "key": "b7ff0a0a2eebc700de5261d651e79dd8",
+      "tag": "BD38"
+    }
+  ],
+  "beacons": [
+    {
+      "id": "P1",
+      "code": "MARA42",
+      "box": "c31a2b",
+      "epoch": 24301,
+      "boot": 1,
+      "count": 1,
+      "fields": {
+        "name": "Mara Vale",
+        "hp": 27,
+        "hp_max": 40,
+        "temp": 5
+      },
+      "body": "00001b00280005004d6172612056616c650000000000000000000000",
+      "frame": "544b01c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d"
+    },
+    {
+      "id": "P2",
+      "code": "MARA42",
+      "box": "c33c4d",
+      "epoch": 4660,
+      "boot": 7,
+      "count": 300,
+      "fields": {
+        "name": "Bram Thorn",
+        "hp": 0,
+        "hp_max": 24,
+        "temp": 0,
+        "down": true
+      },
+      "body": "01000000180000004272616d2054686f726e00000000000000000000",
+      "frame": "544b01c33c4d3412070000002c0100007edb2c52739b75ec778f3e8451f8439413fb150b51bbcb4996e024c6746a9ca578db5e53"
+    },
+    {
+      "id": "P3",
+      "code": "MARA42",
+      "box": "c31a2b",
+      "epoch": 24301,
+      "boot": 1,
+      "count": 2,
+      "fields": {
+        "name": "Mara Vale",
+        "hp": 27,
+        "hp_max": 40,
+        "temp": 5,
+        "leaving": true
+      },
+      "body": "08001b00280005004d6172612056616c650000000000000000000000",
+      "frame": "544b01c31a2bed5e01000000020000005084d755ede6ad6880303aa5653aeaccdcba77dde69797e094af2b8b0ba72fdc74885305"
+    },
+    {
+      "id": "P4",
+      "code": "MARA42",
+      "box": "c35e6f",
+      "epoch": 65535,
+      "boot": 4294967295,
+      "count": 4294967295,
+      "fields": {
+        "name": "W·WWWWWWWWWWWWWWWWWW",
+        "hp": 999,
+        "hp_max": 999,
+        "temp": 999
+      },
+      "body": "0000e703e703e70357b7575757575757575757575757575757575757",
+      "frame": "544b01c35e6ffffffffffffffffffffffe95f1621d1ffc728e1b582c1f02fab222b4706d0ed1e2573b55f32d17db5026da4e41b3"
+    },
+    {
+      "id": "P5",
+      "code": "BRAM42",
+      "box": "c31a2b",
+      "epoch": 24301,
+      "boot": 1,
+      "count": 1,
+      "fields": {
+        "name": "Mara Vale",
+        "hp": 27,
+        "hp_max": 40,
+        "temp": 5
+      },
+      "body": "00001b00280005004d6172612056616c650000000000000000000000",
+      "frame": "544b01c31a2bed5e0100000001000000bf68b513ed5b828b7c9647954c9fcafd5795c931fed8dde00ad489bb112281536ce63d36"
+    },
+    {
+      "id": "P6",
+      "code": "MARA42",
+      "box": "c31a2b",
+      "epoch": 24301,
+      "boot": 1,
+      "count": 3,
+      "fields": {
+        "name": "Mara Vale",
+        "hp": 0,
+        "hp_max": 40,
+        "temp": 0,
+        "down": true,
+        "ini": 17
+      },
+      "body": "01750000280000004d6172612056616c650000000000000000000000",
+      "frame": "544b01c31a2bed5e0100000003000000f3586060f03a2ed72d207ddc89e7b60b974c62decc09e041bdd59fbaa50441d6e4e4b5d1"
+    },
+    {
+      "id": "P7",
+      "code": "MARA42",
+      "box": "c31a2b",
+      "epoch": 24301,
+      "boot": 1,
+      "count": 4,
+      "fields": {
+        "name": "Mara Vale",
+        "hp": 27,
+        "hp_max": 40,
+        "temp": 5,
+        "ini": 17,
+        "ask": true
+      },
+      "body": "20751b00280005004d6172612056616c650000000000000000000000",
+      "frame": "544b01c31a2bed5e01000000040000009a55a21cbfe4e36961621b215bdb262677756ff5012cda3bc05c9f494bb4280f12b84e0e"
+    },
+    {
+      "id": "P8",
+      "code": "MARA42",
+      "box": "c37a8b",
+      "epoch": 30583,
+      "boot": 2,
+      "count": 1,
+      "fields": {
+        "name": "DM",
+        "hp": 1,
+        "hp_max": 1,
+        "temp": 0,
+        "dm": true,
+        "ask": true
+      },
+      "body": "6000010001000000444d000000000000000000000000000000000000",
+      "frame": "544b01c37a8b777702000000010000009cd99d41f4d54dc7e9738ab76b465c9bf33347d04036473d9125a86c2963d74e1f76642c"
+    },
+    {
+      "id": "P9",
+      "code": "MARA42",
+      "box": "c37a8b",
+      "epoch": 30583,
+      "boot": 2,
+      "count": 2,
+      "fields": {
+        "name": "DM",
+        "hp": 1,
+        "hp_max": 1,
+        "temp": 0,
+        "dm": true
+      },
+      "body": "4000010001000000444d000000000000000000000000000000000000",
+      "frame": "544b01c37a8b77770200000002000000c8d161f97469bf56f6aa9a0ccce6aef43ef51b74163cb07ab98c9a022b4f1f869912c783"
+    }
+  ],
+  "refused": [
+    {
+      "id": "X01",
+      "note": "P1 with bit 0 of byte 0 (magic) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "554b01c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "format"
+    },
+    {
+      "id": "X02",
+      "note": "P1 with bit 0 of byte 2 (version) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b00c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "format"
+    },
+    {
+      "id": "X03",
+      "note": "P1 with bit 0 of byte 3 (id) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c21a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "tag"
+    },
+    {
+      "id": "X04",
+      "note": "P1 with bit 0 of byte 6 (epoch) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bec5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "tag"
+    },
+    {
+      "id": "X05",
+      "note": "P1 with bit 0 of byte 8 (boot) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e0000000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "tag"
+    },
+    {
+      "id": "X06",
+      "note": "P1 with bit 0 of byte 12 (count) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e0100000000000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "tag"
+    },
+    {
+      "id": "X07",
+      "note": "P1 with bit 0 of byte 16 (body) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e0100000001000000085ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "tag"
+    },
+    {
+      "id": "X08",
+      "note": "P1 with bit 0 of byte 51 (tag) flipped",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22c",
+      "reason": "tag"
+    },
+    {
+      "id": "X09",
+      "note": "P1 cut to 51 bytes",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d2",
+      "reason": "format"
+    },
+    {
+      "id": "X10",
+      "note": "P1 padded to 53 bytes",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d00",
+      "reason": "format"
+    },
+    {
+      "id": "X11",
+      "note": "correctly sealed with version 2",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b02c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208361e88e1cacd0fb8",
+      "reason": "format"
+    },
+    {
+      "id": "X12",
+      "note": "P1 again after P3",
+      "own": "c30000",
+      "after": [
+        "P3"
+      ],
+      "frame": "544b01c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "replay"
+    },
+    {
+      "id": "X13",
+      "note": "P5: sealed with the BRAM42 key",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e0100000001000000bf68b513ed5b828b7c9647954c9fcafd5795c931fed8dde00ad489bb112281536ce63d36",
+      "reason": "tag"
+    },
+    {
+      "id": "X14",
+      "note": "P1 received by the box that sent it",
+      "own": "c31a2b",
+      "after": [],
+      "frame": "544b01c31a2bed5e0100000001000000095ecd431dd5d75e29197624284e1e17e78d6a0095c8ca27f4d60208c9cd8a4d2960d22d",
+      "reason": "own"
+    },
+    {
+      "id": "X15",
+      "note": "hp over hp_max",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e010000000a00000010ce69ab37ca0ef84749aadb740063aa7b0d1370bb63513c2ee5924714e322624cd9f83c",
+      "reason": "body"
+    },
+    {
+      "id": "X16",
+      "note": "hp_max 0",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e010000000b00000001406073313a57e58274a64605b352fd3e5a47000079ad7be85e2dd1fbe094f1ea2d068c",
+      "reason": "body"
+    },
+    {
+      "id": "X17",
+      "note": "empty name",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e010000000c0000005dafddbbe2f02982d45a1ae5f311958aa9928a123571ccf55aec6b9c3003f35e0974c6f5",
+      "reason": "body"
+    },
+    {
+      "id": "X18",
+      "note": "temp 1000",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e010000000d000000102bba272f302ed662b58ad276e25cddc647e48ea3c356813eec41265b9a6715ed6c6488",
+      "reason": "body"
+    },
+    {
+      "id": "X19",
+      "note": "hp_max 1000",
+      "own": "c30000",
+      "after": [],
+      "frame": "544b01c31a2bed5e010000000e0000004950e711a237bee633413869bb356c6c872d7e7b7bfb98a618e34b4b54bd733dc1122474",
+      "reason": "body"
+    }
+  ]
+}

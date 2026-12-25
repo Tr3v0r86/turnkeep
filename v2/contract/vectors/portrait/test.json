@@ -1,0 +1,15 @@
+{
+  "cid": "4d41524156414c45",
+  "width": 128,
+  "height": 128,
+  "pixel": "((x >> 2) << 11) | ((y >> 1) << 5) | ((x ^ y) >> 2)",
+  "order": "u16 little-endian, rows from the top, left to right, after the 16 header bytes",
+  "length": 32784,
+  "crc32": "e3ce0c50",
+  "head_hex": "010180804d41524156414c4500000000",
+  "remove": {
+    "length": 16,
+    "crc32": "af96a98e",
+    "hex": "010100004d41524156414c4500000000"
+  }
+}

@@ -2,6 +2,9 @@
 // File export, import and the hand-off link. Parsing never changes anything; the caller saves afterwards.
 import { toBase64Url, fromBase64Url, toHex, fromHex, equal, PackError } from '../core/bytes.js';
 import { encodePack, decodePack, encodePlay, decodePlay, TOP, IDENT, RULES, CORE, CAST } from '../core/pack.js';
+import { portraitPixels } from '../core/portrait.js';
+import { shapedSessions } from './session.js';
+import { CASTERS } from './levelup.js';
 import { newCharacter, blankDraft, blankApp, toPack, mintPack, fromPack, duplicateCharacter, replaceCharacter } from './character.js';
 
 const FORMAT = 'turnkeep-backup';
@@ -12,7 +15,8 @@ export function exportJson(chars) {
     const { pack, issues } = toPack(c, c.published?.rev || 1);
     // The draft keeps what was typed; the pack holds what the box would get.
     const body = issues.length ? { cid: c.id, draft: c.draft } : { pack, draft: c.draft };
-    return { ...body, app: c.app, published: c.published, maxRev: c.maxRev, lastPlay: c.lastPlay ?? undefined };
+    return { ...body, app: c.app, published: c.published, maxRev: c.maxRev, lastPlay: c.lastPlay ?? undefined,
+      portrait: c.portrait, portraitRemoved: c.portraitRemoved || undefined, sessions: c.sessions };
   });
   return JSON.stringify({ format: FORMAT, version: 1, characters }, null, 2) + '\n';
 }
@@ -56,6 +60,7 @@ function shapedDraft(/** @type {any} */ draft) {
 function shapedApp(/** @type {any} */ app, /** @type {any} */ base, /** @type {any} */ draft) {
   const out = shaped(base, app);
   if (![null, 0, 1, 2, 3, 4, 5].includes(out.castAbility)) out.castAbility = base.castAbility;
+  if (!CASTERS.includes(out.caster)) out.caster = null;
   for (const [key, rows] of /** @type {const} */ ([['nextResId', draft.res], ['nextQuickId', draft.quick]])) {
     const floor = 1 + Math.max(0, ...rows.map((e) => (Number.isInteger(e[0]) ? e[0] : 0)));
     out[key] = Math.max(Number.isInteger(out[key]) && out[key] >= 1 ? out[key] : base[key], floor);
@@ -115,7 +120,7 @@ function fromCanonical(/** @type {any} */ json, /** @type {number} */ now) {
   }
 }
 
-function fromEntry(/** @type {any} */ entry, /** @type {number} */ now) {
+function fromEntry(/** @type {any} */ entry, /** @type {number} */ now, /** @type {string[]} */ notes) {
   if (!entry || typeof entry !== 'object') throw new Error('The backup file has a broken entry.');
   let c;
   if (entry.pack) c = fromCanonical(entry.pack, now);
@@ -138,6 +143,12 @@ function fromEntry(/** @type {any} */ entry, /** @type {number} */ now) {
     c.lastPlay = shapedLastPlay(entry.lastPlay, decodePack(encodePack(entry.pack)));
   }
   c.published = shapedPublished(entry.published, c.id);
+  if (entry.portrait !== undefined) {
+    if (portraitPixels(entry.portrait)) c.portrait = entry.portrait;
+    else notes.push(`The portrait of ${c.draft.ident.name || 'a character'} was not usable and was left out.`);
+  } else if (entry.portraitRemoved === true) c.portraitRemoved = true;
+  const sessions = shapedSessions(entry.sessions);
+  if (sessions.length) c.sessions = sessions;
   if (Number.isInteger(entry.maxRev) && entry.maxRev >= 1 && entry.maxRev <= 0xffffffff) c.maxRev = entry.maxRev;
   return c;
 }
@@ -147,7 +158,7 @@ function fromEntry(/** @type {any} */ entry, /** @type {number} */ now) {
  * @returns {{characters:any[], notes:string[]}}
  */
 export function parseImport(name, u8, now = 0) {
-  if (u8.length > 2_000_000) throw new Error('That file is too large to be a Turnkeep file.');
+  if (u8.length > 8_000_000) throw new Error('That file is too large to be a Turnkeep file.');
   if (/\.tkpack$/i.test(name) || (u8.length && u8[0] >> 5 === 5)) {
     try {
       return { characters: [fromPack(decodePack(u8), u8, now)], notes: [] };
@@ -163,7 +174,9 @@ export function parseImport(name, u8, now = 0) {
   }
   if (json?.format === FORMAT) {
     if (json.version !== 1 || !Array.isArray(json.characters)) throw new Error('This backup is from a newer version of the app.');
-    return { characters: json.characters.map((e) => fromEntry(e, now)), notes: [] };
+    /** @type {string[]} */
+    const notes = [];
+    return { characters: json.characters.map((e) => fromEntry(e, now, notes)), notes };
   }
   if (json && Array.isArray(json.v) && json.cid) return { characters: [fromCanonical(json, now)], notes: unknownNotes(json) };
   throw new Error('That file is neither a Turnkeep backup nor a character. Version 1 character files are not supported yet.');
@@ -197,7 +210,10 @@ export function mergeCharacter(existing, incoming, copyAs, stored = []) {
     if (!same) return { action: 'ask', save: [], message: `${name} is here and in the file with the same revision (${rev(here)}) but different contents.` };
     // Nothing to change except the highest revision and the latest box reading either side has seen.
     const merged = replaceCharacter(incoming, existing);
-    const news = (merged.maxRev || 0) > Math.max(here, existing.maxRev || 0) || merged.lastPlay !== existing.lastPlay;
+    const news = (merged.maxRev || 0) > Math.max(here, existing.maxRev || 0) || merged.lastPlay !== existing.lastPlay
+      || merged.portrait !== existing.portrait || merged.portraitRemoved !== existing.portraitRemoved
+      // A full history keeps its length when newer entries push older ones out.
+      || JSON.stringify(merged.sessions) !== JSON.stringify(existing.sessions);
     return { action: 'same', save: news ? [merged] : [], message: `${name} was already up to date.` };
   }
   const fileWins = file > here;

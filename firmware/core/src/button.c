@@ -1,7 +1,7 @@
 #include <string.h>
 #include "tk_button.h"
 
-enum { IDLE, GUARD, SINGLE, SQUEEZE, CHORD };
+enum { IDLE, GUARD, SINGLE, SQUEEZE, CHORD, LADDER };
 
 void tk_filter_init(tk_filter_t *f, bool guard)
 {
@@ -88,10 +88,25 @@ int tk_filter_step(tk_filter_t *f, bool l, bool r, uint32_t t, tk_ev_t out[4])
       }
       f->other = q;
     }
+  } else if (f->mode == LADDER) {
+    if (!(l && r)) guard(f, l, r, t);
+    else if (t - f->at >= f->next) {
+      if (f->next == TK_CHORD_LONG_MS) {
+        emit(out, &n, TK_CHORD_LONG, 2, f->at, t, false);
+        f->next = TK_CHORD_OFF_MS;
+      } else {
+        emit(out, &n, TK_CHORD_OFF, 2, f->at, t, false);
+        guard(f, l, r, t);
+      }
+    }
   } else {
     bool both = l && r, none = !l && !r;
     if (!f->has_up && both) {
-      if (t - f->at >= TK_CHORD_HOLD_MS) { emit(out, &n, TK_CHORD_HOLD, 2, f->at, t, false); guard(f, l, r, t); }
+      if (t - f->at >= TK_CHORD_HOLD_MS) {
+        emit(out, &n, TK_CHORD_HOLD, 2, f->at, t, false);
+        f->mode = LADDER;
+        f->next = TK_CHORD_LONG_MS;
+      }
     } else {
       if (!f->has_up) { f->has_up = true; f->up = t; }
       if (f->up - f->at > TK_CHORD_TAP_MS) { emit(out, &n, TK_CANCEL, 2, f->at, t, false); guard(f, l, r, t); }

@@ -80,6 +80,9 @@ export function codecCases() {
   add('C54', 'play', playMap('mid', (m) => m.set(8, new Map([[9, 1]]))), 'E_PACK_INVALID', 136, 'unknown resource id 9');
   add('C55', 'play', encodePlay(PLAYS['bram-fresh']), 'E_CID_MISMATCH', 0, 'play/bram-fresh');
   add('C56', 'play', playMap('mid', (m) => m.set(0, [3, 0])), 'E_PACK_VERSION', 2, 'major 3');
+  ok('C57', 'play', encodePlay(PLAYS['mid-ini']), 'play/mid-ini');
+  add('C58', 'play', playMap('mid-ini', (m) => m.set(14, 61)), 'E_PACK_INVALID', 142, 'ini 61');
+  add('C59', 'play', playMap('mid-ini', (m) => m.set(14, -21)), 'E_PACK_INVALID', 142, 'ini -21');
 
   ok('C60', 'bundle', encodeBundle(C1, mid), 'play/bundle-mara-mid');
   add('C61', 'bundle', encodeBundle(C1, encodePlay(PLAYS['bram-fresh'])), 'E_CID_MISMATCH', 0, 'Mara pack with Bram play');
@@ -142,6 +145,11 @@ export function rulesCases() {
   add('R23b', { temp: 8 });
   add('R24', { heal: 4 }, { state: withState({ hp: 0, death: [1, 2] }) });
   add('R25', { fail: 1 }, { state: withState({ hp: 0, death: [3, 0] }) });
+  add('R30', { damage: 99 }, { state: withState({ conc: 4 }) });
+  add('R31', { damage: 7 }, { state: withState({ conc: 255 }) });
+  add('R32', { heal: 4 }, { state: withState({ hp: 0, death: [1, 2] }) });
+  add('R33', { rest: 'short' }, { state: canonPlay(PLAYS['mid-ini']) });
+  add('R34', { rest: 'long' }, { state: canonPlay(PLAYS['mid-ini']) });
   return out;
 }
 
@@ -155,4 +163,6 @@ export const RULES_EXPECT = {
   R17: [{ hd_spent: { 10: 1 } }], R18: [{ hp: 40, death: null, exh: 1 }], R20: [{ temp: null, hp: 25 }],
   R21: [{ temp: null, hp: 0 }], R22: [{ hp: 40, temp: 5 }], R23a: [{ temp: 5, seq: 23 }], R23b: [{ temp: 8 }],
   R24: [{ hp: 4, death: null }], R25: [{ death: [0, 1] }],
+  R30: [{ hp: 0, conc: null }], R31: [{ hp: 25, conc: 255 }], R32: [{ hp: 4, conc: null }],
+  R33: [{ ini: null, conc: 255 }], R34: [{ ini: null, conc: null, hp: 40 }],
 };
