@@ -36,10 +36,13 @@ export function fakeClock() {
     async run(promise, step = 500, limit = 2000) {
       let done = false;
       promise.then(() => { done = true; }, () => { done = true; });
-      for (let i = 0; i < limit; i++) {
+      // Real work (key derivation) can outlast the step count on a slow machine, so also allow wall-clock time.
+      const until = Date.now() + 15000;
+      for (let i = 0; i < limit || Date.now() < until; i++) {
         await settle();
         if (done) return promise;
         await this.advance(step);
+        if (i >= limit) await new Promise((r) => setTimeout(r, 5));
       }
       throw new Error('did not settle');
     },
